@@ -6,7 +6,7 @@
 <title>Rhythm Wheel</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;600;800&family=Chivo+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Arima:wght@500;700&family=Chivo:wght@400;600;800&family=Chivo+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday instrument, a toy you play with
    IDEA a hardware drum machine whose sequencer is a set of concentric rings, one track dot in each corner
@@ -43,7 +43,7 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .trig{flex:none;width:96px;height:96px;border-radius:50%;background:var(--tc);border:2px solid var(--tc);padding:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;transform:scale(calc(1 + var(--hit)*.07));filter:brightness(calc(1 + var(--hit)*.35));transition:box-shadow .15s}
 .trig.down{transform:scale(.92);filter:brightness(1.45);transition:none}
 .trig:focus-visible,.nmb:focus-visible,.ctl>*:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.nmb{display:flex;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:8px;padding:4px 6px;color:var(--tc);font:700 15px Chivo,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;max-width:150px}
+.nmb{display:flex;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:8px;padding:4px 6px;color:var(--tc);font:500 17px Arima,Chivo,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;max-width:150px}
 .nmb:hover{border-color:color-mix(in srgb,var(--tc) 45%,transparent)}
 .nmb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nmb svg{flex:none;transition:transform .15s}
@@ -70,24 +70,26 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .ctl .sub{display:flex;gap:4px;align-items:center;justify-content:center;width:48px;font:700 14px "Chivo Mono",monospace;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
 .ctl .sub.active{background:var(--tc);color:#111}
 /* play and record in the middle of the wheel */
-#center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:6%;width:23%;justify-content:center;z-index:3}
-#center button{width:47%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;border:2px solid transparent}
-#center button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-#center svg{width:40%;height:40%}
+#center{display:flex;align-items:center;justify-content:center;gap:12px 14px;flex-wrap:wrap;max-width:min(100%,60vh);margin:16px auto 0}
+#center>button{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;border:2px solid transparent}
+#center>button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#center>button svg{width:22px;height:22px}
+.ringsel{display:flex;align-items:center;gap:8px;margin-left:10px}
+.ringsel .lbl{min-width:0}
 #cplay{background:var(--ink);color:var(--bg)}
 #center #crec{background:transparent;border-color:var(--hot);color:var(--hot)}
 #center #crec[aria-pressed=true]{background:var(--hot);color:#111}
 #center #crec.live{animation:recpulse 1s ease-in-out infinite}
 @keyframes recpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--hot) 35%,transparent)}}
-.kitrow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:min(100%,68vh);margin:6px auto 0}
-.kitrow label{color:var(--mute);font-size:14px}
-.kitrow select{flex:1 1 150px;max-width:240px}
+.kitrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:min(100%,60vh);margin:30px auto 0}
+.kitrow label{color:var(--mute);font:700 17px Arima,Chivo,sans-serif}
+.kitrow select{flex:1 1 150px;max-width:260px;font:700 18px Arima,Chivo,sans-serif}
 /* track menu that opens from its corner */
 .pop{--tc:#888;position:absolute;z-index:5;width:min(330px,94%);max-height:80%;overflow:auto;background:var(--panel);border:1px solid color-mix(in srgb,var(--tc) 55%,var(--line));border-radius:14px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .p0{transform-origin:top left}.p1{transform-origin:top right}.p2{transform-origin:bottom right}.p3{transform-origin:bottom left}
 .pop.anim{animation:popin .18s ease-out}
 @keyframes popin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-.pop .head strong{font-size:16px;font-weight:800;color:var(--tc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop .head strong{font:500 18px Arima,Chivo,sans-serif;color:var(--tc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pop .head .where{color:var(--mute);font-size:13px;margin-right:auto;white-space:nowrap}
 .sw{flex:none;width:14px;height:14px;border-radius:50%;background:var(--tc)}
 .swatches{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -181,11 +183,12 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
             </g>
             <g id="gSteps"></g>
           </svg>
-          <div id="center"><button id="cplay" aria-pressed="false" aria-label="Play"></button><button id="crec" aria-pressed="false" aria-label="Record" title="Record live hits (R)"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg></button></div>
         </div>
         <div id="corners"></div>
         <div id="pop" class="pop" hidden></div>
       </div>
+      <div id="center"><button id="cplay" aria-pressed="false" aria-label="Play"></button><button id="crec" aria-pressed="false" aria-label="Record" title="Record live hits (R)"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg></button>
+        <div class="ringsel"><span class="lbl">Rings</span><div class="seg" id="ringsSel" role="group" aria-label="Number of rings"></div></div></div>
       <div class="kitrow"><label for="kit">Kit</label><select id="kit"></select><button id="kitOpen" class="btn small" title="Use a folder of samples from this computer as a kit">Open folder…</button><input type="file" id="kitIn" webkitdirectory multiple hidden></div>
       <div class="status" id="status"></div>
       <div class="slots" id="slots" aria-label="Pattern slots"></div>
@@ -213,7 +216,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
         <div class="trow mt"><button id="pnew" class="btn">New</button><button id="pdup" class="btn">Duplicate</button><button id="pdel" class="btn danger">Remove from slot</button></div>
         <div class="trow mt"><button id="plink" class="btn">Copy link</button><button id="pexport" class="btn">Export file</button><label class="btn" for="pimport">Import file</label><input type="file" id="pimport" accept=".json,application/json" hidden></div>
         <details id="pbox"><summary>Pattern as text (copy or paste)</summary><textarea id="pjson" rows="5" spellcheck="false"></textarea><button id="ptext" class="btn small">Load from text</button></details>
-        <p class="hint">Hit a big dot to play its sound (keys Q, W, A, S). Tap a track name to open its menu; drag the name to another corner to swap the rings. Drag the grid number up or down to change the subdivision. Press ● (R) to record live hits while playing: quantized tracks snap to their grid, free tracks keep your timing. Tap a slot to load a pattern; while playing it switches at the end of the bar. Tap an empty slot to save there.</p>
+        <p class="hint">Hit a big dot to play its sound (keys Q, W, A, S). Play, record and the number of rings are under the wheel; the track menu lists the sounds of the selected kit. Tap a track name to open its menu; drag the name to another corner to swap the rings. Drag the grid number up or down to change the subdivision. Press ● (R) to record live hits while playing: quantized tracks snap to their grid, free tracks keep your timing. Tap a slot to load a pattern; while playing it switches at the end of the bar. Tap an empty slot to save there.</p>
         <p class="msg" id="pmsg" role="status"></p>
       </section>
 
@@ -239,7 +242,10 @@ const BUILTIN='Built-in';
 const dn=k=>{k=String(k);const i=k.indexOf('/');return i<0?k:k.slice(i+1)};
 const RING_NAMES=['outer ring','ring 2','ring 3','inner ring'];
 const GRIDS=[0,2,3,4,6,8];
-const RADII=[88,70,52,34],GAP=18,PR=99;
+const GAP=18,PR=99;
+/* ring radius: outer ring fixed, fewer rings get wider spacing */
+const ringRn=(k,n)=>88-k*(n>1?Math.min(27,54/(n-1)):0);
+const ringR=k=>ringRn(k,S.rings);
 const $=id=>document.getElementById(id);
 const mod=(a,n)=>((a%n)+n)%n;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -290,20 +296,20 @@ const idb=(()=>{let dbp=null;
   }})();
 
 /* ---------- state ---------- */
-const S={kit:BUILTIN,rec:false,bpm:96,playing:false,viewBar:0,follow:true,nudgeMs:8,velPx:160,sel:0,solo:-1,open:-1,name:'',active:-1,tracks:[]};
+const S={rings:4,kit:BUILTIN,rec:false,bpm:96,playing:false,viewBar:0,follow:true,nudgeMs:8,velPx:160,sel:0,solo:-1,open:-1,name:'',active:-1,tracks:[]};
 let slots=Array(NSLOTS).fill(null),queued=null,undoStack=[];
 const snap=(p,g)=>Math.round(p*(g||1))/(g||1);
 const eff=(t,s)=>t.locked?snap(s.pos,t.grid):s.pos;
 const cyc=(t,s)=>mod(s.bar*BPB+eff(t,s),CYCLE);
 const trackAtRing=k=>S.tracks.find(t=>t.ring===k)||null;
 function mkTrack(sample,grid,c,ring,locked=true){return{sample,grid,locked,muted:false,group:false,c,ring,steps:[]}}
-function snapshot(){return{name:S.name,kit:S.kit,bpm:S.bpm,tracks:S.tracks.map(t=>({sample:t.sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,color:t.c,ring:t.ring,steps:t.steps.map(s=>({bar:s.bar,pos:+s.pos.toFixed(5),vel:+s.vel.toFixed(3)}))}))}}
+function snapshot(){return{name:S.name,kit:S.kit,rings:S.rings,bpm:S.bpm,tracks:S.tracks.map(t=>({sample:t.sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,color:t.c,ring:t.ring,steps:t.steps.map(s=>({bar:s.bar,pos:+s.pos.toFixed(5),vel:+s.vel.toFixed(3)}))}))}}
 function sanitize(o){
   if(!o||!Array.isArray(o.tracks)||!o.tracks.length)throw new Error('no tracks in pattern');
   const rings=[],taken=new Set();
   const tr=o.tracks.slice(0,4).map(t=>t||{});
   tr.forEach(t=>{if(Number.isInteger(t.ring)&&t.ring>=0&&t.ring<4&&!rings.includes(t.ring))rings.push(t.ring)});
-  return{name:String(o.name||'Untitled').slice(0,40),kit:String(o.kit||BUILTIN).slice(0,60),bpm:clamp(Math.round((+o.bpm||96)*10)/10,40,220),
+  return{name:String(o.name||'Untitled').slice(0,40),kit:String(o.kit||BUILTIN).slice(0,60),rings:[1,2,3,4].includes(o.rings)?o.rings:4,bpm:clamp(Math.round((+o.bpm||96)*10)/10,40,220),
     tracks:tr.map(t=>{let ring=Number.isInteger(t.ring)&&t.ring>=0&&t.ring<4?t.ring:-1;
       if(ring<0||taken.has(ring))ring=[0,1,2,3].find(x=>!taken.has(x)&&!rings.includes(x))??[0,1,2,3].find(x=>!taken.has(x));
       taken.add(ring);
@@ -313,7 +319,7 @@ function sanitize(o){
           .map(s=>({bar:s.bar||0,pos:clamp(+s.pos,-.5,BPB+.5-1e-6),vel:clamp(+s.vel||.5,.05,1)}))}})}}
 function applyPattern(p){
   const missing=[];
-  S.name=p.name;S.bpm=p.bpm;S.sel=0;
+  S.name=p.name;S.bpm=p.bpm;S.sel=0;S.rings=p.rings||4;
   if(p.kit&&KITS.has(p.kit)){S.kit=p.kit;if(!KITS.get(p.kit).loaded)ensureKit(p.kit).then(renderTracks,()=>{})}
   S.tracks=p.tracks.map(t=>{let sample=t.sample;const kn=sample.includes('/')?sample.slice(0,sample.indexOf('/')):null;
     if(!lib[sample]&&kn&&KITS.has(kn)&&!KITS.get(kn).loaded)ensureKit(kn).then(renderTracks,()=>{});
@@ -326,7 +332,8 @@ function defaultPattern(name='Pattern 1',bpm=96){return sanitize({name,bpm,track
 
 /* ---------- display state (tweened) ---------- */
 const disp=new WeakMap();let bloom=0;
-const target=(t,i)=>S.solo<0?{r:RADII[t.ring],op:1}:i===S.solo?{r:RADII[0],op:1}:{r:RADII[t.ring],op:0};
+const shown=t=>t.ring<S.rings;
+const target=(t,i)=>!shown(t)?{r:ringR(t.ring),op:0}:S.solo<0?{r:ringR(t.ring),op:1}:i===S.solo?{r:ringR(0),op:1}:{r:ringR(t.ring),op:0};
 function dispOf(t,i){let d=disp.get(t);if(!d){const g=target(t,i);d={r:g.r,op:g.op};disp.set(t,d)}return d}
 
 /* ---------- wheel ---------- */
@@ -335,7 +342,7 @@ let stepEls=[],petalEls=[],drag=null;
 const pt=(r,beat)=>{const a=beat/BPB*Math.PI*2;return[r*Math.sin(a),-r*Math.cos(a)]};
 const dotR=v=>1.8+v*6.2;
 const petal=(px,py,rho)=>`M0 0A${f(rho)} ${f(rho)} 0 0 1 ${f(px)} ${f(py)}A${f(rho)} ${f(rho)} 0 0 1 0 0Z`;
-const live=(t,i)=>S.solo>=0?i===S.solo:!t.muted;
+const live=(t,i)=>shown(t)&&(S.solo>=0?i===S.solo:!t.muted);
 /* playhead trail: a third of a circle behind the head, fading out; drawn once, then just rotated */
 (()=>{let s='';const N=40,SPAN=120;for(let k=0;k<N;k++){const a0=(-SPAN+k*SPAN/N)*Math.PI/180,a1=Math.min(0,(-SPAN+(k+1.1)*SPAN/N))*Math.PI/180,o=Math.pow((k+1)/N,1.8);
   const x0=PR*Math.sin(a0),y0=-PR*Math.cos(a0),x1=PR*Math.sin(a1),y1=-PR*Math.cos(a1);
@@ -343,7 +350,7 @@ const live=(t,i)=>S.solo>=0?i===S.solo:!t.muted;
   $('trail').innerHTML=s})();
 function renderWheel(){
   const vis=S.tracks.map((t,i)=>[t,i,dispOf(t,i)]).filter(v=>v[2].op>.01);
-  const rIn=Math.min(RADII[0],...vis.map(v=>v[2].r))-GAP/2;
+  const rIn=Math.min(ringR(0),...vis.map(v=>v[2].r))-GAP/2;
   let base='',petals='',steps='';
   for(let i=0;i<BPB;i++){const [x1,y1]=pt(rIn,i),[x2,y2]=pt(98,i),[lx,ly]=pt(105,i);
     base+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#30323a" stroke-width=".5"/><text x="${f(lx)}" y="${f(ly+2)}" text-anchor="middle" font-size="6" fill="#9d9d97" font-family="Chivo Mono,monospace">${i+1}</text>`}
@@ -401,7 +408,7 @@ function showStep(d,warn){
 
 /* ---------- pointer on the wheel ---------- */
 function local(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
-function ringAt(x,y){const d=Math.hypot(x,y);let ti=-1,best=GAP/2+2;S.tracks.forEach((t,i)=>{if(S.solo>=0&&i!==S.solo)return;const dd=Math.abs(d-dispOf(t,i).r);if(dd<best){best=dd;ti=i}});return ti}
+function ringAt(x,y){const d=Math.hypot(x,y);let ti=-1,best=GAP/2+2;S.tracks.forEach((t,i)=>{if(!shown(t)||(S.solo>=0&&i!==S.solo))return;const dd=Math.abs(d-dispOf(t,i).r);if(dd<best){best=dd;ti=i}});return ti}
 svg.addEventListener('pointerdown',e=>{
   if(drag)return;
   ctx.resume();
@@ -549,7 +556,7 @@ const CARET='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
 const PADKEY=['Q','W','S','A'],PADKEYS={KeyQ:0,KeyW:1,KeyS:2,KeyA:3};
 let trigEls=[];
 function renderCorners(){
-  corners.innerHTML=[0,1,2,3].map(k=>{const t=trackAtRing(k),i=S.tracks.indexOf(t);
+  corners.innerHTML=[0,1,2,3].slice(0,S.rings).map(k=>{const t=trackAtRing(k),i=S.tracks.indexOf(t);
     if(!t)return`<div class="cl c${k} empty" data-ring="${k}"><button class="trig" data-ring="${k}" aria-label="Add a track on the ${RING_NAMES[k]}">+</button><div class="info"><button class="nmb" data-ring="${k}" tabindex="-1">Add</button></div></div>`;
     const nm=esc(dn(t.sample));
     return`<div class="cl c${k}${S.open===k?' open':''}${t.muted?' muted':''}${S.solo===i?' solo':''}${t.group?' grp':''}" data-ring="${k}" style="--tc:${t.c}">
@@ -738,11 +745,10 @@ function ensureKit(name){
 function remapToKit(k){const used=new Set(),todo=[];
   for(const t of S.tracks){const r=roleOf(dn(t.sample)),p=r&&k.samples.find(s=>roleOf(dn(s))===r&&!used.has(s));if(p){t.sample=p;used.add(p)}else todo.push(t)}
   todo.sort((a,b)=>a.ring-b.ring).forEach(t=>{const p=k.samples.find(s=>!used.has(s))||k.samples[t.ring%k.samples.length];t.sample=p;used.add(p)})}
-function sampleOptions(cur){const groups=[],inKit=new Set();
-  for(const n of [S.kit,...[...KITS.keys()].filter(n=>n!==S.kit)]){const k=KITS.get(n);if(!k||!k.loaded||!k.samples.length)continue;k.samples.forEach(x=>inKit.add(x));groups.push([n,k.samples])}
-  const mine=Object.keys(lib).filter(x=>!inKit.has(x)).sort(natural);if(mine.length)groups.push(['My samples',mine]);
-  if(!lib[cur])groups.unshift(['Loading',[cur]]);
-  return groups.map(([n,arr])=>`<optgroup label="${esc(n)}">${arr.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(dn(x))}</option>`).join('')}</optgroup>`).join('')}
+function sampleOptions(cur){const k=KITS.get(S.kit),list=k&&k.loaded?k.samples:[];
+  let out=list.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(dn(x))}</option>`).join('');
+  if(!list.includes(cur))out=`<optgroup label="Current (not in ${esc(S.kit)})"><option value="${esc(cur)}" selected>${esc(dn(cur))}</option></optgroup><optgroup label="${esc(S.kit)}">${out}</optgroup>`;
+  return out}
 async function selectKit(name){const sel=$('kit');sel.disabled=true;setStatus(`Loading kit <b>${esc(name)}</b>…`);
   try{const k=await ensureKit(name);pushUndo();S.kit=name;remapToKit(k);renderTracks();changed();setStatus(`Kit <b>${esc(name)}</b> · ${k.samples.length} samples. Each track got the closest matching sound; change any of them from its menu.`)}
   catch(err){setStatus(`<span class="w">Could not load the kit “${esc(name)}”.</span>`)}
@@ -761,7 +767,7 @@ $('kitIn').onchange=async e=>{
 
 /* ---------- slots ---------- */
 const pmsg=t=>$('pmsg').textContent=t;
-function thumb(p){let s='';p.tracks.forEach(t=>{const r=RADII[t.ring],col=t.color;s+=`<circle r="${r}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="3"/>`;
+function thumb(p){let s='';const n=p.rings||4;p.tracks.forEach(t=>{if(t.ring>=n)return;const r=ringRn(t.ring,n),col=t.color;s+=`<circle r="${r}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="3"/>`;
   t.steps.forEach(st=>{if(st.bar!==0)return;const [x,y]=pt(r,t.locked?snap(st.pos,t.grid):st.pos);s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(4+st.vel*9)}" fill="${col}"/>`})});
   return`<svg viewBox="-100 -100 200 200" aria-hidden="true">${s}</svg>`}
 function renderSlots(){
@@ -770,7 +776,12 @@ function renderSlots(){
   if(document.activeElement!==$('pname'))$('pname').value=S.name;
   $('pdel').disabled=S.active<0;
 }
-function refreshAll(){renderTracks();renderWheel();tempoUI();renderSlots();renderKits()}
+function refreshAll(){renderTracks();renderWheel();tempoUI();renderSlots();renderKits();renderRingsSel()}
+function renderRingsSel(){$('ringsSel').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${S.rings===n}" aria-label="${n} ring${n>1?'s':''}">${n}</button>`).join('')}
+/* fewer rings hides the inner tracks (their steps are kept and come back when the rings are shown again) */
+$('ringsSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.rings)return;pushUndo();S.rings=n;
+  if(S.solo>=0&&!shown(S.tracks[S.solo]))S.solo=-1;if(S.open>=n)S.open=-1;if(S.tracks[S.sel]&&!shown(S.tracks[S.sel]))S.sel=0;
+  renderRingsSel();renderTracks();changed()};
 function switchTo(i,keepTempo){flushSave();const bpm=S.bpm;applyPattern(clone(slots[i]));if(keepTempo)S.bpm=bpm;S.active=i;queued=null;undoStack=[];$('undo').disabled=true;persist();refreshAll()}
 function loadSlot(i){if(!slots[i])return;switchTo(i,false);pmsg(`Loaded slot ${i+1}.`)}
 function firstEmpty(){return slots.indexOf(null)}
@@ -788,10 +799,10 @@ $('pdup').onclick=()=>{const i=firstEmpty();if(i<0)return pmsg('All 8 slots are 
 $('pdel').onclick=e=>{if(S.active<0)return;confirmClick(e.target,'Remove? Click again',()=>{const i=S.active;clearTimeout(saveTimer);saveTimer=null;slots[i]=null;S.active=-1;if(queued===i)queued=null;persist();renderSlots();pmsg(`Slot ${i+1} emptied. The pattern stays on the wheel until you load another.`)})};
 
 /* ---------- share link, export, import, drop ---------- */
-function encodeLink(p){const o={v:2,n:p.name,k:p.kit,b:p.bpm,t:p.tracks.map(t=>[t.sample,t.grid,t.locked?1:0,t.muted?1:0,t.color,t.steps.flatMap(s=>[+s.pos.toFixed(4),+s.vel.toFixed(2)]),t.ring,t.group?1:0])};
+function encodeLink(p){const o={v:2,n:p.name,k:p.kit,r:p.rings,b:p.bpm,t:p.tracks.map(t=>[t.sample,t.grid,t.locked?1:0,t.muted?1:0,t.color,t.steps.flatMap(s=>[+s.pos.toFixed(4),+s.vel.toFixed(2)]),t.ring,t.group?1:0])};
   return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function decodeLink(code){const o=JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g,'+').replace(/_/g,'/')))));
-  return{name:o.n||'Shared pattern',kit:o.k,bpm:o.b,tracks:(o.t||[]).map(a=>{const st=[];const fl=Array.isArray(a[5])?a[5]:[];for(let i=0;i+1<fl.length;i+=2)st.push({bar:0,pos:fl[i],vel:fl[i+1]});return{sample:a[0],grid:a[1],locked:!!a[2],muted:!!a[3],color:a[4],steps:st,ring:a[6],group:!!a[7]}})}}
+  return{name:o.n||'Shared pattern',kit:o.k,rings:o.r,bpm:o.b,tracks:(o.t||[]).map(a=>{const st=[];const fl=Array.isArray(a[5])?a[5]:[];for(let i=0;i+1<fl.length;i+=2)st.push({bar:0,pos:fl[i],vel:fl[i+1]});return{sample:a[0],grid:a[1],locked:!!a[2],muted:!!a[3],color:a[4],steps:st,ring:a[6],group:!!a[7]}})}}
 async function importPattern(o,label){
   for(const [n,b64] of Object.entries(o.samples||{})){if(lib[n]||typeof b64!=='string')continue;
     try{const raw=b642ab(b64),i=n.indexOf('/');
@@ -834,7 +845,7 @@ document.addEventListener('keydown',e=>{
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Space'){if(e.target.tagName==='BUTTON'||e.target.getAttribute('role')==='slider')return;e.preventDefault();S.playing?stop():start()}
-  else if(PADKEYS[e.code]!=null){e.preventDefault();if(!e.repeat){const t=trackAtRing(PADKEYS[e.code]);if(t)hit(t,.85)}}
+  else if(PADKEYS[e.code]!=null){e.preventDefault();if(!e.repeat&&PADKEYS[e.code]<S.rings){const t=trackAtRing(PADKEYS[e.code]);if(t)hit(t,.85)}}
   else if(e.code==='KeyR'){ctx.resume();toggleRec()}
   else if(e.code==='KeyT'){tap()}
   else if(/^Digit[1-4]$/.test(e.code)&&+e.code.slice(5)<=BARS){S.viewBar=+e.code.slice(5)-1;renderBars();renderWheel()}});
