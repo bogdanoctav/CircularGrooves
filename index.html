@@ -74,11 +74,11 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #center>button{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;border:2px solid transparent}
 #center>button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 #center>button svg{width:22px;height:22px}
-.ringsel{display:flex;align-items:center;gap:8px;margin-left:10px}
+.ringsel{display:flex;align-items:center;justify-content:center;gap:8px;flex-basis:100%}
 .ringsel .lbl{min-width:0}
-#cplay{background:var(--ink);color:var(--bg)}
+#center #cplay{background:transparent;color:var(--ink);border-color:var(--ink)}
 #center #crec{background:transparent;border-color:var(--hot);color:var(--hot)}
-#center #crec[aria-pressed=true]{background:var(--hot);color:#111}
+#center #crec[aria-pressed=true]{border-width:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 28%,transparent)}
 #center #crec.live{animation:recpulse 1s ease-in-out infinite}
 @keyframes recpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--hot) 35%,transparent)}}
 .kitrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:min(100%,60vh);margin:30px auto 0}
@@ -594,6 +594,7 @@ function layout(){
 }
 let lastW=0;new ResizeObserver(()=>{if(wb.clientWidth!==lastW){lastW=wb.clientWidth;layout()}}).observe(wb);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
+addEventListener('rw-relayout',()=>layout());
 function placePop(){
   if(pop.hidden||S.open<0)return;const cl=corners.querySelector(`.cl.c${S.open}`);if(!cl)return;
   const W=wb.clientWidth,H=wb.clientHeight,pw=pop.offsetWidth,ph=pop.offsetHeight,k=S.open;

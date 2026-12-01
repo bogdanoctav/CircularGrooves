@@ -1,0 +1,115 @@
+<!-- Font lab: added to a copy of the app by tools/build-font-lab.py. Not part of the app itself. -->
+<style>
+#lab{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);background:#17181b;border-left:1px solid var(--line);z-index:60;display:flex;flex-direction:column;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);box-shadow:-12px 0 30px rgba(0,0,0,.45);transition:transform .2s ease}
+#lab.closed{transform:translateX(105%)}
+#lab .lh{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+#lab .lh h2{margin:0;font:700 17px system-ui,sans-serif;margin-right:auto}
+#lab .lb{overflow:auto;padding:4px 16px 16px;display:grid;gap:2px}
+#lab .all{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#lab .all span{color:var(--mute)}
+#lab .role{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+#lab .rh{display:flex;align-items:center;gap:8px}
+#lab .rh b{font-weight:700;margin-right:auto}
+#lab .rh .chg{color:#ffc73a;font-size:12px}
+#lab .r2{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}
+#lab .r3{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:10px;align-items:center}
+#lab select{font:15px system-ui,sans-serif;min-height:34px;padding:5px 8px}
+#lab output{font:13px ui-monospace,monospace;text-align:right}
+#lab .smp{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;padding:2px 0}
+#lab .lf{padding:12px 16px 16px;border-top:1px solid var(--line);display:grid;gap:8px}
+#lab .lf .trow{display:flex;gap:8px;flex-wrap:wrap}
+#lab textarea{font:12px/1.4 ui-monospace,monospace;min-height:110px;margin:0}
+#lab .note{color:var(--mute);font-size:13px;margin:0}
+#labTab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:61;border-radius:999px;padding:10px 16px;font:700 15px system-ui,sans-serif;background:var(--ink);color:var(--bg);border:0;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+@media(min-width:1100px){body.lab-open{padding-right:380px}}
+@media(max-width:700px){#lab{top:auto;height:62vh;width:100vw;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0}#lab.closed{transform:translateY(105%)}body.lab-open{padding-bottom:62vh}}
+</style>
+<aside id="lab" aria-label="Font lab">
+  <div class="lh"><h2>Font lab</h2><button class="btn small" id="labReset">Reset all</button><button class="btn small" id="labClose" aria-label="Close font lab">✕</button></div>
+  <div class="lb" id="labBody"></div>
+  <div class="lf">
+    <div class="trow"><button class="btn" id="labCopy">Copy my choices</button></div>
+    <textarea id="labOut" readonly aria-label="Your font choices"></textarea>
+    <p class="note">Changes apply to the app on the left (or above) as you go, and are remembered in this browser. When you're happy, copy your choices and send them to Claude.</p>
+  </div>
+</aside>
+<button id="labTab" aria-controls="lab">Aa Fonts</button>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Google Fonts with the weights each one offers */
+const GROUPS=[
+  ['In the app now',{'Chivo':[300,400,500,600,700,800,900],'Chivo Mono':[300,400,500,600,700],'Arima':[300,400,500,600,700]}],
+  ['Clean sans',{'Inter':[300,400,500,600,700,800],'DM Sans':[300,400,500,600,700],'Manrope':[300,400,500,600,700,800],'Figtree':[300,400,500,600,700,800],'Outfit':[300,400,500,600,700,800],'Work Sans':[300,400,500,600,700,800],'Archivo':[300,400,500,600,700,800,900],'Space Grotesk':[300,400,500,600,700],'Sora':[300,400,500,600,700,800],'Lexend':[300,400,500,600,700,800],'Rubik':[300,400,500,600,700,800],'Montserrat':[300,400,500,600,700,800,900],'Poppins':[300,400,500,600,700,800],'Raleway':[300,400,500,600,700,800],'Josefin Sans':[300,400,500,600,700],'Kanit':[300,400,500,600,700,800]}],
+  ['Rounded & friendly',{'Nunito':[300,400,500,600,700,800,900],'Quicksand':[300,400,500,600,700],'Comfortaa':[300,400,500,600,700],'Fredoka':[300,400,500,600,700],'Baloo 2':[400,500,600,700,800]}],
+  ['Display & techno',{'Syne':[400,500,600,700,800],'Unbounded':[300,400,500,600,700,800],'Saira':[300,400,500,600,700,800],'Exo 2':[300,400,500,600,700,800],'Rajdhani':[300,400,500,600,700],'Teko':[300,400,500,600,700],'Orbitron':[400,500,600,700,800,900],'Righteous':[400],'Bungee':[400],'Audiowide':[400]}],
+  ['Serif',{'Fraunces':[300,400,500,600,700,800,900],'Playfair Display':[400,500,600,700,800,900],'Roboto Slab':[300,400,500,600,700,800],'Zilla Slab':[300,400,500,600,700]}],
+  ['Handwritten',{'Caveat':[400,500,600,700],'Kalam':[300,400,700],'Pacifico':[400]}],
+  ['Monospace',{'Space Mono':[400,700],'JetBrains Mono':[300,400,500,600,700,800],'IBM Plex Mono':[300,400,500,600,700],'DM Mono':[300,400,500],'Major Mono Display':[400]}]];
+const W={};GROUPS.forEach(([,g])=>Object.assign(W,g));
+/* every piece of text in the app, grouped by role; defaults are the app's current settings */
+const ROLES=[
+  {id:'title',label:'Title',sel:'.wrap h1',f:'Chivo',w:800,s:42,sample:'Rhythm Wheel'},
+  {id:'names',label:'Instrument names',sel:'.wrap .nmb,.wrap .pop .head strong',f:'Arima',w:500,s:17,sample:'Kick · Snare · Closed hat'},
+  {id:'kit',label:'Kit selector',sel:'.wrap .kitrow label,.wrap .kitrow select',f:'Arima',w:700,s:18,sample:'Kit: Acoustic drumkit'},
+  {id:'heads',label:'Panel headings',sel:'.wrap h2',f:'Chivo',w:800,s:16,sample:'Pattern · Feel'},
+  {id:'buttons',label:'Buttons',sel:'.wrap .btn',f:'Chivo',w:400,s:14,sample:'New · Duplicate · Copy link · Tap'},
+  {id:'labels',label:'Labels & hints',sel:'.wrap header p,.wrap .lbl,.wrap .hint,.wrap .msg,.wrap .slotname,.wrap .chk,.wrap .chk small,.wrap .slider label,.wrap .tempo label,.wrap .pop .head .where',f:'Chivo',w:400,s:13,sample:'Tempo · Rings · Slot 1 · Mute group'},
+  {id:'inputs',label:'Text fields & menus',sel:'.wrap input[type=text],.wrap select:not(#kit)',f:'Chivo',w:400,s:16,sample:'Pattern 1 · Snare'},
+  {id:'mono',label:'Numbers & status line',sel:'.wrap .status,.wrap output,.wrap .seg button,.wrap .ctl .sub,.wrap .slot .num,.wrap textarea',famOnly:'#wheel text',f:'Chivo Mono',w:400,s:13,sample:'96.0 BPM · beat 2.50 · 1 2 3 4'}];
+const KEY='rhythm-wheel.fontlab';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(_){st={}}
+ROLES.forEach(r=>{const v=st[r.id];st[r.id]=v&&W[v.f]?{f:v.f,w:+v.w||r.w,s:+v.s||r.s}:{f:r.f,w:r.w,s:r.s}});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}};
+const nearest=(f,w)=>W[f].reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a);
+const loaded=new Set(['Chivo','Chivo Mono','Arima']);
+function loadFont(f){if(loaded.has(f))return Promise.resolve();loaded.add(f);
+  const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${f.replace(/ /g,'+')}:wght@${W[f].join(';')}&display=swap`;
+  document.head.appendChild(l);return new Promise(res=>{l.onload=res;l.onerror=res})}
+const styleEl=document.createElement('style');styleEl.id='labOverrides';document.head.appendChild(styleEl);
+function apply(){
+  styleEl.textContent=ROLES.map(r=>{const v=st[r.id],d=[];
+    if(v.f!==r.f)d.push(`font-family:"${v.f}",system-ui,sans-serif!important`);
+    if(v.w!==r.w)d.push(`font-weight:${v.w}!important`);
+    let out=d.length?`${r.sel}${r.famOnly?','+r.famOnly:''}{${d.join(';')}}`:'';
+    if(v.s!==r.s)out+=`${r.sel}{font-size:${v.s}px!important}`;
+    return out}).join('\n');
+  Promise.all(ROLES.map(r=>loadFont(st[r.id].f))).then(()=>Promise.all(ROLES.map(r=>document.fonts.load(`${st[r.id].w} 20px "${st[r.id].f}"`).catch(()=>{})))).then(()=>dispatchEvent(new Event('rw-relayout')));
+  summary();save();
+}
+const fontOptions=cur=>GROUPS.map(([g,fs])=>`<optgroup label="${esc(g)}">${Object.keys(fs).map(f=>`<option${f===cur?' selected':''}>${esc(f)}</option>`).join('')}</optgroup>`).join('');
+function render(){
+  const all=`<div class="all"><span>All text</span><select id="labAll" aria-label="Font for all text"><option value="">Set every role to…</option>${fontOptions('')}</select></div>`;
+  $('labBody').innerHTML=all+ROLES.map(r=>{const v=st[r.id],changed=v.f!==r.f||v.w!==r.w||v.s!==r.s;
+    return`<section class="role" data-id="${r.id}">
+      <div class="rh"><b>${esc(r.label)}</b>${changed?'<span class="chg">changed</span><button class="btn small" data-reset>Reset</button>':''}</div>
+      <div class="r2"><select class="ff" aria-label="${esc(r.label)} font">${fontOptions(v.f)}</select><select class="fw" aria-label="${esc(r.label)} weight">${W[v.f].map(w=>`<option value="${w}"${w===v.w?' selected':''}>${w}</option>`).join('')}</select></div>
+      <div class="r3"><input type="range" class="fs" min="9" max="${r.id==='title'?72:32}" step="1" value="${v.s}" aria-label="${esc(r.label)} size"><output>${v.s}px</output></div>
+      <div class="smp" style="font-family:'${esc(v.f)}',system-ui;font-weight:${v.w};font-size:${Math.min(v.s,28)}px">${esc(r.sample)}</div>
+    </section>`}).join('');
+}
+function summary(){
+  const lines=ROLES.map(r=>{const v=st[r.id],same=v.f===r.f&&v.w===r.w&&v.s===r.s;
+    return`${r.label}: ${v.f} ${v.w}, ${v.s}px${same?' (unchanged)':`  (was ${r.f} ${r.w}, ${r.s}px)`}`});
+  $('labOut').value='Rhythm Wheel font choices\n'+lines.join('\n');
+}
+const body=$('labBody');
+body.addEventListener('change',e=>{
+  if(e.target.id==='labAll'){const f=e.target.value;if(!f)return;ROLES.forEach(r=>{st[r.id].f=f;st[r.id].w=nearest(f,st[r.id].w)});render();apply();return}
+  const sec=e.target.closest('.role');if(!sec)return;const v=st[sec.dataset.id];
+  if(e.target.classList.contains('ff')){v.f=e.target.value;v.w=nearest(v.f,v.w);render();apply()}
+  else if(e.target.classList.contains('fw')){v.w=+e.target.value;render();apply()}});
+body.addEventListener('input',e=>{if(!e.target.classList.contains('fs'))return;const sec=e.target.closest('.role'),r=ROLES.find(x=>x.id===sec.dataset.id),v=st[r.id];
+  v.s=+e.target.value;sec.querySelector('output').textContent=v.s+'px';sec.querySelector('.smp').style.fontSize=Math.min(v.s,28)+'px';apply()});
+body.addEventListener('change',e=>{if(e.target.classList.contains('fs'))render()});
+body.addEventListener('click',e=>{if(!e.target.closest('[data-reset]'))return;const r=ROLES.find(x=>x.id===e.target.closest('.role').dataset.id);st[r.id]={f:r.f,w:r.w,s:r.s};render();apply()});
+$('labReset').onclick=e=>{const b=e.target;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Sure?';setTimeout(()=>{delete b.dataset.armed;b.textContent='Reset all'},2500);return}
+  ROLES.forEach(r=>st[r.id]={f:r.f,w:r.w,s:r.s});delete b.dataset.armed;b.textContent='Reset all';render();apply()};
+$('labCopy').onclick=async()=>{const b=$('labCopy');try{await navigator.clipboard.writeText($('labOut').value);b.textContent='Copied'}catch(_){$('labOut').select();b.textContent='Select and copy the text below'}setTimeout(()=>b.textContent='Copy my choices',2200)};
+const lab=$('lab'),tab=$('labTab');
+function setOpen(o){lab.classList.toggle('closed',!o);document.body.classList.toggle('lab-open',o);tab.hidden=o;tab.setAttribute('aria-expanded',o);setTimeout(()=>dispatchEvent(new Event('rw-relayout')),250)}
+tab.onclick=()=>setOpen(lab.classList.contains('closed'));$('labClose').onclick=()=>setOpen(false);
+render();apply();setOpen(true);
+}
+</script>
