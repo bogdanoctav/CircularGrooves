@@ -27,7 +27,7 @@ h2{font-size:16px;margin:0 0 10px;font-weight:800}
 h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .layout{display:grid;gap:18px}
 @media(min-width:900px){.layout{grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);align-items:start}.left{position:sticky;top:12px}}
-.wheelbox{position:relative;width:100%;max-width:min(100%,68vh);margin:0 auto;aspect-ratio:1}
+.wheelbox{position:relative;width:100%;max-width:min(100%,60vh);margin:0 auto;aspect-ratio:1}
 #wheel{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 #wheel text{pointer-events:none}
 #sweep{position:absolute;left:5.8%;top:5.8%;width:88.4%;height:88.4%;border-radius:50%;background:conic-gradient(from -120deg,rgba(238,237,232,0) 0deg,rgba(238,237,232,.09) 120deg,rgba(238,237,232,0) 120deg);opacity:0;pointer-events:none}
@@ -35,7 +35,7 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:1}
 .cl{--tc:#888;--hit:0;position:absolute;z-index:4;display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:max-content}
 .cl.c1,.cl.c2{align-items:flex-end}
-.cl.c2,.cl.c3{flex-direction:column-reverse}
+.cl.c0,.cl.c1{flex-direction:column-reverse}
 .trig{flex:none;width:96px;height:96px;border-radius:50%;background:var(--tc);border:2px solid var(--tc);padding:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;transform:scale(calc(1 + var(--hit)*.07));filter:brightness(calc(1 + var(--hit)*.35));transition:box-shadow .15s}
 .trig.down{transform:scale(.92);filter:brightness(1.45);transition:none}
 .trig:focus-visible,.nmb:focus-visible,.ctl>*:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -556,20 +556,20 @@ function renderCorners(){
   trigEls=[0,1,2,3].map(k=>corners.querySelector(`.cl.c${k}:not(.empty) .trig`));
   layout();
 }
-/* every pad sits at the same spot on its diagonal, just outside the circle, whatever the sample name;
-   the name and the switches stack outward from it (into a band above/below the wheel when needed) */
+/* pads sit in the outer corners (easy to reach with thumbs), name and switches toward the wheel.
+   The wheel is moved down/up by a band just big enough that nothing touches the circle. */
 function layout(){
   const W=wb.clientWidth;if(!W||!corners.children.length)return;
-  const pad=corners.querySelector('.trig'),tr=(pad?pad.offsetWidth:80)/2,D=W*99/224+10+tr;
-  const px=Math.min(D/Math.SQRT2,W/2-tr),py=Math.max(D/Math.SQRT2,Math.sqrt(Math.max(0,D*D-px*px)));
-  const room=Math.floor(px+tr-8);let extra=0;
-  for(const el of corners.children){const n=el.querySelector('.nmb');if(n)n.style.maxWidth=room+'px';extra=Math.max(extra,py-tr+el.offsetHeight-W/2)}
+  const R=W*99/224+10;let extra=0;
+  for(const el of corners.children){const n=el.querySelector('.nmb');if(n)n.style.maxWidth=Math.min(170,Math.floor(W/2-12))+'px'}
+  for(const el of corners.children){const k=+el.dataset.ring,w=el.offsetWidth,h=el.offsetHeight,left=k===0||k===3,top=k<2;
+    for(const c of el.children){
+      const x1=left?c.offsetLeft+c.offsetWidth:w-c.offsetLeft,y1=top?c.offsetTop+c.offsetHeight:h-c.offsetTop;
+      const dx=W/2-x1;extra=Math.max(extra,y1+(dx<R?Math.sqrt(R*R-dx*dx):0)-W/2)}}
   extra=Math.max(0,Math.ceil(extra));
-  wb.style.aspectRatio='auto';wb.style.height=(W+2*extra)+'px';stage.style.top=extra+'px';
-  const cx=W/2,cy=extra+W/2;
-  for(const el of corners.children){const k=+el.dataset.ring,w=el.offsetWidth,h=el.offsetHeight;
-    const left=(k===0||k===3)?cx-px-tr:cx+px+tr-w,top=k<2?cy-py+tr-h:cy+py-tr;
-    el.style.left=f(left)+'px';el.style.top=f(top)+'px'}
+  const H=W+2*extra;wb.style.aspectRatio='auto';wb.style.height=H+'px';stage.style.top=extra+'px';
+  for(const el of corners.children){const k=+el.dataset.ring;
+    el.style.left=(k===0||k===3?0:W-el.offsetWidth)+'px';el.style.top=(k<2?0:H-el.offsetHeight)+'px'}
   placePop();
 }
 let lastW=0;new ResizeObserver(()=>{if(wb.clientWidth!==lastW){lastW=wb.clientWidth;layout()}}).observe(wb);
