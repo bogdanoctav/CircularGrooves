@@ -1,1 +1,35 @@
-[]
+[
+  {
+    "name": "Acoustic drumkit",
+    "folder": "Acoustic drumkit",
+    "files": [
+      "Hihat closed.wav",
+      "Kick.wav",
+      "Ride.wav",
+      "Snare.wav"
+    ]
+  },
+  {
+    "name": "percussion",
+    "folder": "percussion",
+    "files": [
+      "Agogo Hi .wav",
+      "Agogo Lo.wav",
+      "Atabaque Le Slap.wav",
+      "Atabaque Le Tone.wav",
+      "Atabaque Pi Slap.wav",
+      "Atabaque Pi Tone.wav",
+      "Atabaque Rum Slap.wav",
+      "Atabaque Rum Tone.wav",
+      "Bell1 .wav",
+      "Calebasse Bass.wav",
+      "Calebasse Finger.wav",
+      "Djembe slap.WAV",
+      "Djembe tone.WAV",
+      "Dununba.WAV",
+      "Kenkeni openl.WAV",
+      "Sangban Stop.WAV",
+      "Sangban.WAV"
+    ]
+  }
+]
