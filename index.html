@@ -33,11 +33,9 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #sweep{position:absolute;left:5.8%;top:5.8%;width:88.4%;height:88.4%;border-radius:50%;background:conic-gradient(from -120deg,rgba(238,237,232,0) 0deg,rgba(238,237,232,.09) 120deg,rgba(238,237,232,0) 120deg);opacity:0;pointer-events:none}
 /* corner clusters: trigger pad + name button (opens the menu) nearest the circle, the track's switches beside them */
 #stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:1}
-.cl{--tc:#888;--hit:0;position:absolute;z-index:4;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.cl.c0,.cl.c3{align-items:flex-end}
+.cl{--tc:#888;--hit:0;position:absolute;z-index:4;display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:max-content}
+.cl.c1,.cl.c2{align-items:flex-end}
 .cl.c2,.cl.c3{flex-direction:column-reverse}
-.prow{display:flex;align-items:center;gap:8px}
-.c0 .prow,.c3 .prow{flex-direction:row-reverse}
 .trig{flex:none;width:96px;height:96px;border-radius:50%;background:var(--tc);border:2px solid var(--tc);padding:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;transform:scale(calc(1 + var(--hit)*.07));filter:brightness(calc(1 + var(--hit)*.35));transition:box-shadow .15s}
 .trig.down{transform:scale(.92);filter:brightness(1.45);transition:none}
 .trig:focus-visible,.nmb:focus-visible,.ctl>*:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -544,7 +542,7 @@ const PADKEY=['Q','W','S','A'],PADKEYS={KeyQ:0,KeyW:1,KeyS:2,KeyA:3};
 let trigEls=[];
 function renderCorners(){
   corners.innerHTML=[0,1,2,3].map(k=>{const t=trackAtRing(k),i=S.tracks.indexOf(t);
-    if(!t)return`<div class="cl c${k} empty" data-ring="${k}"><div class="prow"><button class="trig" data-ring="${k}" aria-label="Add a track on the ${RING_NAMES[k]}">+</button><button class="nmb" data-ring="${k}" tabindex="-1">Add</button></div></div>`;
+    if(!t)return`<div class="cl c${k} empty" data-ring="${k}"><button class="nmb" data-ring="${k}" tabindex="-1">Add</button><button class="trig" data-ring="${k}" aria-label="Add a track on the ${RING_NAMES[k]}">+</button></div>`;
     const nm=esc(dn(t.sample));
     return`<div class="cl c${k}${S.open===k?' open':''}${t.muted?' muted':''}${S.solo===i?' solo':''}${t.group?' grp':''}" data-ring="${k}" style="--tc:${t.c}">
       <div class="ctl">
@@ -553,22 +551,25 @@ function renderCorners(){
         <button data-act="mute" aria-pressed="${t.muted}" title="Mute" aria-label="Mute ${nm}">${t.muted?SPK_OFF:SPK}</button>
         <div class="sub" role="slider" tabindex="0" aria-label="Grid subdivision for ${nm}" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${t.grid}" aria-valuetext="${gridLabel(t.grid)} per beat" title="Grid per beat: drag up or down">${UPDN}<span>${gridLabel(t.grid)}</span></div>
       </div>
-      <div class="prow"><button class="trig" data-ring="${k}" aria-label="Play ${nm} (key ${PADKEY[k]})" title="Play ${nm} (key ${PADKEY[k]})"></button><button class="nmb" data-ring="${k}" aria-expanded="${S.open===k}" aria-label="${nm} options, ${RING_NAMES[k]}" title="Options · drag to another corner to swap rings"><span class="nm">${nm}</span>${CARET}</button></div>
+      <button class="nmb" data-ring="${k}" aria-expanded="${S.open===k}" aria-label="${nm} options, ${RING_NAMES[k]}" title="Options · drag to another corner to swap rings"><span class="nm">${nm}</span>${CARET}</button><button class="trig" data-ring="${k}" aria-label="Play ${nm} (key ${PADKEY[k]})" title="Play ${nm} (key ${PADKEY[k]})"></button>
     </div>`}).join('');
   trigEls=[0,1,2,3].map(k=>corners.querySelector(`.cl.c${k}:not(.empty) .trig`));
   layout();
 }
-/* put each cluster's inner corner just outside the circle on its diagonal; on narrow screens push it up or down into a band */
+/* every pad sits at the same spot on its diagonal, just outside the circle, whatever the sample name;
+   the name and the switches stack outward from it (into a band above/below the wheel when needed) */
 function layout(){
-  const W=wb.clientWidth;if(!W)return;
-  const R=W*99/224+10;let extra=0;const pos=[];
-  for(const el of corners.children){const k=+el.dataset.ring,w=el.offsetWidth,h=el.offsetHeight;
-    let a=Math.min(R/Math.SQRT2,Math.max(0,W/2-w)),b=Math.max(R/Math.SQRT2,Math.sqrt(Math.max(0,R*R-a*a)));
-    pos.push({el,k,a,b,w,h});extra=Math.max(extra,b+h-W/2)}
+  const W=wb.clientWidth;if(!W||!corners.children.length)return;
+  const pad=corners.querySelector('.trig'),tr=(pad?pad.offsetWidth:80)/2,D=W*99/224+10+tr;
+  const px=Math.min(D/Math.SQRT2,W/2-tr),py=Math.max(D/Math.SQRT2,Math.sqrt(Math.max(0,D*D-px*px)));
+  const room=Math.floor(px+tr-8);let extra=0;
+  for(const el of corners.children){const n=el.querySelector('.nmb');if(n)n.style.maxWidth=room+'px';extra=Math.max(extra,py-tr+el.offsetHeight-W/2)}
   extra=Math.max(0,Math.ceil(extra));
   wb.style.aspectRatio='auto';wb.style.height=(W+2*extra)+'px';stage.style.top=extra+'px';
   const cx=W/2,cy=extra+W/2;
-  for(const p of pos){const left=(p.k===0||p.k===3)?cx-p.a-p.w:cx+p.a,top=p.k<2?cy-p.b-p.h:cy+p.b;p.el.style.left=f(left)+'px';p.el.style.top=f(top)+'px'}
+  for(const el of corners.children){const k=+el.dataset.ring,w=el.offsetWidth,h=el.offsetHeight;
+    const left=(k===0||k===3)?cx-px-tr:cx+px+tr-w,top=k<2?cy-py+tr-h:cy+py-tr;
+    el.style.left=f(left)+'px';el.style.top=f(top)+'px'}
   placePop();
 }
 let lastW=0;new ResizeObserver(()=>{if(wb.clientWidth!==lastW){lastW=wb.clientWidth;layout()}}).observe(wb);
