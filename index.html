@@ -84,13 +84,15 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #ringsSel.active{background:var(--ink);color:var(--bg)}
 #ringsSel:focus-visible,#tempoSl:focus-visible,.tappad:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* tempo: a thin vertical slider left of the wheel, tap pad and readout below */
-.stagerow{display:flex;align-items:center;justify-content:center;gap:10px}
-.stagerow .wheelbox{flex:1 1 auto;margin:0}
-#tempoCol{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;gap:14px}
-#tempoSl{position:relative;width:30px;height:clamp(150px,30vh,260px);cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.stagerow{position:relative}
+.stagerow .wheelbox{margin:0 auto}
+#tempoCol{position:absolute;left:0;top:0;z-index:4;width:58px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#tempoSl{position:relative;width:30px;height:200px;touch-action:none;user-select:none;-webkit-user-select:none}
 #tempoSl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:var(--line);border-radius:1px}
 #tempoSl .fill{position:absolute;left:50%;bottom:0;width:2px;transform:translateX(-50%);background:var(--ink);border-radius:1px}
-#tempoSl .th{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;background:var(--ink);transform:translate(-50%,50%)}
+#tempoSl .th{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;background:var(--ink);transform:translate(-50%,50%);cursor:grab}
+#tempoSl .th::after{content:"";position:absolute;inset:-14px}
+#tempoSl.active .th{cursor:grabbing}
 #tempoSl.active .th{width:18px;height:18px}
 .tappad{width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 12px Sora,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;padding:0}
 .tappad.flash{background:var(--ink);color:var(--bg)}
@@ -187,7 +189,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .hint{margin:10px 0 0;color:var(--mute);font-size:13px}
 .msg{margin:6px 0 0;color:var(--ink);font-size:13px;min-height:1.2em}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
-@media(max-width:600px){#tempoCol{width:46px;gap:10px}#tempoSl{height:150px}.tappad{width:44px;height:44px;font-size:11px}.stagerow{gap:6px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.cl.grp .trig::after{width:20px;height:20px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
+@media(max-width:600px){#tempoCol{width:46px}.tappad{width:44px;height:44px;font-size:11px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.cl.grp .trig::after{width:20px;height:20px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
 @media(prefers-reduced-motion:reduce){#crec.live{animation:none}.slot.pending{animation:none;border-color:var(--hot)}.pop.anim{animation:none}}
 </style>
 </head>
@@ -201,7 +203,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
     <div class="left">
       <div class="stagerow">
       <div id="tempoCol" aria-label="Tempo">
-        <div id="tempoSl" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="40" aria-valuemax="220" aria-valuenow="96" aria-valuetext="96.0 BPM" title="Tempo: drag up or down (arrow keys: 1 BPM, with Shift: 0.1)"><span class="fill"></span><span class="th"></span></div>
+        <div id="tempoSl" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="40" aria-valuemax="220" aria-valuenow="96" aria-valuetext="96.0 BPM" title="Tempo: drag the dot up or down (arrow keys: 1 BPM, with Shift: 0.1)"><span class="fill"></span><span class="th"></span></div>
         <button id="tap" class="tappad" title="Tap at least 4 times (key T)">Tap</button>
         <div class="bpmbox"><output id="bpmOut">96.0</output><span>BPM</span></div>
       </div>
@@ -511,9 +513,11 @@ function tempoUI(){const fr=(S.bpm-40)/180,sl=$('tempoSl');sl.querySelector('.th
   sl.setAttribute('aria-valuenow',S.bpm);sl.setAttribute('aria-valuetext',S.bpm.toFixed(1)+' BPM');$('bpmOut').textContent=S.bpm.toFixed(1)}
 function setTempo(v){v=clamp(Math.round(v*10)/10,40,220);if(S.playing){const now=ctx.currentTime;anchorB=beatAt(now);anchorT=now}S.bpm=v;tempoUI();scheduleSave()}
 {const sl=$('tempoSl');let tid=null;
-  const fromY=e=>{const r=sl.getBoundingClientRect();setTempo(40+clamp(1-(e.clientY-r.top)/r.height,0,1)*180)};
-  sl.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();tid=e.pointerId;sl.classList.add('active');try{sl.setPointerCapture(tid)}catch(_){}sl.focus({preventScroll:true});fromY(e)});
-  sl.addEventListener('pointermove',e=>{if(e.pointerId===tid)fromY(e)});
+  let y0=0,b0=0,h=1;
+  sl.addEventListener('pointerdown',e=>{if(e.button>0)return;const th=sl.querySelector('.th').getBoundingClientRect();
+    if(Math.abs(e.clientY-(th.top+th.height/2))>22||Math.abs(e.clientX-(th.left+th.width/2))>24)return;
+    e.preventDefault();tid=e.pointerId;y0=e.clientY;b0=S.bpm;h=sl.getBoundingClientRect().height||1;sl.classList.add('active');try{sl.setPointerCapture(tid)}catch(_){}});
+  sl.addEventListener('pointermove',e=>{if(e.pointerId===tid)setTempo(b0+(y0-e.clientY)/h*180)});
   const end=e=>{if(e.pointerId===tid){tid=null;sl.classList.remove('active')}};sl.addEventListener('pointerup',end);sl.addEventListener('pointercancel',end);
   sl.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();setTempo(S.bpm+d*(e.shiftKey?.1:1))});
   sl.addEventListener('wheel',e=>{e.preventDefault();setTempo(S.bpm+(e.deltaY<0?1:-1)*(e.shiftKey?.1:1))},{passive:false})}
@@ -623,12 +627,25 @@ function layout(){
   const H=W+2*extra;wb.style.aspectRatio='auto';wb.style.height=H+'px';stage.style.top=extra+'px';
   for(const el of corners.children){const k=+el.dataset.ring;
     el.style.left=(k===0||k===3?0:W-el.offsetWidth)+'px';el.style.top=(k<2?0:H-el.offsetHeight)+'px'}
-  placePop();
+  placePop();placeTempo();
 }
 let lastW=0;new ResizeObserver(()=>{if(wb.clientWidth!==lastW){lastW=wb.clientWidth;layout()}}).observe(wb);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 addEventListener('rw-relayout',()=>layout());
 addEventListener('pagehide',()=>flushSave());
+/* tempo column: centred in the gutter left of the wheel (or at the edge on narrow screens);
+   the Tap pad sits halfway between the wheel centre and the lower pad, the slider runs up from it */
+function placeTempo(){
+  const col=$('tempoCol'),sl=$('tempoSl'),tapEl=$('tap');if(!col||!wb.clientWidth)return;
+  const W=wb.clientWidth,H=wb.clientHeight,wl=wb.offsetLeft,wt=wb.offsetTop,cw=col.offsetWidth,gap=12;
+  const pad=k=>{const e=corners.querySelector(`.cl.c${k}:not(.empty) .trig, .cl.c${k} .trig`);if(!e)return null;const r=e.getBoundingClientRect(),b=wb.getBoundingClientRect();return{y:r.top-b.top+r.height/2,bottom:r.bottom-b.top,right:r.right-b.left}};
+  const lo=pad(3)||pad(2)||{y:H-36},up=pad(0)||pad(1)||{y:36,bottom:72,right:72};
+  const x=Math.max(0,(wl-cw)/2),overlaps=x+cw>wl;
+  const cy=parseFloat(stage.style.top||0)+W/2,tapR=tapEl.offsetHeight/2,tapY=(cy+lo.y)/2;
+  const top=overlaps?up.bottom+14:up.y;
+  sl.style.height=Math.max(60,Math.round(tapY-tapR-gap-top))+'px';
+  col.style.left=f(x)+'px';col.style.top=f(wt+top)+'px';
+}
 function placePop(){
   if(pop.hidden||S.open<0)return;const cl=corners.querySelector(`.cl.c${S.open}`);if(!cl)return;
   const W=wb.clientWidth,H=wb.clientHeight,pw=pop.offsetWidth,ph=pop.offsetHeight,k=S.open;
