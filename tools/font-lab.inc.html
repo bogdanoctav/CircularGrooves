@@ -40,30 +40,31 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Google Fonts with the weights each one offers */
 const GROUPS=[
-  ['In the app now',{'Chivo':[300,400,500,600,700,800,900],'Chivo Mono':[300,400,500,600,700],'Arima':[300,400,500,600,700]}],
-  ['Clean sans',{'Inter':[300,400,500,600,700,800],'DM Sans':[300,400,500,600,700],'Manrope':[300,400,500,600,700,800],'Figtree':[300,400,500,600,700,800],'Outfit':[300,400,500,600,700,800],'Work Sans':[300,400,500,600,700,800],'Archivo':[300,400,500,600,700,800,900],'Space Grotesk':[300,400,500,600,700],'Sora':[300,400,500,600,700,800],'Lexend':[300,400,500,600,700,800],'Rubik':[300,400,500,600,700,800],'Montserrat':[300,400,500,600,700,800,900],'Poppins':[300,400,500,600,700,800],'Raleway':[300,400,500,600,700,800],'Josefin Sans':[300,400,500,600,700],'Kanit':[300,400,500,600,700,800]}],
+  ['In the app now',{'Caveat':[400,500,600,700],'Sora':[300,400,500,600,700,800],'JetBrains Mono':[300,400,500,600,700,800]}],
+  ['Earlier',{'Chivo':[300,400,500,600,700,800,900],'Chivo Mono':[300,400,500,600,700],'Arima':[300,400,500,600,700]}],
+  ['Clean sans',{'Inter':[300,400,500,600,700,800],'DM Sans':[300,400,500,600,700],'Manrope':[300,400,500,600,700,800],'Figtree':[300,400,500,600,700,800],'Outfit':[300,400,500,600,700,800],'Work Sans':[300,400,500,600,700,800],'Archivo':[300,400,500,600,700,800,900],'Space Grotesk':[300,400,500,600,700],'Lexend':[300,400,500,600,700,800],'Rubik':[300,400,500,600,700,800],'Montserrat':[300,400,500,600,700,800,900],'Poppins':[300,400,500,600,700,800],'Raleway':[300,400,500,600,700,800],'Josefin Sans':[300,400,500,600,700],'Kanit':[300,400,500,600,700,800]}],
   ['Rounded & friendly',{'Nunito':[300,400,500,600,700,800,900],'Quicksand':[300,400,500,600,700],'Comfortaa':[300,400,500,600,700],'Fredoka':[300,400,500,600,700],'Baloo 2':[400,500,600,700,800]}],
   ['Display & techno',{'Syne':[400,500,600,700,800],'Unbounded':[300,400,500,600,700,800],'Saira':[300,400,500,600,700,800],'Exo 2':[300,400,500,600,700,800],'Rajdhani':[300,400,500,600,700],'Teko':[300,400,500,600,700],'Orbitron':[400,500,600,700,800,900],'Righteous':[400],'Bungee':[400],'Audiowide':[400]}],
   ['Serif',{'Fraunces':[300,400,500,600,700,800,900],'Playfair Display':[400,500,600,700,800,900],'Roboto Slab':[300,400,500,600,700,800],'Zilla Slab':[300,400,500,600,700]}],
-  ['Handwritten',{'Caveat':[400,500,600,700],'Kalam':[300,400,700],'Pacifico':[400]}],
-  ['Monospace',{'Space Mono':[400,700],'JetBrains Mono':[300,400,500,600,700,800],'IBM Plex Mono':[300,400,500,600,700],'DM Mono':[300,400,500],'Major Mono Display':[400]}]];
+  ['Handwritten',{'Kalam':[300,400,700],'Pacifico':[400]}],
+  ['Monospace',{'Space Mono':[400,700],'IBM Plex Mono':[300,400,500,600,700],'DM Mono':[300,400,500],'Major Mono Display':[400]}]];
 const W={};GROUPS.forEach(([,g])=>Object.assign(W,g));
 /* every piece of text in the app, grouped by role; defaults are the app's current settings */
 const ROLES=[
-  {id:'title',label:'Title',sel:'.wrap h1',f:'Chivo',w:800,s:42,sample:'Rhythm Wheel'},
-  {id:'names',label:'Instrument names',sel:'.wrap .nmb,.wrap .pop .head strong',f:'Arima',w:500,s:17,sample:'Kick · Snare · Closed hat'},
-  {id:'kit',label:'Kit selector',sel:'.wrap .kitrow label,.wrap .kitrow select',f:'Arima',w:700,s:18,sample:'Kit: Acoustic drumkit'},
-  {id:'heads',label:'Panel headings',sel:'.wrap h2',f:'Chivo',w:800,s:16,sample:'Pattern · Feel'},
-  {id:'buttons',label:'Buttons',sel:'.wrap .btn',f:'Chivo',w:400,s:14,sample:'New · Duplicate · Copy link · Tap'},
-  {id:'labels',label:'Labels & hints',sel:'.wrap header p,.wrap .lbl,.wrap .hint,.wrap .msg,.wrap .slotname,.wrap .chk,.wrap .chk small,.wrap .slider label,.wrap .tempo label,.wrap .pop .head .where',f:'Chivo',w:400,s:13,sample:'Tempo · Rings · Slot 1 · Mute group'},
-  {id:'inputs',label:'Text fields & menus',sel:'.wrap input[type=text],.wrap select:not(#kit)',f:'Chivo',w:400,s:16,sample:'Pattern 1 · Snare'},
-  {id:'mono',label:'Numbers & status line',sel:'.wrap .status,.wrap output,.wrap .seg button,.wrap .ctl .sub,.wrap .slot .num,.wrap textarea',famOnly:'#wheel text',f:'Chivo Mono',w:400,s:13,sample:'96.0 BPM · beat 2.50 · 1 2 3 4'}];
-const KEY='rhythm-wheel.fontlab';
+  {id:'title',label:'Title',sel:'.wrap h1',f:'Caveat',w:400,s:52,sample:'Rhythm Wheel'},
+  {id:'names',label:'Instrument names',sel:'.wrap .nmb,.wrap .pop .head strong',f:'Sora',w:500,s:17,sample:'Kick · Snare · Closed hat'},
+  {id:'kit',label:'Kit selector',sel:'.wrap .kitrow label,.wrap .kitrow select',f:'Sora',w:700,s:14,sample:'Kit: Acoustic drumkit'},
+  {id:'heads',label:'Panel headings',sel:'.wrap h2',f:'Sora',w:600,s:16,sample:'Pattern · Feel'},
+  {id:'buttons',label:'Buttons',sel:'.wrap .btn',f:'Sora',w:400,s:12,sample:'New · Duplicate · Copy link · Tap'},
+  {id:'labels',label:'Labels & hints',sel:'.wrap header p,.wrap .lbl,.wrap .hint,.wrap .msg,.wrap .slotname,.wrap .chk,.wrap .chk small,.wrap .slider label,.wrap .tempo label,.wrap .pop .head .where',f:'Sora',w:400,s:13,sample:'Tempo · Rings · Slot 1 · Mute group'},
+  {id:'inputs',label:'Text fields & menus',sel:'.wrap input[type=text],.wrap select:not(#kit)',f:'Sora',w:400,s:16,sample:'Pattern 1 · Snare'},
+  {id:'mono',label:'Numbers & status line',sel:'.wrap .status,.wrap output,.wrap .seg button,.wrap .ctl .sub,.wrap .slot .num,.wrap textarea',famOnly:'#wheel text',f:'JetBrains Mono',w:400,s:13,sample:'96.0 BPM · beat 2.50 · 1 2 3 4'}];
+const KEY='rhythm-wheel.fontlab.v2';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(_){st={}}
 ROLES.forEach(r=>{const v=st[r.id];st[r.id]=v&&W[v.f]?{f:v.f,w:+v.w||r.w,s:+v.s||r.s}:{f:r.f,w:r.w,s:r.s}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}};
 const nearest=(f,w)=>W[f].reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a);
-const loaded=new Set(['Chivo','Chivo Mono','Arima']);
+const loaded=new Set(['Caveat','Sora','JetBrains Mono']);
 function loadFont(f){if(loaded.has(f))return Promise.resolve();loaded.add(f);
   const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${f.replace(/ /g,'+')}:wght@${W[f].join(';')}&display=swap`;
   document.head.appendChild(l);return new Promise(res=>{l.onload=res;l.onerror=res})}
