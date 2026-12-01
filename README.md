@@ -10,17 +10,32 @@ Open `index.html` in a browser. There is no build step, no server, and no depend
 - **Velocity:** hold a step and drag up or down.
 - **Nudge:** hold a step and drag sideways (only when the track is unlocked).
 - **Remove:** tap a step without dragging.
-- **Play / stop:** the play button or the space bar. **Tap tempo:** the Tap button or the T key (4 taps minimum, one decimal).
+- **Play / stop:** the ▶ button in the middle of the wheel, the one in the transport panel, or the space bar. **Tap tempo:** the Tap button or the T key (4 taps minimum, one decimal).
 - **Undo:** Ctrl/Cmd + Z.
 
-## Tracks (corner dots)
+## Live recording
+
+- The big dots are trigger pads: hit one to play its track's sound (keys Q, W, A, S match the four corners). The centre of a pad is loudest, the rim softer.
+- Press ● in the middle of the wheel (or R) to arm recording; while playing, every hit is written into the pattern.
+- A **quantized** track snaps the hit to its grid; a **free** track keeps your exact timing. The played timing is always kept, so unlocking a quantized track afterwards reveals how you actually played it.
+- Each recording pass is one undo step.
+
+## Tracks (corner clusters)
 
 Each of the four corners holds one track: top left is the outer ring, then clockwise to the inner ring at bottom left.
 
-- **Dot:** tap to open the track menu (sample, load your own sample, mute group, colour, preview, clear, remove); tap again to close.
-- **Drag a dot** to another corner to swap the two rings.
+- **Name (with ▾):** tap to open the track menu (sample, load your own sample, mute group, colour, preview, clear, remove); tap again to close.
+- **Drag the name** to another corner to swap the two rings.
 - **Switches** beside each dot, in the track colour: quantize lock (A/B between grid and free timing), solo (flower-of-life view), mute, and the grid subdivision slider (drag up/down: Off, 2, 3, 4, 6, 8 per beat).
 - **Mute group:** grouped tracks cut each other off; on simultaneous hits the outer ring plays.
+
+## Kits
+
+The Kit menu under the wheel switches the whole drum kit. Each track gets the new kit's sound for its role (kick, snare, hat…).
+
+- **Built-in:** synthesised sounds, always available.
+- **Kits in `samples/`:** every folder in `samples/` is a kit. After adding one, run `python3 tools/make-kits.py` to update `samples/kits.json`. See `samples/README.md`. These only load when the app is served over http(s), not when `index.html` is opened directly from disk.
+- **Open folder…:** use a folder from your own computer as a kit. It is kept in that browser.
 
 ## Patterns
 
