@@ -64,6 +64,9 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #corners.compact .ctl{display:grid;grid-template-columns:auto auto;gap:3px}
 #corners.compact .c0 .ctl,#corners.compact .c3 .ctl{direction:rtl}
 #corners.compact .ctl>*{direction:ltr}
+#corners.tight .trig{width:58px;height:58px}
+#corners.tight .ctl .sub{width:40px}
+#corners.tight .cl.grp .trig::after{width:16px;height:16px}
 .ctl button,.ctl .sub{height:30px;min-width:30px;border-radius:8px;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);background:transparent;color:var(--tc);display:grid;place-items:center;cursor:pointer;padding:0 4px}
 .ctl button:hover,.ctl .sub:hover{background:color-mix(in srgb,var(--tc) 14%,transparent)}
 .ctl button[aria-pressed=true]{background:var(--tc);color:#111;border-color:var(--tc)}
@@ -74,8 +77,34 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #center>button{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;border:2px solid transparent}
 #center>button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 #center>button svg{width:22px;height:22px}
-.ringsel{display:flex;align-items:center;justify-content:center;gap:8px;flex-basis:100%}
-.ringsel .lbl{min-width:0}
+.ringsel{display:flex;align-items:center;justify-content:center;gap:10px;flex-basis:100%}
+.ringsel .lbl{min-width:0;font-size:13px}
+#ringsSel{display:flex;gap:5px;align-items:center;justify-content:center;width:52px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:700 15px "JetBrains Mono",monospace;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+#ringsSel:hover{border-color:#4a4d57}
+#ringsSel.active{background:var(--ink);color:var(--bg)}
+#ringsSel:focus-visible,#tempoSl:focus-visible,.tappad:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* tempo: a thin vertical slider left of the wheel, tap pad and readout below */
+.stagerow{display:flex;align-items:center;justify-content:center;gap:10px}
+.stagerow .wheelbox{flex:1 1 auto;margin:0}
+#tempoCol{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#tempoSl{position:relative;width:30px;height:clamp(150px,30vh,260px);cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+#tempoSl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:var(--line);border-radius:1px}
+#tempoSl .fill{position:absolute;left:50%;bottom:0;width:2px;transform:translateX(-50%);background:var(--ink);border-radius:1px}
+#tempoSl .th{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;background:var(--ink);transform:translate(-50%,50%)}
+#tempoSl.active .th{width:18px;height:18px}
+.tappad{width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 12px Sora,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;padding:0}
+.tappad.flash{background:var(--ink);color:var(--bg)}
+.bpmbox{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.bpmbox output{font:600 15px "JetBrains Mono",monospace}
+.bpmbox span{color:var(--mute);font-size:11px;letter-spacing:.04em}
+/* collapsible pattern panel */
+#patPanel>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;margin:0}
+#patPanel>summary::-webkit-details-marker{display:none}
+#patPanel>summary h2{margin:0;margin-right:auto}
+#patPanel>summary .chev{color:var(--mute);transition:transform .15s}
+#patPanel[open]>summary{margin-bottom:12px}
+#patPanel[open]>summary .chev{transform:rotate(180deg)}
+#patPanel>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
 #center #cplay{background:transparent;color:var(--ink);border-color:var(--ink)}
 #center #crec{background:transparent;border-color:var(--hot);color:var(--hot)}
 #center #crec[aria-pressed=true]{border-width:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 28%,transparent)}
@@ -158,7 +187,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .hint{margin:10px 0 0;color:var(--mute);font-size:13px}
 .msg{margin:6px 0 0;color:var(--ink);font-size:13px;min-height:1.2em}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
-@media(max-width:600px){.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.cl.grp .trig::after{width:20px;height:20px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
+@media(max-width:600px){#tempoCol{width:46px;gap:10px}#tempoSl{height:150px}.tappad{width:44px;height:44px;font-size:11px}.stagerow{gap:6px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.cl.grp .trig::after{width:20px;height:20px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
 @media(prefers-reduced-motion:reduce){#crec.live{animation:none}.slot.pending{animation:none;border-color:var(--hot)}.pop.anim{animation:none}}
 </style>
 </head>
@@ -170,6 +199,12 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
   </header>
   <div class="layout">
     <div class="left">
+      <div class="stagerow">
+      <div id="tempoCol" aria-label="Tempo">
+        <div id="tempoSl" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="40" aria-valuemax="220" aria-valuenow="96" aria-valuetext="96.0 BPM" title="Tempo: drag up or down (arrow keys: 1 BPM, with Shift: 0.1)"><span class="fill"></span><span class="th"></span></div>
+        <button id="tap" class="tappad" title="Tap at least 4 times (key T)">Tap</button>
+        <div class="bpmbox"><output id="bpmOut">96.0</output><span>BPM</span></div>
+      </div>
       <div class="wheelbox" id="wheelbox">
         <div id="stage">
           <div id="sweep"></div>
@@ -187,8 +222,15 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
         <div id="corners"></div>
         <div id="pop" class="pop" hidden></div>
       </div>
+      </div>
       <div id="center"><button id="cplay" aria-pressed="false" aria-label="Play"></button><button id="crec" aria-pressed="false" aria-label="Record" title="Record live hits (R)"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg></button>
-        <div class="ringsel"><span class="lbl">Rings</span><div class="seg" id="ringsSel" role="group" aria-label="Number of rings"></div></div></div>
+        <div class="ringsel"><span class="lbl">Instruments</span><div id="ringsSel" role="slider" tabindex="0" aria-label="Number of instruments" aria-valuemin="1" aria-valuemax="4" title="Number of instruments: drag up or down"></div></div></div>
+      <div class="trow" id="barRow" hidden>
+        <span class="lbl">Bar</span>
+        <div class="seg bars" id="bars"></div>
+        <label class="chk"><input type="checkbox" id="follow" checked> Follow playhead</label>
+        <button id="copyBar" class="btn small">Copy bar to all</button>
+      </div>
       <div class="kitrow"><label for="kit">Kit</label><select id="kit"></select><button id="kitOpen" class="btn small" title="Use a folder of samples from this computer as a kit">Open folder…</button><input type="file" id="kitIn" webkitdirectory multiple hidden></div>
       <div class="status" id="status"></div>
       <div class="slots" id="slots" aria-label="Pattern slots"></div>
@@ -196,35 +238,16 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
     </div>
 
     <div class="right">
-      <section class="panel transport" aria-label="Transport">
-        <div class="trow">
-          <button id="play" class="play" aria-pressed="false" aria-label="Play"></button>
-          <div class="tempo"><label for="bpm">Tempo</label><output id="bpmOut">96.0 BPM</output><input type="range" id="bpm" min="40" max="220" step="0.1" value="96"></div>
-          <button id="tap" class="btn tap" title="Tap at least 4 times (key T)">Tap</button>
-        </div>
-        <div class="trow" id="barRow">
-          <span class="lbl">Bar</span>
-          <div class="seg bars" id="bars"></div>
-          <label class="chk"><input type="checkbox" id="follow" checked> Follow playhead</label>
-          <button id="copyBar" class="btn small">Copy bar to all</button>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>Pattern <span>saved automatically in this browser</span></h2>
+      <details class="panel" id="patPanel">
+        <summary><h2>Pattern <span>saved automatically in this browser</span></h2><svg class="chev" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <div class="trow"><input type="text" id="pname" aria-label="Pattern name" maxlength="40" style="flex:1"><button id="undo" class="btn" title="Ctrl/Cmd + Z">Undo</button></div>
         <div class="trow mt"><button id="pnew" class="btn">New</button><button id="pdup" class="btn">Duplicate</button><button id="pdel" class="btn danger">Remove from slot</button></div>
         <div class="trow mt"><button id="plink" class="btn">Copy link</button><button id="pexport" class="btn">Export file</button><label class="btn" for="pimport">Import file</label><input type="file" id="pimport" accept=".json,application/json" hidden></div>
         <details id="pbox"><summary>Pattern as text (copy or paste)</summary><textarea id="pjson" rows="5" spellcheck="false"></textarea><button id="ptext" class="btn small">Load from text</button></details>
-        <p class="hint">Hit a big dot to play its sound (keys Q, W, A, S). Play, record and the number of rings are under the wheel; the track menu lists the sounds of the selected kit. Tap a track name to open its menu; drag the name to another corner to swap the rings. Drag the grid number up or down to change the subdivision. Press ● (R) to record live hits while playing: quantized tracks snap to their grid, free tracks keep your timing. Tap a slot to load a pattern; while playing it switches at the end of the bar. Tap an empty slot to save there.</p>
+        <p class="hint">Hit a big dot to play its sound (keys Q, W, A, S). Tempo is the thin slider left of the wheel, with a tap pad below it. Play, record and the number of instruments are under the wheel; the track menu lists the sounds of the selected kit. Tap a track name to open its menu; drag the name to another corner to swap the rings. Drag the grid number (or the instruments number) up or down to change it. Press ● (R) to record live hits while playing: quantized tracks snap to their grid, free tracks keep your timing. Tap a slot to load a pattern; while playing it switches at the end of the bar. Tap an empty slot to save there.</p>
         <p class="msg" id="pmsg" role="status"></p>
-      </section>
+      </details>
 
-      <section class="panel">
-        <h2>Feel <span>tune these while testing</span></h2>
-        <div class="slider"><label for="nudge">Nudge</label><input type="range" id="nudge" min="1" max="40" value="8"><output id="nudgeOut"></output></div>
-        <div class="slider"><label for="velpx">Velocity</label><input type="range" id="velpx" min="60" max="400" step="10" value="160"><output id="velOut"></output></div>
-      </section>
     </div>
   </div>
   <input type="file" id="sampleIn" accept="audio/*" hidden>
@@ -478,16 +501,22 @@ function stop(){clearInterval(timer);S.playing=false;const now=ctx.currentTime;p
   phg.setAttribute('opacity',0);sweep.style.opacity=0;trigEls.forEach(el=>el&&el.style.setProperty('--hit',0));lastPlayBar=-1;
   if(queued!==null){const q=queued;queued=null;loadSlot(q)}else renderWheel();
   renderBars();syncPlay()}
-function syncPlay(){for(const b of [$('play'),$('cplay')]){b.setAttribute('aria-pressed',S.playing);b.setAttribute('aria-label',S.playing?'Stop':'Play');b.innerHTML=S.playing?STOP_ICON:PLAY_ICON}
+function syncPlay(){for(const b of [$('cplay')]){b.setAttribute('aria-pressed',S.playing);b.setAttribute('aria-label',S.playing?'Stop':'Play');b.innerHTML=S.playing?STOP_ICON:PLAY_ICON}
   const r=$('crec');r.setAttribute('aria-pressed',S.rec);r.classList.toggle('live',S.rec&&S.playing);phead.setAttribute('fill',S.rec?'#ff5147':'#eeede8')}
 $('cplay').onclick=()=>S.playing?stop():start();
 function toggleRec(){S.rec=!S.rec;recUndo=false;syncPlay();
   setStatus(S.rec?(S.playing?'<b>Recording.</b> Hit the big dots: quantized tracks snap to their grid, free tracks keep your timing.':'<b>Record armed.</b> Press play, then hit the big dots.'):'Recording off.')}
 $('crec').onclick=()=>{ctx.resume();toggleRec()};
-$('play').onclick=()=>S.playing?stop():start();
-function tempoUI(){$('bpm').value=S.bpm;$('bpmOut').textContent=S.bpm.toFixed(1)+' BPM';centre();syncFeel()}
+function tempoUI(){const fr=(S.bpm-40)/180,sl=$('tempoSl');sl.querySelector('.th').style.bottom=(fr*100).toFixed(2)+'%';sl.querySelector('.fill').style.height=(fr*100).toFixed(2)+'%';
+  sl.setAttribute('aria-valuenow',S.bpm);sl.setAttribute('aria-valuetext',S.bpm.toFixed(1)+' BPM');$('bpmOut').textContent=S.bpm.toFixed(1)}
 function setTempo(v){v=clamp(Math.round(v*10)/10,40,220);if(S.playing){const now=ctx.currentTime;anchorB=beatAt(now);anchorT=now}S.bpm=v;tempoUI();scheduleSave()}
-$('bpm').oninput=e=>setTempo(+e.target.value);
+{const sl=$('tempoSl');let tid=null;
+  const fromY=e=>{const r=sl.getBoundingClientRect();setTempo(40+clamp(1-(e.clientY-r.top)/r.height,0,1)*180)};
+  sl.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();tid=e.pointerId;sl.classList.add('active');try{sl.setPointerCapture(tid)}catch(_){}sl.focus({preventScroll:true});fromY(e)});
+  sl.addEventListener('pointermove',e=>{if(e.pointerId===tid)fromY(e)});
+  const end=e=>{if(e.pointerId===tid){tid=null;sl.classList.remove('active')}};sl.addEventListener('pointerup',end);sl.addEventListener('pointercancel',end);
+  sl.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();setTempo(S.bpm+d*(e.shiftKey?.1:1))});
+  sl.addEventListener('wheel',e=>{e.preventDefault();setTempo(S.bpm+(e.deltaY<0?1:-1)*(e.shiftKey?.1:1))},{passive:false})}
 let taps=[],tapReset=null;
 function tap(){
   const now=performance.now(),b=$('tap');
@@ -495,8 +524,8 @@ function tap(){
   taps.push(now);if(taps.length>8)taps.shift();
   b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),90);
   clearTimeout(tapReset);tapReset=setTimeout(()=>{taps=[];b.textContent='Tap'},2000);
-  if(taps.length<4){b.textContent=`Tap ${taps.length}/4`;return}
-  setTempo(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)));b.textContent=S.bpm.toFixed(1);
+  if(taps.length<4){b.textContent=`${taps.length}/4`;return}
+  setTempo(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)));b.textContent='Tap';
 }
 $('tap').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
 $('tap').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tap()}});
@@ -578,9 +607,13 @@ function renderCorners(){
 function layout(){
   const W=wb.clientWidth;if(!W||!corners.children.length)return;
   const R=W*99/224+10;let extra=0;
-  const padW=(corners.querySelector('.trig')||{}).offsetWidth||80,avail=Math.floor(W/2-padW-10-8);
-  corners.classList.remove('compact');let need=0;corners.querySelectorAll('.ctl').forEach(c=>need=Math.max(need,c.offsetWidth));
-  if(need>avail)corners.classList.add('compact');
+  /* if pad + switches don't fit in half the width: fold the switches 2×2, then (very narrow) shrink the pads */
+  corners.classList.remove('compact','tight');
+  const ctlW=()=>{let n=0;corners.querySelectorAll('.ctl').forEach(c=>n=Math.max(n,c.offsetWidth));return n};
+  const room=()=>Math.floor(W/2-((corners.querySelector('.trig')||{}).offsetWidth||80)-10-8);
+  let avail=room();
+  if(ctlW()>avail)corners.classList.add('compact');
+  if(ctlW()>avail){corners.classList.add('tight');avail=room()}
   for(const el of corners.children){const n=el.querySelector('.nmb');if(n)n.style.maxWidth=Math.min(170,avail)+'px'}
   for(const el of corners.children){const k=+el.dataset.ring,w=el.offsetWidth,h=el.offsetHeight,left=k===0||k===3,top=k<2;
     for(const c of el.querySelectorAll('.trig,.nmb,.ctl')){
@@ -595,6 +628,7 @@ function layout(){
 let lastW=0;new ResizeObserver(()=>{if(wb.clientWidth!==lastW){lastW=wb.clientWidth;layout()}}).observe(wb);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 addEventListener('rw-relayout',()=>layout());
+addEventListener('pagehide',()=>flushSave());
 function placePop(){
   if(pop.hidden||S.open<0)return;const cl=corners.querySelector(`.cl.c${S.open}`);if(!cl)return;
   const W=wb.clientWidth,H=wb.clientHeight,pw=pop.offsetWidth,ph=pop.offsetHeight,k=S.open;
@@ -720,9 +754,7 @@ async function loadSampleFile(file,t){
 $('sampleIn').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file&&fileTrack)loadSampleFile(file,fileTrack)};
 
 /* ---------- feel ---------- */
-function syncFeel(){const beats=(S.nudgeMs/10)/1000*S.bpm/60;$('nudgeOut').textContent=`${S.nudgeMs} ms / 10 px`;$('nudgeOut').title=`≈ 1/${Math.round(1/beats)} beat per 10 px at ${S.bpm.toFixed(1)} bpm`;$('velOut').textContent=`full range / ${S.velPx} px`}
-$('nudge').oninput=e=>{S.nudgeMs=+e.target.value;syncFeel()};
-$('velpx').oninput=e=>{S.velPx=+e.target.value;syncFeel()};
+function syncFeel(){}
 
 /* ---------- kits ----------
    A kit is a folder of samples. Built-in: the synthesised sounds. Server kits: folders in samples/, listed in samples/kits.json
@@ -767,7 +799,7 @@ $('kitIn').onchange=async e=>{
   KITS.set(name,{source:'local',samples:[...all].sort(natural),loaded:true});renderKits();await selectKit(name)};
 
 /* ---------- slots ---------- */
-const pmsg=t=>$('pmsg').textContent=t;
+const pmsg=t=>{$('pmsg').textContent=t;setStatus(esc(t))};
 function thumb(p){let s='';const n=p.rings||4;p.tracks.forEach(t=>{if(t.ring>=n)return;const r=ringRn(t.ring,n),col=t.color;s+=`<circle r="${r}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="3"/>`;
   t.steps.forEach(st=>{if(st.bar!==0)return;const [x,y]=pt(r,t.locked?snap(st.pos,t.grid):st.pos);s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(4+st.vel*9)}" fill="${col}"/>`})});
   return`<svg viewBox="-100 -100 200 200" aria-hidden="true">${s}</svg>`}
@@ -778,11 +810,22 @@ function renderSlots(){
   $('pdel').disabled=S.active<0;
 }
 function refreshAll(){renderTracks();renderWheel();tempoUI();renderSlots();renderKits();renderRingsSel()}
-function renderRingsSel(){$('ringsSel').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${S.rings===n}" aria-label="${n} ring${n>1?'s':''}">${n}</button>`).join('')}
-/* fewer rings hides the inner tracks (their steps are kept and come back when the rings are shown again) */
-$('ringsSel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.rings)return;pushUndo();S.rings=n;
+const UPDN2='<svg width="8" height="16" viewBox="0 0 8 16" aria-hidden="true"><path d="M1 6l3-4 3 4M1 10l3 4 3-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+function renderRingsSel(){const el=$('ringsSel');el.innerHTML=UPDN2+`<span>${S.rings}</span>`;el.setAttribute('aria-valuenow',S.rings);el.setAttribute('aria-valuetext',`${S.rings} instrument${S.rings>1?'s':''}`)}
+/* fewer instruments hides the inner rings (their tracks and steps are kept and come back) */
+function setRings(n,gest){n=clamp(n,1,4);if(n===S.rings)return;if(!gest||!gest.pushed){pushUndo();if(gest)gest.pushed=true}S.rings=n;
   if(S.solo>=0&&!shown(S.tracks[S.solo]))S.solo=-1;if(S.open>=n)S.open=-1;if(S.tracks[S.sel]&&!shown(S.tracks[S.sel]))S.sel=0;
-  renderRingsSel();renderTracks();changed()};
+  renderRingsSel();renderTracks();changed()}
+{const el=$('ringsSel');let g=null;
+  el.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();g={y0:e.clientY,n0:S.rings,id:e.pointerId,moved:false,pushed:false};el.classList.add('active');try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  el.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const d=Math.round((g.y0-e.clientY)/18);if(d)g.moved=true;setRings(g.n0+d,g)});
+  const end=(e,cancel)=>{if(!g||e.pointerId!==g.id)return;const x=g;g=null;el.classList.remove('active');if(!x.moved&&!cancel)setRings(S.rings%4+1)};
+  el.addEventListener('pointerup',e=>end(e,false));el.addEventListener('pointercancel',e=>end(e,true));
+  el.addEventListener('wheel',e=>{e.preventDefault();setRings(S.rings+(e.deltaY<0?1:-1))},{passive:false});
+  el.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();e.stopPropagation();setRings(S.rings+d)}})}
+/* pattern panel open/closed is remembered */
+{const d=$('patPanel');let open=false;try{open=localStorage.getItem('rhythm-wheel.patternOpen')==='1'}catch(_){}d.open=open;
+  d.addEventListener('toggle',()=>{try{localStorage.setItem('rhythm-wheel.patternOpen',d.open?'1':'0')}catch(_){}})}
 function switchTo(i,keepTempo){flushSave();const bpm=S.bpm;applyPattern(clone(slots[i]));if(keepTempo)S.bpm=bpm;S.active=i;queued=null;undoStack=[];$('undo').disabled=true;persist();refreshAll()}
 function loadSlot(i){if(!slots[i])return;switchTo(i,false);pmsg(`Loaded slot ${i+1}.`)}
 function firstEmpty(){return slots.indexOf(null)}
