@@ -410,17 +410,35 @@ function trigger(name,vel,when,trk=null,grp=false,self=false){ /* grp: no longer
   const src=ctx.createBufferSource();src.buffer=(trk&&trk.semi&&shifted(name,trk.semi))||s.buffer;const g=ctx.createGain();g.gain.value=Math.pow(vel,1.6)*(trk?trk.vol??1:1);src.connect(g).connect(master);src.start(w);
   const rec={src,g,when:w,end:w+s.buffer.duration,trk,grp};pending.add(rec);src.onended=()=>pending.delete(rec);
 }
-/* Transpose: each sound is pitch-shifted once per semitone value with Signalsmith Stretch (WASM, MIT licence),
-   rendered in an OfflineAudioContext and cached; until a version is ready the original plays. Loaded on first use. */
+/* Transpose: each sound is pitch-shifted once per semitone value and cached; until a version is ready the original plays.
+   The body uses Signalsmith Stretch (WASM, MIT licence, loaded on first use) so the sound keeps its length. A phase
+   vocoder smears the strike of a drum over its analysis block, so the first 25 ms come from plain resampling
+   (like a sampler: sharp attack, exact timing) and cross-fade over 20 ms into the stretched body, level-matched
+   to the original and aligned to within 3 ms. A shorter block (40 ms instead of 120) keeps the body tight too. */
 const SHIFT=new Map();let ssLib=null,shiftQ=Promise.resolve();
+const ATT_MS=25,XF_MS=20,BLOCK_MS=40;
 function stretchLib(){return ssLib||(ssLib=import('./vendor/SignalsmithStretch.mjs').catch(()=>import('https://cdn.jsdelivr.net/npm/signalsmith-stretch@1.3.2/SignalsmithStretch.mjs')).then(m=>m.default,e=>{ssLib=null;throw e}))}
-async function renderShift(buf,semi){
-  const SS=await stretchLib(),ch=buf.numberOfChannels,sr=buf.sampleRate,tail=Math.round(sr*.03),oc=new OfflineAudioContext(ch,buf.length+tail,sr);
+async function stretched(buf,semi,len){
+  const SS=await stretchLib(),ch=buf.numberOfChannels,oc=new OfflineAudioContext(ch,len,buf.sampleRate);
   const st=await SS(oc,{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[ch]});st.connect(oc.destination);
+  await st.configure({blockMs:BLOCK_MS,intervalMs:BLOCK_MS/4});
   await st.addBuffers([...Array(ch)].map((_,c)=>buf.getChannelData(c).slice()));
   await st.schedule({active:true,input:0,output:0,rate:1,semitones:semi});
-  const out=await oc.startRendering(),fade=Math.min(out.length,Math.round(sr*.02));
-  for(let c=0;c<ch;c++){const d=out.getChannelData(c);for(let i=0;i<fade;i++)d[out.length-1-i]*=i/fade}
+  return oc.startRendering()}
+function resampled(buf,semi,len){const oc=new OfflineAudioContext(buf.numberOfChannels,len,buf.sampleRate),src=oc.createBufferSource();
+  src.buffer=buf;src.playbackRate.value=Math.pow(2,semi/12);src.connect(oc.destination);src.start(0);return oc.startRendering()}
+async function renderShift(buf,semi){
+  const sr=buf.sampleRate,ch=buf.numberOfChannels,len=buf.length+Math.round(sr*.03);
+  const [body,att]=await Promise.all([stretched(buf,semi,len),resampled(buf,semi,len)]);
+  const a=Math.round(sr*ATT_MS/1000),x=Math.round(sr*XF_MS/1000),w1=a+x+Math.round(sr*.03),w2=a+x+Math.round(sr*.04);
+  const R0=att.getChannelData(0),T0=body.getChannelData(0),O0=buf.getChannelData(0);
+  let lag=0,best=-1;for(let L=0;L<=Math.round(sr*.003);L++){let c=0,e=1e-9;for(let i=a;i<w1&&i+L<len;i++){const t=T0[i+L];c+=Math.abs(R0[i]*t);e+=t*t}const v=c/Math.sqrt(e);if(v>best){best=v;lag=L}}
+  let eo=0,eb=0;for(let i=a;i<w2;i++){eo+=(O0[i]||0)**2;eb+=(T0[i+lag]||0)**2}
+  const g=eb>1e-12?clamp(Math.sqrt(eo/eb),.6,1.6):1;
+  const out=ctx.createBuffer(ch,len,sr),fade=Math.round(sr*.02);
+  for(let c=0;c<ch;c++){const R=att.getChannelData(c),T=body.getChannelData(c),O=out.getChannelData(c);
+    for(let i=0;i<len;i++){const w=i<a?1:i>=a+x?0:.5+.5*Math.cos(Math.PI*(i-a)/x);O[i]=w*R[i]+(1-w)*g*(i+lag<len?T[i+lag]:0)}
+    for(let i=0;i<fade;i++)O[len-1-i]*=i/fade}
   return out}
 function prepShift(name,semi){const s=lib[name];if(!semi||!s||!s.buffer)return Promise.resolve(null);
   const k=name+'\u0001'+semi;let e=SHIFT.get(k);if(e&&e.src===s.buffer)return e.p;

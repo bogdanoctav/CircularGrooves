@@ -21,7 +21,7 @@ The switch at the top chooses how much the app shows. It only changes what you s
 - **Advanced:** everything, plus:
   - **Complex instruments** (see below).
   - **Played timing:** on a locked track, a dotted circle shows where a hit was actually played when it was off the grid.
-  - **Transpose** (in the track menu): ±12 semitones, pitch-shifted with [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) so the sound keeps its length. Each sound is rendered once per pitch when you release the slider.
+  - **Transpose** (in the track menu): ±12 semitones, pitch-shifted with [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) so the sound keeps its length. To keep the strike sharp, the first 25 ms are plain resampled (as in a sampler) and blend into the stretched body. Each sound is rendered once per pitch when you release the slider.
   - **Volume** (in the track menu): 0–100 % per track.
   - Double-click either slider to reset it.
 
