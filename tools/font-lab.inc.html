@@ -51,7 +51,7 @@ const GROUPS=[
 const W={};GROUPS.forEach(([,g])=>Object.assign(W,g));
 /* every piece of text in the app, grouped by role; defaults are the app's current settings */
 const ROLES=[
-  {id:'title',label:'Title',sel:'.wrap h1',f:'Caveat',w:400,s:52,sample:'Clave Circle'},
+  {id:'title',label:'Title',sel:'.wrap h1',f:'Caveat',w:400,s:52,sample:'Circular Grooves'},
   {id:'names',label:'Instrument names',sel:'.wrap .nmb,.wrap .pop .head strong',f:'Sora',w:500,s:17,sample:'Kick · Snare · Closed hat'},
   {id:'kit',label:'Kit selector',sel:'.wrap .kitrow label,.wrap .kitrow select',f:'Sora',w:700,s:14,sample:'Kit: Acoustic drumkit'},
   {id:'heads',label:'Panel headings',sel:'.wrap h2',f:'Sora',w:600,s:16,sample:'Pattern · Feel'},
@@ -93,7 +93,7 @@ function render(){
 function summary(){
   const lines=ROLES.map(r=>{const v=st[r.id],same=v.f===r.f&&v.w===r.w&&v.s===r.s;
     return`${r.label}: ${v.f} ${v.w}, ${v.s}px${same?' (unchanged)':`  (was ${r.f} ${r.w}, ${r.s}px)`}`});
-  $('labOut').value='Clave Circle font choices\n'+lines.join('\n');
+  $('labOut').value='Circular Grooves font choices\n'+lines.join('\n');
 }
 const body=$('labBody');
 body.addEventListener('change',e=>{

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clave Circle</title>
+<title>Circular Grooves</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -220,7 +220,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 <body>
 <div class="wrap">
   <header>
-    <div><h1>Clave Circle</h1><p>One ring per track · a full turn is one bar</p></div>
+    <div><h1>Circular Grooves</h1><p>One ring per track · a full turn is one bar</p></div>
     <div class="kitrow"><label for="kit">Kit</label><select id="kit"></select><button id="kitOpen" class="btn small" title="Use a folder of samples from this computer as a kit">Open folder…</button><input type="file" id="kitIn" webkitdirectory multiple hidden></div>
   </header>
   <div class="layout">
@@ -1055,7 +1055,7 @@ $('plink').onclick=async()=>{flushSave();const p=snapshot();const url=location.h
   const note=custom?' Your own samples are not in the link; others will hear built-in sounds instead.':'';
   try{await navigator.clipboard.writeText(url);pmsg('Link copied.'+note)}catch(_){$('pjson').value=url;$('pbox').open=true;pmsg('Copy the link from the box below.'+note)}};
 $('pexport').onclick=()=>{flushSave();const p=snapshot(),samples={};p.tracks.forEach(t=>(t.cx?t.cx.subs:[t.sample]).forEach(x=>{if(lib[x]&&lib[x].raw)samples[x]=ab2b64(lib[x].raw)}));
-  const json=JSON.stringify({app:'clave-circle',version:3,...p,samples},null,1);$('pjson').value=json;$('pbox').open=true;
+  const json=JSON.stringify({app:'circular-grooves',version:3,...p,samples},null,1);$('pjson').value=json;$('pbox').open=true;
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=(p.name||'pattern').replace(/[^\w\- ]+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove()}catch(_){}
   pmsg('Exported with any custom samples. If no download started, copy the text below and save it as a .json file.')};
 async function importText(txt,label='Imported'){

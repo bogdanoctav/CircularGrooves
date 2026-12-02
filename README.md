@@ -1,4 +1,4 @@
-# Clave Circle
+# Circular Grooves
 
 A circular rhythm sequencer that runs entirely in the browser. Each track is a ring; one full turn is one bar.
 
