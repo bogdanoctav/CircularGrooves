@@ -23,7 +23,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .wrap{-webkit-tap-highlight-color:transparent}
 .stagerow,#center,.slots,.kitrow label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* iOS zooms into any field whose text is under 16px when it is tapped */
-@media(pointer:coarse){select,input[type=text],textarea,.kitrow select{font-size:16px}}
+@media(pointer:coarse){select,input[type=text],textarea,.kitrow select{font-size:16px!important}}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 Sora,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}
