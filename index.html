@@ -469,7 +469,10 @@ const idb=(()=>{let dbp=null;
 const S={adv:false,deep:-1,deepSub:0,petals:true,rings:4,kit:BUILTIN,rec:false,bpm:96,playing:false,viewBar:0,follow:true,nudgeMs:8,velPx:160,sel:0,solo:-1,open:-1,name:'',active:-1,tracks:[]};
 let slots=Array(NSLOTS).fill(null),queued=null,undoStack=[],redoStack=[];
 const snap=(p,g)=>Math.round(p*(g||1))/(g||1);
-const eff=(t,s)=>t.locked?snap(s.pos,t.grid):s.pos;
+/* quantized? Advanced: the track's lock switch. Beginner: always while a grid is set, free when the grid is Off.
+   The lock switch's own setting is kept, so going back to Advanced restores it. */
+const isQ=t=>S.adv?t.locked:t.grid>0;
+const eff=(t,s)=>isQ(t)?snap(s.pos,t.grid):s.pos;
 const cyc=(t,s)=>mod(s.bar*BPB+eff(t,s),CYCLE);
 const trackAtRing=k=>S.tracks.find(t=>t.ring===k)||null;
 function mkTrack(sample,grid,c,ring,locked=true){return{sample,grid,locked,muted:false,group:false,semi:0,vol:1,c,ring,steps:[]}}
@@ -539,7 +542,7 @@ function renderWheel(){
     t.steps.forEach(s=>{
       if(s.bar!==S.viewBar)return;
       const e=eff(t,s),[x,y]=pt(r,e),rad=dotR(s.vel);
-      if(S.adv&&t.locked&&Math.abs(s.pos-e)>1e-6){const [gx,gy]=pt(r,s.pos);steps+=`<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(rad)}" fill="none" stroke="${col}" stroke-width=".6" stroke-dasharray="1.2 1.2" opacity=".75"/>`}
+      if(S.adv&&isQ(t)&&Math.abs(s.pos-e)>1e-6){const [gx,gy]=pt(r,s.pos);steps+=`<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(rad)}" fill="none" stroke="${col}" stroke-width=".6" stroke-dasharray="1.2 1.2" opacity=".75"/>`}
       const act=drag&&drag.s===s,sk=t.cx?(s.sub||0):0,sc=subColor(t,sk),pk=S.deep>=0?(i===S.deep?sk:-1):t.ring;
       steps+=`<g class="st" data-t="${cyc(t,s)}" data-r="${rad}" data-v="${s.vel}" data-l="${live(t,i)?1:0}" data-k="${pk}" transform="translate(${f(x)} ${f(y)})"><circle r="${f(rad)}" fill="none" stroke="${sc}" stroke-width=".7" stroke-opacity="0"/><g opacity="${t.muted&&S.solo!==i?.3:1}">${symSvg(subSym(t,sk),rad,sc)}${act?`<circle r="${f(rad+1.2)}" fill="none" stroke="#fff" stroke-width=".8"/>`:''}</g></g>`;
     });
@@ -636,8 +639,8 @@ function setStatus(html){$('status').innerHTML=html}
 function showStep(d,warn){
   const t=d.t,s=d.s,e=eff(t,s);
   const g=t.grid||1,off=(s.pos-snap(s.pos,g))*60000/S.bpm;
-  const offTxt=t.locked?(Math.abs(off)>.5?`locked (free: ${off>0?'+':''}${off.toFixed(0)} ms)`:'on grid'):`${off>=0?'+':''}${off.toFixed(0)} ms from grid`;
-  setStatus(`<b>${esc(trackName(t))}${t.cx?' · '+esc(t.cx.labels[s.sub||0]):''}</b> · ${BARS>1?`bar ${s.bar+1}, `:''}beat ${(e+1).toFixed(2)} · velocity <b>${Math.round(s.vel*127)}</b> · ${offTxt}`+(warn?`<br><span class="w">Track is locked. Unlock it to nudge.</span>`:''));
+  const offTxt=isQ(t)?(Math.abs(off)>.5?`locked (free: ${off>0?'+':''}${off.toFixed(0)} ms)`:'on grid'):`${off>=0?'+':''}${off.toFixed(0)} ms from grid`;
+  setStatus(`<b>${esc(trackName(t))}${t.cx?' · '+esc(t.cx.labels[s.sub||0]):''}</b> · ${BARS>1?`bar ${s.bar+1}, `:''}beat ${(e+1).toFixed(2)} · velocity <b>${Math.round(s.vel*127)}</b> · ${offTxt}`+(warn?`<br><span class="w">${S.adv?'Track is locked. Unlock it to nudge.':'Quantized to the grid. Set the grid to Off for free timing.'}</span>`:''));
 }
 
 /* ---------- pointer on the wheel ---------- */
@@ -656,7 +659,7 @@ svg.addEventListener('pointerdown',e=>{
   t.steps.forEach(s=>{if(s.bar!==S.viewBar)return;const [sx,sy]=pt(r,eff(t,s));const dd=Math.hypot(sx-x,sy-y);if(dd<dotR(s.vel)+3.5&&dd<hd){hd=dd;hit=s}});
   let created=false;
   if(!hit){
-    let pos=(t.locked||t.grid)?snap(beat,t.grid):beat;
+    let pos=(isQ(t)||t.grid)?snap(beat,t.grid):beat;
     if(pos>=BPB-1e-9)pos=0;
     hit=t.steps.find(s=>s.bar===S.viewBar&&Math.abs(eff(t,s)-pos)<1e-6)||null;
     if(!hit){const sb=t.cx?(S.deep===ti?S.deepSub:0):0;hit={bar:S.viewBar,pos,vel:.5,...(sb?{sub:sb}:{})};t.steps.push(hit);created=true;trigger(subKey(t,hit),.5,ctx.currentTime,t,false,!!t.cx)}
@@ -671,7 +674,7 @@ svg.addEventListener('pointermove',e=>{
   if(!drag.axis){if(Math.hypot(dx,dy)<6)return;drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';drag.moved=true}
   let warn=false;
   if(drag.axis==='y')drag.s.vel=clamp(drag.v0-dy/S.velPx,.05,1);
-  else if(drag.t.locked)warn=true;
+  else if(isQ(drag.t))warn=true;
   else{const beatsPerPx=(S.nudgeMs/10)/1000*S.bpm/60;drag.s.pos=clamp(drag.p0+dx*beatsPerPx,-.5,BPB+.5-1e-6)}
   renderWheel();showStep(drag,warn);
 });
@@ -810,7 +813,7 @@ const PADKEY=['Q','W','S','A'],PADKEYS={KeyQ:0,KeyW:1,KeyS:2,KeyA:3};
 let trigEls=[];
 function ctlRow(t,i,nm){const cx=!!t.cx&&S.adv,inDeep=S.deep===i;
   return`<div class="ctl">
-        <button data-act="lock" aria-pressed="${t.locked}" title="${t.locked?'Quantized':'Free'}: tap to compare (A/B)" aria-label="Quantize ${nm}">${t.locked?LOCK_ON:LOCK_OFF}</button>
+        ${S.adv?'':'<!--'}<button data-act="lock" aria-pressed="${t.locked}" title="${t.locked?'Quantized':'Free'}: tap to compare (A/B)" aria-label="Quantize ${nm}">${t.locked?LOCK_ON:LOCK_OFF}</button>${S.adv?'':'-->'}
         <button data-act="solo" aria-pressed="${cx?inDeep:S.solo===i}" title="${cx?(inDeep?'Back to all instruments (Esc)':'Open the sounds of '+nm):'Solo'}" aria-label="${cx?(inDeep?'Back to all instruments':'Open sounds of '+nm):'Solo '+nm}">${cx?SUBS_ICON:FLOWER}</button>
         <button data-act="mute" aria-pressed="${t.muted}" title="Mute" aria-label="Mute ${nm}">${t.muted?SPK_OFF:SPK}</button>
         <div class="sub" role="slider" tabindex="0" aria-label="Grid subdivision for ${nm}" aria-valuemin="0" aria-valuemax="${S.adv?8:4}" aria-valuenow="${t.grid}" aria-valuetext="${gridLabel(t.grid)} per beat" title="${S.adv?'Grid per beat: drag up or down':'Grid per beat for all tracks: drag up or down'}">${UPDN}<span>${gridLabel(t.grid)}</span></div>
@@ -947,15 +950,15 @@ function hit(t,vel,sub){ctx.resume();const k=t.cx?(sub||0):0;trigger(t.cx?t.cx.s
    The raw time is always kept; a quantized track plays it on the grid, so unlocking reveals the played timing (A/B). */
 function recordHit(t,vel,sk=0){
   const lat=ctx.outputLatency||ctx.baseLatency||0,vb=Math.max(beatAt(ctx.currentTime-lat),anchorB);
-  const cb=mod(vb,CYCLE),bar=Math.floor(cb/BPB),pos=cb-bar*BPB,q=snap(pos,t.grid),at=t.locked?q:pos;
-  const target=mod(bar*BPB+at,CYCLE),tol=t.locked?1e-6:.02*S.bpm/60;
+  const cb=mod(vb,CYCLE),bar=Math.floor(cb/BPB),pos=cb-bar*BPB,q=snap(pos,t.grid),at=isQ(t)?q:pos;
+  const target=mod(bar*BPB+at,CYCLE),tol=isQ(t)?1e-6:.02*S.bpm/60;
   if(!recUndo){pushUndo();recUndo=true}
   let s=t.steps.find(x=>Math.abs(mod(cyc(t,x)-target+CYCLE/2,CYCLE)-CYCLE/2)<tol);
   if(s){s.vel=Math.max(s.vel,vel);s.pos=pos;s.bar=bar}else{s={bar,pos,vel};t.steps.push(s)}
   if(t.cx){if(sk)s.sub=sk;else delete s.sub}
   const X=vb+(at-pos);if(X>=lo-1e-9)s.skipAt=X;
   changed();
-  setStatus(`Recorded <b>${esc(trackName(t))}${t.cx?' · '+esc(t.cx.labels[sk]):''}</b> · beat ${(mod(at,BPB)+1).toFixed(2)} · ${t.locked?'quantized':'free'}`);
+  setStatus(`Recorded <b>${esc(trackName(t))}${t.cx?' · '+esc(t.cx.labels[sk]):''}</b> · beat ${(mod(at,BPB)+1).toFixed(2)} · ${isQ(t)?'quantized':'free'}`);
 }
 corners.addEventListener('pointerdown',e=>{if(e.button>0)return;
   const pad=e.target.closest('.trig');
@@ -1104,7 +1107,7 @@ $('kitIn').onchange=async e=>{
 /* ---------- slots ---------- */
 const pmsg=t=>{$('pmsg').textContent=t;setStatus(esc(t))};
 function thumb(p){let s='';const n=p.rings||4;p.tracks.forEach(t=>{if(t.ring>=n)return;const r=ringRn(t.ring,n),col=t.color;s+=`<circle r="${r}" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="3"/>`;
-  t.steps.forEach(st=>{if(st.bar!==0)return;const [x,y]=pt(r,t.locked?snap(st.pos,t.grid):st.pos);s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(4+st.vel*9)}" fill="${col}"/>`})});
+  t.steps.forEach(st=>{if(st.bar!==0)return;const [x,y]=pt(r,isQ(t)?snap(st.pos,t.grid):st.pos);s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(4+st.vel*9)}" fill="${col}"/>`})});
   return`<svg viewBox="-100 -100 200 200" aria-hidden="true">${s}</svg>`}
 function renderSlots(){
   $('slots').innerHTML=slots.map((p,i)=>`<button class="slot${i===S.active?' active':''}${i===queued?' pending':''}${p?'':' empty'}" data-i="${i}" title="${p?esc(p.name):'Empty: tap to save the current pattern here'}" aria-label="${p?'Slot '+(i+1)+': '+esc(p.name):'Empty slot '+(i+1)}">${p?thumb(p):'<span class="plus">+</span>'}<span class="num">${i+1}</span></button>`).join('');
@@ -1115,7 +1118,7 @@ function renderSlots(){
 function setMode(adv){S.adv=adv;try{localStorage.setItem('rhythm-wheel.mode',adv?'advanced':'beginner')}catch(_){}
   document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='advanced')===adv)));
   if(!adv&&S.deep>=0)S.deep=-1;renderCorners();renderPop();renderWheel();
-  setStatus(adv?'Advanced: complex instruments, played timing (dotted) on locked tracks, and Transpose and Volume in each track menu.':'Beginner: the essential sounds and controls, with one grid (Off, 2, 3 or 4 per beat) for all tracks. Switch to Advanced for complex instruments, transpose and volume.')}
+  setStatus(adv?'Advanced: complex instruments, played timing (dotted) on locked tracks, and Transpose and Volume in each track menu.':'Beginner: the essential sounds and controls, with one grid (Off, 2, 3 or 4 per beat) for all tracks; hits snap to it, and Off gives free timing. Switch to Advanced for complex instruments, transpose and volume.')}
 try{S.adv=localStorage.getItem('rhythm-wheel.mode')==='advanced'}catch(_){}
 document.querySelectorAll('.mode button').forEach(b=>{b.setAttribute('aria-pressed',String((b.dataset.mode==='advanced')===S.adv));b.onclick=()=>{if((b.dataset.mode==='advanced')!==S.adv)setMode(!S.adv)}});
 function setNotation(on){S.notation=on;notEl.hidden=!on;$('notBtn').setAttribute('aria-pressed',on);try{localStorage.setItem('rhythm-wheel.notation',on?'1':'0')}catch(_){}if(on)renderNotation()}
