@@ -640,7 +640,7 @@ function showStep(d,warn){
   const t=d.t,s=d.s,e=eff(t,s);
   const g=t.grid||1,off=(s.pos-snap(s.pos,g))*60000/S.bpm;
   const offTxt=isQ(t)?(Math.abs(off)>.5?`locked (free: ${off>0?'+':''}${off.toFixed(0)} ms)`:'on grid'):`${off>=0?'+':''}${off.toFixed(0)} ms from grid`;
-  setStatus(`<b>${esc(trackName(t))}${t.cx?' · '+esc(t.cx.labels[s.sub||0]):''}</b> · ${BARS>1?`bar ${s.bar+1}, `:''}beat ${(e+1).toFixed(2)} · velocity <b>${Math.round(s.vel*127)}</b> · ${offTxt}`+(warn?`<br><span class="w">${S.adv?'Track is locked. Unlock it to nudge.':'Quantized to the grid. Set the grid to Off for free timing.'}</span>`:''));
+  setStatus(`<b>${esc(trackName(t))}${t.cx?' · '+esc(t.cx.labels[s.sub||0]):''}</b> · ${BARS>1?`bar ${s.bar+1}, `:''}beat ${(e+1).toFixed(2)} · velocity <b>${Math.round(s.vel*127)}</b> · ${offTxt}`+(warn?`<br><span class="w">${S.adv?'Track is locked. Unlock it to nudge.':''}</span>`:''));
 }
 
 /* ---------- pointer on the wheel ---------- */
@@ -674,6 +674,8 @@ svg.addEventListener('pointermove',e=>{
   if(!drag.axis){if(Math.hypot(dx,dy)<6)return;drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';drag.moved=true}
   let warn=false;
   if(drag.axis==='y')drag.s.vel=clamp(drag.v0-dy/S.velPx,.05,1);
+  /* Beginner: a sideways drag moves the hit to the next / previous grid step (every 22 px), around the circle */
+  else if(!S.adv&&isQ(drag.t)){const g=drag.t.grid,n=Math.round(dx/22),p=mod(snap(drag.p0,g)+n/g,BPB);drag.s.pos=Math.abs(p-BPB)<1e-9?0:p}
   else if(isQ(drag.t))warn=true;
   else{const beatsPerPx=(S.nudgeMs/10)/1000*S.bpm/60;drag.s.pos=clamp(drag.p0+dx*beatsPerPx,-.5,BPB+.5-1e-6)}
   renderWheel();showStep(drag,warn);
@@ -682,7 +684,9 @@ function endDrag(e){
   if(!drag||e.pointerId!==drag.id)return;
   const {t,s}=drag;
   if(!drag.moved&&!drag.created){t.steps.splice(t.steps.indexOf(s),1);drag=null;setStatus(HINT)}
-  else{const d=drag;drag=null;showStep(d)}
+  else{const d=drag;drag=null;
+    if(!S.adv&&isQ(t)&&d.axis==='x'){const k=cyc(t,s);t.steps=t.steps.filter(o=>o===s||o.bar!==s.bar||Math.abs(cyc(t,o)-k)>1e-6)}
+    showStep(d)}
   changed();
 }
 svg.addEventListener('pointerup',endDrag);

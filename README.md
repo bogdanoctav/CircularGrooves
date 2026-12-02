@@ -17,7 +17,7 @@ Open `index.html` in a browser. There is no build step, no server, and no depend
 
 The switch at the top chooses how much the app shows. It only changes what you see and can pick, never how a pattern sounds.
 
-- **Beginner:** the essential sounds and controls. The grid subdivision is shared by all tracks (changing it on one changes it on all) and offers Off, 2, 3 and 4 per beat. Tracks are always quantized to it; with the grid Off, timing is free. There is no lock switch. Complex instruments are not offered, Bougarabou, Ipu and Calebasse are left out of the sound menus, and locked tracks show only the grid position of each hit.
+- **Beginner:** the essential sounds and controls. The grid subdivision is shared by all tracks (changing it on one changes it on all) and offers Off, 2, 3 and 4 per beat. Tracks are always quantized to it; with the grid Off, timing is free. There is no lock switch. Dragging a hit sideways moves it to the next or previous grid step (around the circle); dropped on another hit of the same track, it replaces that one. Complex instruments are not offered, Bougarabou, Ipu and Calebasse are left out of the sound menus, and locked tracks show only the grid position of each hit.
 - **Advanced:** everything, plus:
   - **Grid per track**, including 6 and 8 per beat, and the **quantize lock** switch.
   - **Complex instruments** (see below).
