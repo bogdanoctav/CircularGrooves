@@ -24,16 +24,15 @@ Open `index.html` in a browser. There is no build step, no server, and no depend
 
 Each of the four corners holds one track: top left is the outer ring, then clockwise to the inner ring at bottom left.
 
-- **Name (with ▾):** tap to open the track menu (sample, load your own sample, mute group, colour, preview, clear, remove); tap again to close.
+- **Name (with ▾):** tap to open the track menu (sound, load your own sample, colour, preview, clear, remove); tap again to close.
 - **Drag the name** to another corner to swap the two rings.
 - **Switches** beside each dot, in the track colour: quantize lock (A/B between grid and free timing), solo (flower-of-life view), mute, and the grid subdivision slider (drag up/down: Off, 2, 3, 4, 6, 8 per beat).
-- **Mute group:** grouped tracks cut each other off; on simultaneous hits the outer ring plays.
 
 ## Complex instruments
 
 Sounds in a kit whose names start the same form one complex instrument with 2–4 sub-sounds, for example `Djembe slap` + `Djembe tone` → **Djembe**, or `Sangban` + `Sangban Stop` → **Sangban**. They are listed under **Complex instruments** at the bottom of a track's sound menu.
 
-- A complex instrument plays on one ring, and its sub-sounds cut each other off (a mute group of their own).
+- A complex instrument plays on one ring, and its sub-sounds cut each other off: complex instruments are the mute groups (a slap stops a ringing tone).
 - Each sub-sound has its own symbol on the ring and in the notation, chosen from its name: **Bass** (and Dun) = square, **Open** or **Tone** = full circle, **Slap** or **Mute** = X, anything else = empty circle. If two sounds of one instrument would get the same symbol, the later ones take the next free symbol. Their colours are slight variations of the instrument's colour.
 - The sounds button (where simple instruments have solo) opens the instrument: the four corners become its sub-sounds. Tap a corner (or its name) to choose a sound, then tap the ring to place it, or play the pads live (record works here too). Tapping an existing step removes it. Esc or the sounds button goes back. The whole pattern keeps playing meanwhile.
 - To make your own, name the files with a shared start and a last word per sound, e.g. `Conga open.wav`, `Conga slap.wav`, `Conga mute.wav`.

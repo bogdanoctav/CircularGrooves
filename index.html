@@ -69,7 +69,6 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .cl.muted .trig{background:transparent}
 .cl.muted .nm{opacity:.6;text-decoration:line-through}
 .cl.solo .trig{box-shadow:0 0 16px 3px var(--tc)}
-.cl.grp .trig::after{content:"";width:26px;height:26px;border-radius:50%;background:var(--bg)}
 .cl.empty .nmb{color:var(--mute)}
 .cl.empty .trig{background:transparent;border:1.5px dashed #555863;font-size:30px;line-height:1;color:var(--mute)}
 .cl.dragging{z-index:6;opacity:.9}
@@ -87,7 +86,6 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #corners.compact .ctl>*{direction:ltr}
 #corners.tight .trig{width:58px;height:58px}
 #corners.tight .ctl .sub{width:40px}
-#corners.tight .cl.grp .trig::after{width:16px;height:16px}
 .ctl button,.ctl .sub{height:30px;min-width:30px;border-radius:8px;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);background:transparent;color:var(--tc);display:grid;place-items:center;cursor:pointer;padding:0 4px}
 .ctl button:hover,.ctl .sub:hover{background:color-mix(in srgb,var(--tc) 14%,transparent)}
 .ctl button[aria-pressed=true]{background:var(--tc);color:#111;border-color:var(--tc)}
@@ -229,7 +227,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .hint{margin:10px 0 0;color:var(--mute);font-size:13px}
 .msg{margin:6px 0 0;color:var(--ink);font-size:13px;min-height:1.2em}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
-@media(max-width:600px){#tempoCol{width:46px}.tappad,.iconsw{width:44px;height:44px;font-size:11px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.cl.grp .trig::after{width:20px;height:20px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
+@media(max-width:600px){#tempoCol{width:46px}.tappad,.iconsw{width:44px;height:44px;font-size:11px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
 @media(prefers-reduced-motion:reduce){#crec.live{animation:none}.slot.pending{animation:none;border-color:var(--hot)}.pop.anim{animation:none}}
 </style>
 </head>
@@ -393,7 +391,7 @@ const RECIPES={
 async function synth(name){const [dur,fn]=RECIPES[name];const oc=new OfflineAudioContext(1,Math.ceil(44100*dur),44100);fn(oc);return oc.startRendering()}
 const pending=new Set();
 /* grouped tracks choke each other: a new hit fades out whatever another grouped track is still ringing */
-function trigger(name,vel,when,trk=null,grp=false,self=false){
+function trigger(name,vel,when,trk=null,grp=false,self=false){ /* grp: no longer used (cross-track mute groups were replaced by complex instruments) */
   const s=lib[name];if(!s||!s.buffer)return;
   const w=Math.max(when,ctx.currentTime);
   if(grp)for(const v of pending)if(v.grp&&v.trk!==trk&&v.when<w&&v.end>w){try{v.g.gain.setTargetAtTime(0,w,.006)}catch(_){}}
@@ -432,7 +430,7 @@ function sanitize(o){
       taken.add(ring);
       const color=isHex(t.color)?t.color.toLowerCase():Number.isInteger(t.color)&&COLORS[t.color]?COLORS[t.color]:COLORS[ring];
       const cx=t.cx&&Array.isArray(t.cx.subs)&&t.cx.subs.length>=2?{name:String(t.cx.name||'Instrument').slice(0,40),subs:t.cx.subs.slice(0,4).map(x=>String(x).slice(0,80)),labels:t.cx.subs.slice(0,4).map((x,j)=>String((t.cx.labels||[])[j]||dn(x)).slice(0,30))}:null;
-      return{...(cx?{cx}:{}),sample:String(cx?cx.subs[0]:(t.sample||DEFAULT_SAMPLES[ring])).slice(0,80),grid:GRIDS.includes(t.grid)?t.grid:4,locked:t.locked!==false,muted:!!t.muted,group:!!t.group,color,ring,
+      return{...(cx?{cx}:{}),sample:String(cx?cx.subs[0]:(t.sample||DEFAULT_SAMPLES[ring])).slice(0,80),grid:GRIDS.includes(t.grid)?t.grid:4,locked:t.locked!==false,muted:!!t.muted,group:false,color,ring,
         steps:(Array.isArray(t.steps)?t.steps:[]).filter(s=>s&&isFinite(s.pos)&&(s.bar==null||(Number.isInteger(s.bar)&&s.bar>=0&&s.bar<BARS))).slice(0,256)
           .map(s=>({bar:s.bar||0,pos:clamp(+s.pos,-.5,BPB+.5-1e-6),vel:clamp(+s.vel||.5,.05,1),...(cx&&Number.isInteger(s.sub)&&s.sub>0&&s.sub<cx.subs.length?{sub:s.sub}:{})}))}})}}
 function applyPattern(p){
@@ -635,13 +633,13 @@ svg.addEventListener('pointercancel',endDrag);
 let anchorT=0,anchorB=0,lo=0,timer=null,lastPlayBar=-1,playStartB=0,straight=true;
 const beatAt=t=>anchorB+(t-anchorT)*S.bpm/60;
 const timeAt=b=>anchorT+(b-anchorB)*60/S.bpm;
-/* one event per track per time; within the mute group only one hit per time survives: the outermost ring */
+/* one event per track per time (for a complex instrument that is also one sub-sound per time: they are a mute group) */
 function events(){
-  const out=[],grp=new Map();
+  const out=[];
   S.tracks.forEach((t,i)=>{if(!live(t,i))return;const m=new Map();
-    t.steps.forEach(s=>{const c=cyc(t,s),k=Math.round(c*1e4),ex=m.get(k);if(!ex||ex.vel<s.vel)m.set(k,{t:c,k,vel:s.vel,sample:subKey(t,s),trk:t,grp:t.group,sc:!!t.cx,s})});
-    for(const ev of m.values()){if(!ev.grp){out.push(ev);continue}const ex=grp.get(ev.k);if(!ex||t.ring<ex.trk.ring)grp.set(ev.k,ev)}});
-  return out.concat([...grp.values()]);
+    t.steps.forEach(s=>{const c=cyc(t,s),k=Math.round(c*1e4),ex=m.get(k);if(!ex||ex.vel<s.vel)m.set(k,{t:c,k,vel:s.vel,sample:subKey(t,s),trk:t,grp:false,sc:!!t.cx,s})});
+    out.push(...m.values())});
+  return out;
 }
 /* a live-recorded hit that was snapped forward is not played again by the scheduler in that same pass (skipAt) */
 function scheduleRange(a,b){for(const ev of events()){let x=ev.t+CYCLE*Math.ceil((a-ev.t)/CYCLE);while(x<b){const sk=ev.s.skipAt;
@@ -783,7 +781,7 @@ function renderCorners(){
   corners.innerHTML=[0,1,2,3].slice(0,S.rings).map(k=>{const t=trackAtRing(k),i=S.tracks.indexOf(t);
     if(!t)return`<div class="cl c${k} empty" data-ring="${k}"><button class="trig" data-ring="${k}" aria-label="Add a track on the ${RING_NAMES[k]}">+</button><div class="info"><button class="nmb" data-ring="${k}" tabindex="-1">Add</button></div></div>`;
     const nm=esc(trackName(t));
-    return`<div class="cl c${k}${S.open===k?' open':''}${t.muted?' muted':''}${S.solo===i?' solo':''}${t.group?' grp':''}" data-ring="${k}" style="--tc:${t.c}">
+    return`<div class="cl c${k}${S.open===k?' open':''}${t.muted?' muted':''}${S.solo===i?' solo':''}" data-ring="${k}" style="--tc:${t.c}">
       <button class="trig" data-ring="${k}" aria-label="Play ${nm} (key ${PADKEY[k]})" title="Play ${nm} (key ${PADKEY[k]})"></button>
       <div class="info"><button class="nmb" data-ring="${k}" aria-expanded="${S.open===k}" aria-label="${nm} options, ${RING_NAMES[k]}" title="Options · drag to another corner to swap rings"><span class="nm">${nm}</span>${CARET}</button>
       ${ctlRow(t,i,nm)}
@@ -854,7 +852,6 @@ function renderPop(anim){
   pop.innerHTML=`
     <div class="trow head"><span class="sw"></span><strong>${esc(trackName(t))}</strong><span class="where">${RING_NAMES[t.ring]}</span><button class="btn small" data-act="close" aria-label="Close track menu">✕</button></div>
     <div class="trow"><select data-act="sample" aria-label="Instrument">${sampleOptions(t)}</select><button class="btn small" data-act="file">Load sample…</button></div>
-    <label class="chk"><input type="checkbox" data-act="group"${t.group?' checked':''}><span>Mute group<small>Grouped tracks cut each other off; on simultaneous hits the outer ring plays</small></span></label>
     <div class="trow"><span class="lbl">Colour</span><div class="swatches">${PALETTE.map(c=>`<button data-act="color" data-col="${c}" style="--c:${c}" aria-label="Colour ${c}" aria-pressed="${t.c===c}"></button>`).join('')}<input type="color" data-act="custom" value="${t.c}" aria-label="Custom colour"></div></div>
     <div class="trow"><button class="btn small" data-act="audition">Preview</button><button class="btn small danger" data-act="clear">Clear track</button><button class="btn small danger" data-act="remove" ${S.tracks.length<2?'disabled':''}>Remove track</button></div>`;
   pop.hidden=false;placePop();
@@ -880,7 +877,7 @@ let cd=null,sd=null,recUndo=false;
 /* pads: centre of the dot is loudest, the rim softer */
 function padVel(e,el){const r=el.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))/(r.width/2);return clamp(1-.6*Math.min(d,1),.3,1)}
 function flashTrig(k){const el=trigEls[k];if(!el)return;el.classList.add('down');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('down'),90)}
-function hit(t,vel,sub){ctx.resume();const k=t.cx?(sub||0):0;trigger(t.cx?t.cx.subs[k]:t.sample,vel,ctx.currentTime,t,t.group,!!t.cx);flashTrig(S.deep>=0?k:t.ring);if(S.rec&&S.playing)recordHit(t,vel,k)}
+function hit(t,vel,sub){ctx.resume();const k=t.cx?(sub||0):0;trigger(t.cx?t.cx.subs[k]:t.sample,vel,ctx.currentTime,t,false,!!t.cx);flashTrig(S.deep>=0?k:t.ring);if(S.rec&&S.playing)recordHit(t,vel,k)}
 /* live recording: the hit lands where the listener heard the playhead (output latency removed).
    The raw time is always kept; a quantized track plays it on the grid, so unlocking reveals the played timing (A/B). */
 function recordHit(t,vel,sk=0){
@@ -953,9 +950,7 @@ pop.addEventListener('change',e=>{const t=trackAtRing(S.open);if(!t)return;const
     if(v.startsWith('cx:')){const g=cxGroups(S.kit).find(x=>x.name===v.slice(3));if(g){t.cx={name:g.name,subs:g.subs.slice(),labels:g.labels.slice()};t.sample=g.subs[0];t.steps.forEach(s=>{if(s.sub>=g.subs.length)delete s.sub})}}
     else{delete t.cx;t.sample=v;t.steps.forEach(s=>delete s.sub)}
     ctx.resume();trigger(t.sample,.8,ctx.currentTime);renderTracks();changed();
-    if(t.cx)setStatus(`<b>${esc(t.cx.name)}</b> is a complex instrument: ${t.cx.labels.map((l,j)=>esc(l)+' ('+SUB_SYMS[subSym(t,j)]+')').join(', ')}. Its sounds button opens them in the corners.`)}
-  else if(act==='group'){pushUndo();t.group=e.target.checked;renderCorners();changed();
-    const g=S.tracks.filter(x=>x.group).sort((a,b)=>a.ring-b.ring);setStatus(g.length>1?`Mute group: ${g.map(x=>'<b>'+esc(trackName(x))+'</b>').join(', ')} cut each other off. On simultaneous hits the outer ring plays.`:'Add one more track to the mute group for it to take effect.')}});
+    if(t.cx)setStatus(`<b>${esc(t.cx.name)}</b> is a complex instrument: ${t.cx.labels.map((l,j)=>esc(l)+' ('+SUB_SYMS[subSym(t,j)]+')').join(', ')}. Its sounds button opens them in the corners.`)}});
 async function addCustomSample(name,raw){
   let k=name.slice(0,40)||'Sample',j=2;const base=k;
   while(lib[k]&&(!lib[k].raw||lib[k].raw.byteLength!==raw.byteLength))k=`${base} ${j++}`;
