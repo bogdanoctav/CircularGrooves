@@ -26,20 +26,23 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 @media(pointer:coarse){select,input[type=text],input[type=number],textarea,.kitrow select{font-size:16px!important}}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 Sora,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}
+header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:14px}
 h1{font:400 52px/1 Caveat,cursive;margin:0}
-.titlerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.titlerow{display:flex;align-items:center;justify-content:center;gap:10px 18px;flex-wrap:wrap}
 .hist{display:flex;gap:8px}
 .hist button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .hist button svg{width:20px;height:20px}
 .hist button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .hist button:disabled{opacity:.28;cursor:default}
-@media(max-width:600px){h1{font-size:44px}.titlerow{gap:10px;flex-wrap:nowrap}.hist{gap:6px}.hist button{width:36px;height:36px}}
+@media(max-width:600px){h1{font-size:44px}.titlerow{gap:8px 12px}}
+/* phones: title and mode switch share one line */
+@media(max-width:440px){h1{font-size:min(36px,calc((100vw - 222px)/5.4));white-space:nowrap}.titlerow{flex-wrap:nowrap;gap:10px}.mode button{font-size:11px;padding:5px 8px;min-height:28px}}
+@media(max-width:600px){.hist{gap:6px}.hist button{width:36px;height:36px}}
 .hist button:focus-visible,#clearBtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* clear all: round like Tap, mirrors the petals switch; first tap arms it, second clears */
 #clearBtn{position:absolute;left:0;top:0;z-index:4}
 #clearBtn.armed{border-color:var(--hot);color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}
-header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+header p{margin:0;color:var(--mute);font-size:14px}
 h2{font-size:16px;margin:0 0 10px;font-weight:600}
 h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .layout{display:grid;gap:18px}
@@ -150,14 +153,12 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #center #crec[aria-pressed=true]{border-width:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 28%,transparent)}
 #center #crec.live{animation:recpulse 1s ease-in-out infinite}
 @keyframes recpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--hot) 35%,transparent)}}
-.kitrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0}
+.kitrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0}
 /* Beginner / Advanced switch */
-.mode{display:inline-flex;gap:2px;padding:2px;border:2px solid var(--ink);border-radius:999px;margin-right:6px}
+.mode{display:inline-flex;gap:2px;padding:2px;border:2px solid var(--ink);border-radius:999px}
 .mode button{border:0;background:transparent;color:var(--ink);font:400 12px Sora,system-ui,sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:30px}
 .mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mode button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.kbrk{display:none}
-@media(max-width:600px){.kbrk{display:block;flex-basis:100%;height:0}}
 /* advanced track controls in the track menu */
 .trow.rng input[type=range]{flex:1 1 120px;min-width:0;accent-color:var(--tc)}
 .trow.rng output{font:400 13px 'JetBrains Mono',ui-monospace,monospace;min-width:4.4em;text-align:right;color:var(--ink)}
@@ -244,8 +245,10 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 <body>
 <div class="wrap">
   <header>
-    <div><div class="titlerow"><h1>Circular Grooves</h1><div class="hist"><button id="undo" aria-label="Undo" title="Undo (Ctrl/Cmd + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 7.5H12a4.5 4.5 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 4.5l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="redo" aria-label="Redo" title="Redo (Ctrl/Cmd + Shift + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 7.5H8a4.5 4.5 0 0 0 0 9h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 4.5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><p>One ring per track · a full turn is one bar</p></div>
-    <div class="kitrow"><div class="mode" role="group" aria-label="Mode"><button data-mode="beginner" aria-pressed="true" title="Beginner: the essential sounds and controls">Beginner</button><button data-mode="advanced" aria-pressed="false" title="Advanced: complex instruments, played timing, transpose and volume">Advanced</button></div><i class="kbrk"></i><label for="kit">Kit</label><select id="kit"></select><button id="kitOpen" class="btn small" title="Use a folder of samples from this computer as a kit">Open folder…</button><input type="file" id="kitIn" webkitdirectory multiple hidden></div>
+    <div class="titlerow"><h1>Circular Grooves</h1><div class="mode" role="group" aria-label="Mode"><button data-mode="beginner" aria-pressed="true" title="Beginner: the essential sounds and controls">Beginner</button><button data-mode="advanced" aria-pressed="false" title="Advanced: complex instruments, played timing, transpose and volume">Advanced</button></div></div>
+    <p>Click on circles to record sounds, or record them playing live using REC.</p>
+    <div class="kitrow"><label for="kit">Kit</label><select id="kit"></select><button id="kitOpen" class="btn small" title="Use a folder of samples from this computer as a kit">Open folder…</button><input type="file" id="kitIn" webkitdirectory multiple hidden></div>
+    <div class="hist"><button id="undo" aria-label="Undo" title="Undo (Ctrl/Cmd + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 7.5H12a4.5 4.5 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 4.5l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="redo" aria-label="Redo" title="Redo (Ctrl/Cmd + Shift + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 7.5H8a4.5 4.5 0 0 0 0 9h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 4.5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </header>
   <div class="layout">
     <div class="left">
