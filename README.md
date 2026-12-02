@@ -13,6 +13,18 @@ Open `index.html` in a browser. There is no build step, no server, and no depend
 - **Play / stop:** the ▶ button in the middle of the wheel, the one in the transport panel, or the space bar. **Tap tempo:** the Tap button or the T key (4 taps minimum, one decimal).
 - **Undo:** Ctrl/Cmd + Z.
 
+## Beginner and Advanced
+
+The switch at the top chooses how much the app shows. It only changes what you see and can pick, never how a pattern sounds.
+
+- **Beginner:** the essential sounds and controls. Complex instruments are not offered, Bougarabou, Ipu and Calebasse are left out of the sound menus, and locked tracks show only the grid position of each hit.
+- **Advanced:** everything, plus:
+  - **Complex instruments** (see below).
+  - **Played timing:** on a locked track, a dotted circle shows where a hit was actually played when it was off the grid.
+  - **Transpose** (in the track menu): ±12 semitones, pitch-shifted with [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/) so the sound keeps its length. Each sound is rendered once per pitch when you release the slider.
+  - **Volume** (in the track menu): 0–100 % per track.
+  - Double-click either slider to reset it.
+
 ## Live recording
 
 - The big dots are trigger pads: hit one to play its track's sound (keys Q, W, A, S match the four corners). The centre of a pad is loudest, the rim softer.
@@ -30,7 +42,7 @@ Each of the four corners holds one track: top left is the outer ring, then clock
 
 ## Complex instruments
 
-Sounds in a kit whose names start the same form one complex instrument with 2–4 sub-sounds, for example `Djembe slap` + `Djembe tone` → **Djembe**, or `Sangban` + `Sangban Stop` → **Sangban**. They are listed under **Complex instruments** at the bottom of a track's sound menu.
+Sounds in a kit whose names start the same form one complex instrument with 2–4 sub-sounds, for example `Djembe slap` + `Djembe tone` → **Djembe**, or `Sangban` + `Sangban Stop` → **Sangban**. They are listed under **Complex instruments** at the bottom of a track's sound menu (Advanced mode only).
 
 - A complex instrument plays on one ring, and its sub-sounds cut each other off: complex instruments are the mute groups (a slap stops a ringing tone).
 - Each sub-sound has its own symbol on the ring and in the notation, chosen from its name: **Bass** (and Dun) = square, **Open** or **Tone** = full circle, **Slap** or **Mute** = X, anything else = empty circle. If two sounds of one instrument would get the same symbol, the later ones take the next free symbol. Their colours are slight variations of the instrument's colour.
@@ -55,4 +67,4 @@ The Kit menu at the top switches the whole drum kit. Each track gets the new kit
 
 ## Code layout
 
-Everything is in `index.html`: CSS at the top, markup, then one script with sections for audio (synthesised drum kit, look-ahead scheduler), state, wheel rendering (SVG), pointer handling, transport, corner clusters, slots and import/export.
+Everything is in `index.html` (plus `vendor/SignalsmithStretch.mjs`, loaded only when a track is transposed): CSS at the top, markup, then one script with sections for audio (synthesised drum kit, look-ahead scheduler), state, wheel rendering (SVG), pointer handling, transport, corner clusters, slots and import/export.
