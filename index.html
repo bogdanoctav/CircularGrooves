@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rhythm Wheel</title>
+<title>Clave Circle</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -80,8 +80,8 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 /* linear (djembe-style) notation: one line per shown instrument */
 #notation{flex-basis:100%;position:relative;display:grid;gap:4px;margin:2px 0 0}
 #notation .nrow{display:grid;grid-template-columns:var(--nl,78px) minmax(0,1fr);gap:8px;align-items:center}
-#notation .nname{font:500 12px Sora,system-ui,sans-serif;color:var(--tc);background:none;border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);border-radius:6px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer;min-height:24px}
-#notation .nname:hover{border-color:var(--tc)}
+#notation .nname{font:500 12px Sora,system-ui,sans-serif;color:var(--tc);background:none;border:0;border-radius:6px;padding:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer;min-height:24px}
+#notation .nname:hover{text-decoration:underline;text-underline-offset:3px}
 #notation .nname:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #notation .nrow.dim .nname{opacity:.45}
 #notation svg{display:block;width:100%;height:42px}
@@ -209,7 +209,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 <body>
 <div class="wrap">
   <header>
-    <h1>Rhythm Wheel</h1>
+    <h1>Clave Circle</h1>
     <p>One ring per track · a full turn is one bar</p>
   </header>
   <div class="layout">
@@ -475,6 +475,7 @@ notEl.addEventListener('click',e=>{const b=e.target.closest('.nname');if(b)toggl
 function centre(){}
 
 /* ---------- save / undo plumbing ---------- */
+/* storage keys keep the project's earlier name so saved patterns, samples and settings carry over */
 const KEY='rhythm-wheel.slots.v2',OLDKEY='rhythm-wheel.slots.v1';
 let saveTimer=null;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:3,active:S.active,slots}))}catch(_){pmsg('Browser storage is unavailable or full. Use Export to keep this pattern.')}}
@@ -957,7 +958,7 @@ $('plink').onclick=async()=>{flushSave();const p=snapshot();const url=location.h
   const note=custom?' Your own samples are not in the link; others will hear built-in sounds instead.':'';
   try{await navigator.clipboard.writeText(url);pmsg('Link copied.'+note)}catch(_){$('pjson').value=url;$('pbox').open=true;pmsg('Copy the link from the box below.'+note)}};
 $('pexport').onclick=()=>{flushSave();const p=snapshot(),samples={};p.tracks.forEach(t=>{if(lib[t.sample]&&lib[t.sample].raw)samples[t.sample]=ab2b64(lib[t.sample].raw)});
-  const json=JSON.stringify({app:'rhythm-wheel',version:3,...p,samples},null,1);$('pjson').value=json;$('pbox').open=true;
+  const json=JSON.stringify({app:'clave-circle',version:3,...p,samples},null,1);$('pjson').value=json;$('pbox').open=true;
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=(p.name||'pattern').replace(/[^\w\- ]+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove()}catch(_){}
   pmsg('Exported with any custom samples. If no download started, copy the text below and save it as a .json file.')};
 async function importText(txt,label='Imported'){

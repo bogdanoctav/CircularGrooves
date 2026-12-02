@@ -51,7 +51,7 @@ const GROUPS=[
 const W={};GROUPS.forEach(([,g])=>Object.assign(W,g));
 /* every piece of text in the app, grouped by role; defaults are the app's current settings */
 const ROLES=[
-  {id:'title',label:'Title',sel:'.wrap h1',f:'Caveat',w:400,s:52,sample:'Rhythm Wheel'},
+  {id:'title',label:'Title',sel:'.wrap h1',f:'Caveat',w:400,s:52,sample:'Clave Circle'},
   {id:'names',label:'Instrument names',sel:'.wrap .nmb,.wrap .pop .head strong',f:'Sora',w:500,s:17,sample:'Kick · Snare · Closed hat'},
   {id:'kit',label:'Kit selector',sel:'.wrap .kitrow label,.wrap .kitrow select',f:'Sora',w:700,s:14,sample:'Kit: Acoustic drumkit'},
   {id:'heads',label:'Panel headings',sel:'.wrap h2',f:'Sora',w:600,s:16,sample:'Pattern · Feel'},
@@ -59,7 +59,7 @@ const ROLES=[
   {id:'labels',label:'Labels & hints',sel:'.wrap header p,.wrap .lbl,.wrap .hint,.wrap .msg,.wrap .slotname,.wrap .chk,.wrap .chk small,.wrap .slider label,.wrap .tempo label,.wrap .pop .head .where',f:'Sora',w:400,s:13,sample:'Tempo · Rings · Slot 1 · Mute group'},
   {id:'inputs',label:'Text fields & menus',sel:'.wrap input[type=text],.wrap select:not(#kit)',f:'Sora',w:400,s:16,sample:'Pattern 1 · Snare'},
   {id:'mono',label:'Numbers & status line',sel:'.wrap .status,.wrap output,.wrap .seg button,.wrap .ctl .sub,.wrap .slot .num,.wrap textarea',famOnly:'#wheel text',f:'JetBrains Mono',w:400,s:13,sample:'96.0 BPM · beat 2.50 · 1 2 3 4'}];
-const KEY='rhythm-wheel.fontlab.v2';
+const KEY='rhythm-wheel.fontlab.v2'; /* storage key keeps the earlier name so saved choices carry over */
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(_){st={}}
 ROLES.forEach(r=>{const v=st[r.id];st[r.id]=v&&W[v.f]?{f:v.f,w:+v.w||r.w,s:+v.s||r.s}:{f:r.f,w:r.w,s:r.s}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}};
@@ -93,7 +93,7 @@ function render(){
 function summary(){
   const lines=ROLES.map(r=>{const v=st[r.id],same=v.f===r.f&&v.w===r.w&&v.s===r.s;
     return`${r.label}: ${v.f} ${v.w}, ${v.s}px${same?' (unchanged)':`  (was ${r.f} ${r.w}, ${r.s}px)`}`});
-  $('labOut').value='Rhythm Wheel font choices\n'+lines.join('\n');
+  $('labOut').value='Clave Circle font choices\n'+lines.join('\n');
 }
 const body=$('labBody');
 body.addEventListener('change',e=>{
