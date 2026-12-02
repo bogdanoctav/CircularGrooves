@@ -813,7 +813,7 @@ function ctlRow(t,i,nm){const cx=!!t.cx&&S.adv,inDeep=S.deep===i;
         <button data-act="lock" aria-pressed="${t.locked}" title="${t.locked?'Quantized':'Free'}: tap to compare (A/B)" aria-label="Quantize ${nm}">${t.locked?LOCK_ON:LOCK_OFF}</button>
         <button data-act="solo" aria-pressed="${cx?inDeep:S.solo===i}" title="${cx?(inDeep?'Back to all instruments (Esc)':'Open the sounds of '+nm):'Solo'}" aria-label="${cx?(inDeep?'Back to all instruments':'Open sounds of '+nm):'Solo '+nm}">${cx?SUBS_ICON:FLOWER}</button>
         <button data-act="mute" aria-pressed="${t.muted}" title="Mute" aria-label="Mute ${nm}">${t.muted?SPK_OFF:SPK}</button>
-        <div class="sub" role="slider" tabindex="0" aria-label="Grid subdivision for ${nm}" aria-valuemin="0" aria-valuemax="8" aria-valuenow="${t.grid}" aria-valuetext="${gridLabel(t.grid)} per beat" title="Grid per beat: drag up or down">${UPDN}<span>${gridLabel(t.grid)}</span></div>
+        <div class="sub" role="slider" tabindex="0" aria-label="Grid subdivision for ${nm}" aria-valuemin="0" aria-valuemax="${S.adv?8:4}" aria-valuenow="${t.grid}" aria-valuetext="${gridLabel(t.grid)} per beat" title="${S.adv?'Grid per beat: drag up or down':'Grid per beat for all tracks: drag up or down'}">${UPDN}<span>${gridLabel(t.grid)}</span></div>
       </div>`}
 /* sub-menu of a complex instrument: each corner is one of its sub-sounds; tap a pad (or its name) to choose it,
    then tap the ring to place it, or play it live. The instrument's switches sit with the first corner. */
@@ -921,15 +921,21 @@ function moveRing(a,b){const ta=trackAtRing(a),tb=trackAtRing(b);if(!ta||a===b)r
   if(S.open===a)S.open=b;else if(S.open===b)S.open=a;renderCorners();renderPop();changed();
   setStatus(`<b>${esc(trackName(ta))}</b> moved to the ${RING_NAMES[b]}`+(tb?`, <b>${esc(trackName(tb))}</b> to the ${RING_NAMES[a]}.`:'.'))}
 function addTrackAt(k){if(trackAtRing(k))return;pushUndo();const used=S.tracks.map(t=>t.c);const c=used.includes(COLORS[k])?(PALETTE.find(x=>!used.includes(x))||COLORS[k]):COLORS[k];
-  S.tracks.push(mkTrack(DEFAULT_SAMPLES[k],4,c,k));S.sel=S.tracks.length-1;S.open=k;renderCorners();renderPop(true);changed()}
+  S.tracks.push(mkTrack(DEFAULT_SAMPLES[k],!S.adv&&S.tracks[0]&&S.tracks[0].grid<=4?S.tracks[0].grid:4,c,k));S.sel=S.tracks.length-1;S.open=k;renderCorners();renderPop(true);changed()}
 function toggleCorner(k){ctx.resume();const t=trackAtRing(k);if(!t){addTrackAt(k);return}const opening=S.open!==k;S.open=opening?k:-1;S.sel=S.tracks.indexOf(t);renderCorners();renderPop(opening);renderWheel()}
 /* grid change keeps each step's nudge; during one slider gesture it always starts from the positions at the start, so sliding back restores them */
 function setGrid(t,ng,from){const og=from?from.g:(t.grid||1);t.steps.forEach((s,j)=>{const p=from?from.pos[j]:s.pos,g0=snap(p,og||1),off=p-g0;s.pos=snap(g0,ng)+off});t.grid=ng}
+/* Beginner: Off, 2, 3, 4 per beat, and one subdivision for all tracks (changing any track changes them all).
+   A value Beginner doesn't offer (6 or 8, from Advanced) counts as just above the top, so one step down gives 4. */
+const gridList=()=>S.adv?GRIDS:GRIDS.filter(g=>g<=4);
+const gridIdx=g=>{const L=gridList(),i=L.indexOf(g);return i>=0?i:L.length};
 function subStep(sub,t,idx,gest){
-  const g=GRIDS[clamp(idx,0,GRIDS.length-1)];if(g===t.grid)return;
+  const L=gridList();if(idx>=L.length&&!L.includes(t.grid))return;
+  const g=L[clamp(idx,0,L.length-1)],group=S.adv?[t]:S.tracks;if(group.every(x=>x.grid===g))return;
   if(!gest||!gest.pushed){pushUndo();if(gest)gest.pushed=true}
-  setGrid(t,g,gest&&gest.from);
-  sub.lastChild.textContent=gridLabel(g);sub.setAttribute('aria-valuenow',g);sub.setAttribute('aria-valuetext',gridLabel(g)+' per beat');changed();
+  group.forEach(x=>setGrid(x,g,gest&&gest.from&&gest.from.get(x)));
+  corners.querySelectorAll('.sub').forEach(el=>{const x=clTrack(el);if(!x)return;el.lastChild.textContent=gridLabel(x.grid);el.setAttribute('aria-valuenow',x.grid);el.setAttribute('aria-valuetext',gridLabel(x.grid)+' per beat')});
+  changed();
 }
 const clTrack=el=>trackAtRing(+el.closest('.cl').dataset.ring);
 let cd=null,sd=null,recUndo=false;
@@ -958,7 +964,7 @@ corners.addEventListener('pointerdown',e=>{if(e.button>0)return;
     const k=+pad.dataset.ring,t=trackAtRing(k);if(!t)addTrackAt(k);else hit(t,padVel(e,pad));return}
   const sub=e.target.closest('.sub');
   if(sub){const t=clTrack(sub);if(!t)return;e.preventDefault();sub.classList.add('active');
-    sd={sub,t,y0:e.clientY,i0:GRIDS.indexOf(t.grid),id:e.pointerId,moved:false,pushed:false,from:{g:t.grid||1,pos:t.steps.map(s=>s.pos)}};try{sub.setPointerCapture(e.pointerId)}catch(_){}return}
+    sd={sub,t,y0:e.clientY,i0:gridIdx(t.grid),id:e.pointerId,moved:false,pushed:false,from:new Map(S.tracks.map(x=>[x,{g:x.grid||1,pos:x.steps.map(s=>s.pos)}]))};try{sub.setPointerCapture(e.pointerId)}catch(_){}return}
   const b=e.target.closest('.nmb');if(!b)return;
   if(S.deep>=0){selectSub(+b.dataset.sub);return}
   if(b.closest('.cl').classList.contains('empty')){addTrackAt(+b.dataset.ring);return}
@@ -969,7 +975,7 @@ corners.addEventListener('pointermove',e=>{
   if(!cd.moved&&Math.hypot(dx,dy)<6)return;cd.moved=true;cd.cl.classList.add('dragging');cd.cl.style.transform=`translate(${dx}px,${dy}px)`;
   const k=cornerAt(e.clientX,e.clientY);corners.querySelectorAll('.cl').forEach(el=>el.classList.toggle('target',+el.dataset.ring===k&&k!==cd.ring))});
 function endCorner(e,cancel){
-  if(sd&&e.pointerId===sd.id){const s=sd;sd=null;s.sub.classList.remove('active');if(!s.moved&&!cancel)subStep(s.sub,s.t,(GRIDS.indexOf(s.t.grid)+1)%GRIDS.length,null);return}
+  if(sd&&e.pointerId===sd.id){const s=sd;sd=null;s.sub.classList.remove('active');if(!s.moved&&!cancel){const L=gridList();subStep(s.sub,s.t,(Math.min(gridIdx(s.t.grid),L.length-1)+1)%L.length,null)}return}
   if(!cd||e.pointerId!==cd.id)return;const c=cd;cd=null;
   if(cancel){renderCorners();return}
   if(c.moved){const k=cornerAt(e.clientX,e.clientY);if(k!==c.ring)moveRing(c.ring,k);else renderCorners();return}
@@ -985,9 +991,9 @@ corners.addEventListener('click',e=>{
   if(e.detail!==0)return;
   const pad=e.target.closest('.trig');if(pad){if(S.deep>=0){const k=+pad.dataset.sub;selectSub(k);hit(S.tracks[S.deep],.85,k);return}const t=trackAtRing(+pad.dataset.ring);if(t)hit(t,.85);else addTrackAt(+pad.dataset.ring);return}
   const n=e.target.closest('.nmb');if(n){if(S.deep>=0){selectSub(+n.dataset.sub);return}toggleCorner(+n.dataset.ring)}});
-corners.addEventListener('wheel',e=>{const sub=e.target.closest('.sub');if(!sub)return;e.preventDefault();const t=clTrack(sub);subStep(sub,t,GRIDS.indexOf(t.grid)+(e.deltaY<0?1:-1),null)},{passive:false});
+corners.addEventListener('wheel',e=>{const sub=e.target.closest('.sub');if(!sub)return;e.preventDefault();const t=clTrack(sub);subStep(sub,t,gridIdx(t.grid)+(e.deltaY<0?1:-1),null)},{passive:false});
 corners.addEventListener('keydown',e=>{const sub=e.target.closest('.sub');if(!sub)return;const t=clTrack(sub),d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
-  if(d){e.preventDefault();e.stopPropagation();subStep(sub,t,GRIDS.indexOf(t.grid)+d,null)}});
+  if(d){e.preventDefault();e.stopPropagation();subStep(sub,t,gridIdx(t.grid)+d,null)}});
 let fileTrack=null;
 pop.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
@@ -1109,7 +1115,7 @@ function renderSlots(){
 function setMode(adv){S.adv=adv;try{localStorage.setItem('rhythm-wheel.mode',adv?'advanced':'beginner')}catch(_){}
   document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='advanced')===adv)));
   if(!adv&&S.deep>=0)S.deep=-1;renderCorners();renderPop();renderWheel();
-  setStatus(adv?'Advanced: complex instruments, played timing (dotted) on locked tracks, and Transpose and Volume in each track menu.':'Beginner: the essential sounds and controls. Switch to Advanced for complex instruments, transpose and volume.')}
+  setStatus(adv?'Advanced: complex instruments, played timing (dotted) on locked tracks, and Transpose and Volume in each track menu.':'Beginner: the essential sounds and controls, with one grid (Off, 2, 3 or 4 per beat) for all tracks. Switch to Advanced for complex instruments, transpose and volume.')}
 try{S.adv=localStorage.getItem('rhythm-wheel.mode')==='advanced'}catch(_){}
 document.querySelectorAll('.mode button').forEach(b=>{b.setAttribute('aria-pressed',String((b.dataset.mode==='advanced')===S.adv));b.onclick=()=>{if((b.dataset.mode==='advanced')!==S.adv)setMode(!S.adv)}});
 function setNotation(on){S.notation=on;notEl.hidden=!on;$('notBtn').setAttribute('aria-pressed',on);try{localStorage.setItem('rhythm-wheel.notation',on?'1':'0')}catch(_){}if(on)renderNotation()}
