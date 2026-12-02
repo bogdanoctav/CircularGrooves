@@ -82,7 +82,12 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #ringsSel{display:flex;gap:5px;align-items:center;justify-content:center;width:52px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:700 15px "JetBrains Mono",monospace;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
 #ringsSel:hover{border-color:#4a4d57}
 #ringsSel.active{background:var(--ink);color:var(--bg)}
-#ringsSel:focus-visible,#tempoSl:focus-visible,.tappad:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* petals switch: outline flower icon */
+.iconsw{width:42px;height:34px;margin-left:6px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer;padding:0}
+.iconsw:hover{border-color:#4a4d57;color:var(--ink)}
+.iconsw[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.iconsw svg{width:24px;height:24px}
+.iconsw:focus-visible,#ringsSel:focus-visible,#tempoSl:focus-visible,.tappad:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* tempo: a thin vertical slider left of the wheel, tap pad and readout below */
 .stagerow{position:relative}
 .stagerow .wheelbox{margin:0 auto}
@@ -226,7 +231,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
       </div>
       </div>
       <div id="center"><button id="cplay" aria-pressed="false" aria-label="Play"></button><button id="crec" aria-pressed="false" aria-label="Record" title="Record live hits (R)"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg></button>
-        <div class="ringsel"><span class="lbl">Instruments</span><div id="ringsSel" role="slider" tabindex="0" aria-label="Number of instruments" aria-valuemin="1" aria-valuemax="4" title="Number of instruments: drag up or down"></div></div></div>
+        <div class="ringsel"><span class="lbl">Instruments</span><div id="ringsSel" role="slider" tabindex="0" aria-label="Number of instruments" aria-valuemin="1" aria-valuemax="4" title="Number of instruments: drag up or down"></div><button id="petalBtn" class="iconsw" aria-pressed="true" aria-label="Petals" title="Petals on or off (P)"></button></div></div>
       <div class="trow" id="barRow" hidden>
         <span class="lbl">Bar</span>
         <div class="seg bars" id="bars"></div>
@@ -246,7 +251,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
         <div class="trow mt"><button id="pnew" class="btn">New</button><button id="pdup" class="btn">Duplicate</button><button id="pdel" class="btn danger">Remove from slot</button></div>
         <div class="trow mt"><button id="plink" class="btn">Copy link</button><button id="pexport" class="btn">Export file</button><label class="btn" for="pimport">Import file</label><input type="file" id="pimport" accept=".json,application/json" hidden></div>
         <details id="pbox"><summary>Pattern as text (copy or paste)</summary><textarea id="pjson" rows="5" spellcheck="false"></textarea><button id="ptext" class="btn small">Load from text</button></details>
-        <p class="hint">Hit a big dot to play its sound (keys Q, W, A, S). Tempo is the thin slider left of the wheel, with a tap pad below it. Play, record and the number of instruments are under the wheel; the track menu lists the sounds of the selected kit. Tap a track name to open its menu; drag the name to another corner to swap the rings. Drag the grid number (or the instruments number) up or down to change it. Press ● (R) to record live hits while playing: quantized tracks snap to their grid, free tracks keep your timing. Tap a slot to load a pattern; while playing it switches at the end of the bar. Tap an empty slot to save there.</p>
+        <p class="hint">Hit a big dot to play its sound (keys Q, W, A, S). Tempo is the thin slider left of the wheel, with a tap pad below it. Play, record and the number of instruments are under the wheel; the track menu lists the sounds of the selected kit. Tap a track name to open its menu; drag the name to another corner to swap the rings. Drag the grid number (or the instruments number) up or down to change it. The flower switch (P) shows petals for all instruments, with light marks where several strike together. Press ● (R) to record live hits while playing: quantized tracks snap to their grid, free tracks keep your timing. Tap a slot to load a pattern; while playing it switches at the end of the bar. Tap an empty slot to save there.</p>
         <p class="msg" id="pmsg" role="status"></p>
       </details>
 
@@ -321,7 +326,7 @@ const idb=(()=>{let dbp=null;
   }})();
 
 /* ---------- state ---------- */
-const S={rings:4,kit:BUILTIN,rec:false,bpm:96,playing:false,viewBar:0,follow:true,nudgeMs:8,velPx:160,sel:0,solo:-1,open:-1,name:'',active:-1,tracks:[]};
+const S={petals:true,rings:4,kit:BUILTIN,rec:false,bpm:96,playing:false,viewBar:0,follow:true,nudgeMs:8,velPx:160,sel:0,solo:-1,open:-1,name:'',active:-1,tracks:[]};
 let slots=Array(NSLOTS).fill(null),queued=null,undoStack=[];
 const snap=(p,g)=>Math.round(p*(g||1))/(g||1);
 const eff=(t,s)=>t.locked?snap(s.pos,t.grid):s.pos;
@@ -377,7 +382,7 @@ function renderWheel(){
   const vis=S.tracks.map((t,i)=>[t,i,dispOf(t,i)]).filter(v=>v[2].op>.01);
   const rIn=Math.min(ringR(0),...vis.map(v=>v[2].r))-GAP/2;
   let base='',petals='',steps='';
-  for(let i=0;i<BPB;i++){const [x1,y1]=pt(rIn,i),[x2,y2]=pt(98,i),[lx,ly]=pt(105,i);
+  for(let i=0;i<BPB;i++){const [x1,y1]=pt(rIn,i),[x2,y2]=pt(98,i),[lx,ly]=pt(107,i);
     base+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#30323a" stroke-width=".5"/><text x="${f(lx)}" y="${f(ly+2)}" text-anchor="middle" font-size="6" fill="#9d9d97" font-family="JetBrains Mono,monospace">${i+1}</text>`}
   for(const [t,i,d] of vis){
     const r=d.r,col=t.c,sel=i===S.sel||S.solo===i;
@@ -404,9 +409,28 @@ function renderWheel(){
       petals+=`<path class="pt" data-t="${cyc(t,s)}" data-o="${o}" d="${petal(x,y,d.r/(.55+.45*s.vel))}" fill="${col}" fill-opacity="${f(o)}" stroke="${col}" stroke-opacity=".85" stroke-width=".5"/>`});
     petals+='</g>';
   }
-  $('gBase').innerHTML=base;$('gPetals').innerHTML=petals;$('gSteps').innerHTML=steps;
+  /* combined view: a translucent petal per step for every instrument; where 2+ instruments strike together,
+     a dotted spoke, pale petal outlines, a halo round the outermost step and one count dot per instrument */
+  let under='';
+  if(S.petals&&bloom<.995){
+    const op=f(1-bloom),groups=new Map();let pet='',acc='',top='';
+    for(const [t,i,d] of vis){if(!shown(t))continue;const dim=t.muted;
+      t.steps.forEach(s=>{if(s.bar!==S.viewBar)return;const e=eff(t,s),[x,y]=pt(d.r,e),rho=d.r/(.55+.45*s.vel),o=dim?.05:.16;
+        pet+=`<path class="pt" data-t="${cyc(t,s)}" data-o="${o}" d="${petal(x,y,rho)}" fill="${t.c}" fill-opacity="${o}" stroke="${t.c}" stroke-opacity="${dim?.2:.5}" stroke-width=".45"/>`;
+        if(live(t,i)){const k=Math.round(cyc(t,s)*1e3);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({x,y,rho,r:d.r,a:cyc(t,s),t})}})}
+    for(const g of groups.values()){const n=new Set(g.map(o=>o.t)).size;if(n<2)continue;
+      const a=g[0].a,[sx,sy]=pt(99,a);
+      acc+=`<line x2="${f(sx)}" y2="${f(sy)}" stroke="#eeede8" stroke-width="3.2" stroke-opacity=".07" stroke-linecap="round"/><line x2="${f(sx)}" y2="${f(sy)}" stroke="#eeede8" stroke-width=".5" stroke-opacity=".55" stroke-dasharray="1.2 1.6"/>`;
+      g.forEach(o=>acc+=`<path d="${petal(o.x,o.y,o.rho)}" fill="none" stroke="#fff6e6" stroke-width=".7" stroke-opacity=".8"/>`);
+      const out=g.reduce((m,o)=>o.r>m.r?o:m);top+=`<circle cx="${f(out.x)}" cy="${f(out.y)}" r="10.5" fill="none" stroke="#fff6e6" stroke-width=".6" stroke-opacity=".7"/>`;
+      const ang=a/BPB*Math.PI*2,tx=Math.cos(ang),ty=Math.sin(ang),[cx,cy]=pt(102,a);
+      for(let j=0;j<n;j++){const off=(j-(n-1)/2)*3.4;top+=`<circle cx="${f(cx+tx*off)}" cy="${f(cy+ty*off)}" r="1.15" fill="#fff6e6"/>`}}
+    under=`<g opacity="${op}"><g style="mix-blend-mode:screen">${pet}</g>${acc}</g>`;
+    steps+=`<g opacity="${op}">${top}</g>`;
+  }
+  $('gBase').innerHTML=under+base;$('gPetals').innerHTML=petals;$('gSteps').innerHTML=steps;
   stepEls=[...$('gSteps').querySelectorAll('.st')].filter(g=>g.dataset.l==='1').map(g=>({t:+g.dataset.t,rad:+g.dataset.r,v:+g.dataset.v,rip:g.firstChild,dot:g.lastChild,k:+g.dataset.k,hot:false}));
-  petalEls=[...$('gPetals').querySelectorAll('.pt')].map(p=>({t:+p.dataset.t,o:+p.dataset.o,el:p,hot:false}));
+  petalEls=[...svg.querySelectorAll('.pt')].map(p=>({t:+p.dataset.t,o:+p.dataset.o,el:p,hot:false}));
 }
 function centre(){}
 
@@ -826,6 +850,14 @@ function renderSlots(){
   if(document.activeElement!==$('pname'))$('pname').value=S.name;
   $('pdel').disabled=S.active<0;
 }
+/* the switch's icon: six petals from the centre plus six lenses along the rim, outlines only */
+{const R=10,P=[0,1,2,3,4,5].map(k=>[R*Math.sin(k*Math.PI/3),-R*Math.cos(k*Math.PI/3)]),A=`A${R} ${R} 0 0 1`;let d='';
+  P.forEach(([x,y],k)=>{const [x2,y2]=P[(k+1)%6];d+=`M0 0${A} ${f(x)} ${f(y)}${A} 0 0Z M${f(x)} ${f(y)}${A} ${f(x2)} ${f(y2)}${A} ${f(x)} ${f(y)}Z `});
+  $('petalBtn').innerHTML=`<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="${R}" fill="none" stroke="currentColor" stroke-width="1"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg>`}
+function setPetals(on){S.petals=on;$('petalBtn').setAttribute('aria-pressed',on);try{localStorage.setItem('rhythm-wheel.petals',on?'1':'0')}catch(_){}renderWheel()}
+try{S.petals=localStorage.getItem('rhythm-wheel.petals')!=='0'}catch(_){}
+$('petalBtn').setAttribute('aria-pressed',S.petals);
+$('petalBtn').onclick=()=>setPetals(!S.petals);
 function refreshAll(){renderTracks();renderWheel();tempoUI();renderSlots();renderKits();renderRingsSel()}
 const UPDN2='<svg width="8" height="16" viewBox="0 0 8 16" aria-hidden="true"><path d="M1 6l3-4 3 4M1 10l3 4 3-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 function renderRingsSel(){const el=$('ringsSel');el.innerHTML=UPDN2+`<span>${S.rings}</span>`;el.setAttribute('aria-valuenow',S.rings);el.setAttribute('aria-valuetext',`${S.rings} instrument${S.rings>1?'s':''}`)}
@@ -909,6 +941,7 @@ document.addEventListener('keydown',e=>{
   else if(PADKEYS[e.code]!=null){e.preventDefault();if(!e.repeat&&PADKEYS[e.code]<S.rings){const t=trackAtRing(PADKEYS[e.code]);if(t)hit(t,.85)}}
   else if(e.code==='KeyR'){ctx.resume();toggleRec()}
   else if(e.code==='KeyT'){tap()}
+  else if(e.code==='KeyP'){setPetals(!S.petals)}
   else if(/^Digit[1-4]$/.test(e.code)&&+e.code.slice(5)<=BARS){S.viewBar=+e.code.slice(5)-1;renderBars();renderWheel()}});
 (async()=>{
   await Promise.all(Object.keys(RECIPES).map(async n=>{lib[n]={buffer:await synth(n)}}));
