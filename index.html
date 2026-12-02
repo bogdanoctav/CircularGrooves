@@ -818,7 +818,10 @@ const UPDN='<svg width="8" height="16" viewBox="0 0 8 16" aria-hidden="true"><pa
 const corners=$('corners'),pop=$('pop'),wb=$('wheelbox'),stage=$('stage');
 const gridLabel=g=>g?String(g):'Off';
 const CARET='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const PADKEY=['Q','W','S','A'],PADKEYS={KeyQ:0,KeyW:1,KeyS:2,KeyA:3};
+/* where each ring (or each sub-sound of a complex instrument) sits: 0 top left, 1 top right, 2 bottom right, 3 bottom left.
+   Rings go outer → inner as top left, top right, bottom left, bottom right, so the innermost ring is bottom right. */
+const POS=[0,1,3,2];
+const PADKEY=['Q','W','A','S'],PADKEYS={KeyQ:0,KeyW:1,KeyA:2,KeyS:3};
 let trigEls=[];
 function ctlRow(t,i,nm){const cx=!!t.cx&&S.adv,inDeep=S.deep===i;
   return`<div class="ctl">
@@ -832,11 +835,11 @@ function ctlRow(t,i,nm){const cx=!!t.cx&&S.adv,inDeep=S.deep===i;
 function renderDeepCorners(){
   const i=S.deep,t=S.tracks[i],nm=esc(trackName(t));
   corners.innerHTML=t.cx.subs.map((key,k)=>{const lab=esc(t.cx.labels[k]);
-    return`<div class="cl c${k} deep${k===S.deepSub?' picked':''}${t.muted?' muted':''}" data-corner="${k}" data-ring="${t.ring}" data-sub="${k}" style="--tc:${subColor(t,k)}">
+    return`<div class="cl c${POS[k]} deep${k===S.deepSub?' picked':''}${t.muted?' muted':''}" data-corner="${POS[k]}" data-ring="${t.ring}" data-sub="${k}" style="--tc:${subColor(t,k)}">
       <button class="trig" data-sub="${k}" aria-label="${nm}: ${lab}, ${SUB_SYMS[subSym(t,k)]} (key ${PADKEY[k]})" title="${lab} (${SUB_SYMS[subSym(t,k)]}) · key ${PADKEY[k]}">${padSym(subSym(t,k))}</button>
       <div class="info"><button class="nmb" data-sub="${k}" aria-pressed="${k===S.deepSub}" title="Choose ${lab} for tapping on the ring"><span class="nm">${lab}</span></button>
       ${k===0?ctlRow(t,i,nm):''}</div></div>`}).join('');
-  trigEls=[0,1,2,3].map(k=>corners.querySelector(`.cl.c${k} .trig`));
+  trigEls=[0,1,2,3].map(k=>corners.querySelector(`.cl[data-sub="${k}"] .trig`));
   layout();
 }
 function selectSub(k){S.deepSub=k;corners.querySelectorAll('.cl.deep').forEach(el=>{const on=+el.dataset.sub===k;el.classList.toggle('picked',on);const b=el.querySelector('.nmb');if(b)b.setAttribute('aria-pressed',on)})}
@@ -847,15 +850,15 @@ function renderCorners(){
   if(S.adv&&S.deep>=0&&S.tracks[S.deep]&&S.tracks[S.deep].cx){renderDeepCorners();return}
   S.deep=-1;
   corners.innerHTML=[0,1,2,3].slice(0,S.rings).map(k=>{const t=trackAtRing(k),i=S.tracks.indexOf(t);
-    if(!t)return`<div class="cl c${k} empty" data-ring="${k}"><button class="trig" data-ring="${k}" aria-label="Add a track on the ${RING_NAMES[k]}">+</button><div class="info"><button class="nmb" data-ring="${k}" tabindex="-1">Add</button></div></div>`;
+    if(!t)return`<div class="cl c${POS[k]} empty" data-ring="${k}" data-corner="${POS[k]}"><button class="trig" data-ring="${k}" aria-label="Add a track on the ${RING_NAMES[k]}">+</button><div class="info"><button class="nmb" data-ring="${k}" tabindex="-1">Add</button></div></div>`;
     const nm=esc(trackName(t));
-    return`<div class="cl c${k}${S.open===k?' open':''}${t.muted?' muted':''}${S.solo===i?' solo':''}" data-ring="${k}" style="--tc:${t.c}">
+    return`<div class="cl c${POS[k]}${S.open===k?' open':''}${t.muted?' muted':''}${S.solo===i?' solo':''}" data-ring="${k}" data-corner="${POS[k]}" style="--tc:${t.c}">
       <button class="trig" data-ring="${k}" aria-label="Play ${nm} (key ${PADKEY[k]})" title="Play ${nm} (key ${PADKEY[k]})"></button>
       <div class="info"><button class="nmb" data-ring="${k}" aria-expanded="${S.open===k}" aria-label="${nm} options, ${RING_NAMES[k]}" title="Options · drag to another corner to swap rings"><span class="nm">${nm}</span>${CARET}</button>
       ${ctlRow(t,i,nm)}
       </div>
     </div>`}).join('');
-  trigEls=[0,1,2,3].map(k=>corners.querySelector(`.cl.c${k}:not(.empty) .trig`));
+  trigEls=[0,1,2,3].map(k=>corners.querySelector(`.cl[data-ring="${k}"]:not(.empty) .trig`));
   layout();
 }
 /* pads sit in the outer corners (easy to reach with thumbs), name and switches beside them, toward the middle.
@@ -906,8 +909,8 @@ function placeTempo(){
     pb.style.left=f(2*mx-tx-bw/2)+'px';pb.style.top=f(2*my-ty-bw/2)+'px'}
 }
 function placePop(){
-  if(pop.hidden||S.open<0)return;const cl=corners.querySelector(`.cl.c${S.open}`);if(!cl)return;
-  const W=wb.clientWidth,H=wb.clientHeight,pw=pop.offsetWidth,ph=pop.offsetHeight,k=S.open;
+  if(pop.hidden||S.open<0)return;const cl=corners.querySelector(`.cl[data-ring="${S.open}"]`);if(!cl)return;
+  const W=wb.clientWidth,H=wb.clientHeight,pw=pop.offsetWidth,ph=pop.offsetHeight,k=POS[S.open];
   const left=clamp((k===0||k===3)?cl.offsetLeft:cl.offsetLeft+cl.offsetWidth-pw,0,Math.max(0,W-pw));
   const top=clamp(k<2?cl.offsetTop+cl.offsetHeight+6:cl.offsetTop-ph-6,0,Math.max(0,H-ph));
   pop.style.left=left+'px';pop.style.top=top+'px';
@@ -916,7 +919,7 @@ function renderPop(anim){
   const t=S.open>=0?trackAtRing(S.open):null;
   if(!t){pop.hidden=true;return}
   const names=Object.keys(lib);
-  pop.className=`pop p${S.open}${anim?' anim':''}`;pop.style.setProperty('--tc',t.c);
+  pop.className=`pop p${POS[S.open]}${anim?' anim':''}`;pop.style.setProperty('--tc',t.c);
   pop.innerHTML=`
     <div class="trow head"><span class="sw"></span><strong>${esc(trackName(t))}</strong><span class="where">${RING_NAMES[t.ring]}</span><button class="btn small" data-act="close" aria-label="Close track menu">✕</button></div>
     <div class="trow"><select data-act="sample" aria-label="Instrument">${sampleOptions(t)}</select><button class="btn small" data-act="file">Load sample…</button></div>
@@ -928,7 +931,7 @@ function renderPop(anim){
 }
 function renderTracks(){renderCorners();renderPop();prepAll()}
 const semiLabel=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v)+' st';
-function cornerAt(x,y){const r=stage.getBoundingClientRect(),L=x<r.left+r.width/2,T=y<r.top+r.height/2;return T?(L?0:1):(L?3:2)}
+function cornerAt(x,y){const r=stage.getBoundingClientRect(),L=x<r.left+r.width/2,T=y<r.top+r.height/2;return POS[T?(L?0:1):(L?3:2)]}
 function moveRing(a,b){const ta=trackAtRing(a),tb=trackAtRing(b);if(!ta||a===b)return;pushUndo();ta.ring=b;if(tb)tb.ring=a;
   if(S.open===a)S.open=b;else if(S.open===b)S.open=a;renderCorners();renderPop();changed();
   setStatus(`<b>${esc(trackName(ta))}</b> moved to the ${RING_NAMES[b]}`+(tb?`, <b>${esc(trackName(tb))}</b> to the ${RING_NAMES[a]}.`:'.'))}

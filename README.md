@@ -28,14 +28,14 @@ The switch at the top chooses how much the app shows. It only changes what you s
 
 ## Live recording
 
-- The big dots are trigger pads: hit one to play its track's sound (keys Q, W, A, S match the four corners). The centre of a pad is loudest, the rim softer.
+- The big dots are trigger pads: hit one to play its track's sound (keys Q, W, A, S match the corners as they sit on the keyboard). The centre of a pad is loudest, the rim softer.
 - Press ● in the middle of the wheel (or R) to arm recording; while playing, every hit is written into the pattern.
 - A **quantized** track snaps the hit to its grid; a **free** track keeps your exact timing. The played timing is always kept, so unlocking a quantized track afterwards reveals how you actually played it.
 - Each recording pass is one undo step.
 
 ## Tracks (corner clusters)
 
-Each of the four corners holds one track: top left is the outer ring, then clockwise to the inner ring at bottom left.
+Each of the four corners holds one track: top left is the outer ring, top right the second, bottom left the third and bottom right the innermost ring.
 
 - **Name (with ▾):** tap to open the track menu (sound, load your own sample, colour, preview, clear, remove); tap again to close.
 - **Drag the name** to another corner to swap the two rings.
