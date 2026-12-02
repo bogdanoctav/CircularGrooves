@@ -83,10 +83,10 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #ringsSel:hover{border-color:#4a4d57}
 #ringsSel.active{background:var(--ink);color:var(--bg)}
 /* petals switch: outline flower icon */
-.iconsw{width:42px;height:34px;margin-left:6px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer;padding:0}
+.iconsw{position:absolute;left:0;top:0;z-index:4;width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer;padding:0}
 .iconsw:hover{border-color:#4a4d57;color:var(--ink)}
 .iconsw[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-.iconsw svg{width:24px;height:24px}
+.iconsw svg{width:30px;height:30px}
 .iconsw:focus-visible,#ringsSel:focus-visible,#tempoSl:focus-visible,.tappad:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* tempo: a thin vertical slider left of the wheel, tap pad and readout below */
 .stagerow{position:relative}
@@ -194,7 +194,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .hint{margin:10px 0 0;color:var(--mute);font-size:13px}
 .msg{margin:6px 0 0;color:var(--ink);font-size:13px;min-height:1.2em}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
-@media(max-width:600px){#tempoCol{width:46px}.tappad{width:44px;height:44px;font-size:11px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.cl.grp .trig::after{width:20px;height:20px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
+@media(max-width:600px){#tempoCol{width:46px}.tappad,.iconsw{width:44px;height:44px;font-size:11px}.iconsw svg{width:26px;height:26px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.cl.grp .trig::after{width:20px;height:20px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
 @media(prefers-reduced-motion:reduce){#crec.live{animation:none}.slot.pending{animation:none;border-color:var(--hot)}.pop.anim{animation:none}}
 </style>
 </head>
@@ -212,6 +212,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
         <button id="tap" class="tappad" title="Tap at least 4 times (key T)">Tap</button>
         <div class="bpmbox"><output id="bpmOut">96.0</output><span>BPM</span></div>
       </div>
+      <button id="petalBtn" class="iconsw" aria-pressed="true" aria-label="Petals" title="Petals on or off (P)"></button>
       <div class="wheelbox" id="wheelbox">
         <div id="stage">
           <div id="sweep"></div>
@@ -231,7 +232,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
       </div>
       </div>
       <div id="center"><button id="cplay" aria-pressed="false" aria-label="Play"></button><button id="crec" aria-pressed="false" aria-label="Record" title="Record live hits (R)"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg></button>
-        <div class="ringsel"><span class="lbl">Instruments</span><div id="ringsSel" role="slider" tabindex="0" aria-label="Number of instruments" aria-valuemin="1" aria-valuemax="4" title="Number of instruments: drag up or down"></div><button id="petalBtn" class="iconsw" aria-pressed="true" aria-label="Petals" title="Petals on or off (P)"></button></div></div>
+        <div class="ringsel"><span class="lbl">Instruments</span><div id="ringsSel" role="slider" tabindex="0" aria-label="Number of instruments" aria-valuemin="1" aria-valuemax="4" title="Number of instruments: drag up or down"></div></div></div>
       <div class="trow" id="barRow" hidden>
         <span class="lbl">Bar</span>
         <div class="seg bars" id="bars"></div>
@@ -669,6 +670,9 @@ function placeTempo(){
   const top=overlaps?up.bottom+14:up.y;
   sl.style.height=Math.max(60,Math.round(tapY-tapR-gap-top))+'px';
   col.style.left=f(x)+'px';col.style.top=f(wt+top)+'px';
+  /* the petals switch mirrors the Tap pad through the wheel centre */
+  const pb=$('petalBtn');if(pb){const tx=x+cw/2,ty=wt+tapY,mx=wl+W/2,my=wt+cy,bw=pb.offsetWidth;
+    pb.style.left=f(2*mx-tx-bw/2)+'px';pb.style.top=f(2*my-ty-bw/2)+'px'}
 }
 function placePop(){
   if(pop.hidden||S.open<0)return;const cl=corners.querySelector(`.cl.c${S.open}`);if(!cl)return;
