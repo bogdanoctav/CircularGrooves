@@ -34,7 +34,7 @@ Each of the four corners holds one track: top left is the outer ring, then clock
 Sounds in a kit whose names start the same form one complex instrument with 2–4 sub-sounds, for example `Djembe slap` + `Djembe tone` → **Djembe**, or `Sangban` + `Sangban Stop` → **Sangban**. They are listed under **Complex instruments** at the bottom of a track's sound menu.
 
 - A complex instrument plays on one ring, and its sub-sounds cut each other off (a mute group of their own).
-- Each sub-sound has its own symbol on the ring and in the notation: full circle, empty circle, X, square. By default their colours are slight variations of the instrument's colour.
+- Each sub-sound has its own symbol on the ring and in the notation, chosen from its name: **Bass** (and Dun) = square, **Open** or **Tone** = full circle, **Slap** or **Mute** = X, anything else = empty circle. If two sounds of one instrument would get the same symbol, the later ones take the next free symbol. Their colours are slight variations of the instrument's colour.
 - The sounds button (where simple instruments have solo) opens the instrument: the four corners become its sub-sounds. Tap a corner (or its name) to choose a sound, then tap the ring to place it, or play the pads live (record works here too). Tapping an existing step removes it. Esc or the sounds button goes back. The whole pattern keeps playing meanwhile.
 - To make your own, name the files with a shared start and a last word per sound, e.g. `Conga open.wav`, `Conga slap.wav`, `Conga mute.wav`.
 
