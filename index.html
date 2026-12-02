@@ -79,6 +79,11 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #center>button svg{width:22px;height:22px}
 /* linear (djembe-style) notation: one line per shown instrument */
 #notation{flex-basis:100%;position:relative;display:grid;gap:4px;margin:2px 0 0}
+#notation .nrow{display:grid;grid-template-columns:var(--nl,78px) minmax(0,1fr);gap:8px;align-items:center}
+#notation .nname{font:500 12px Sora,system-ui,sans-serif;color:var(--tc);background:none;border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);border-radius:6px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer;min-height:24px}
+#notation .nname:hover{border-color:var(--tc)}
+#notation .nname:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#notation .nrow.dim .nname{opacity:.45}
 #notation svg{display:block;width:100%;height:42px}
 .ringsel{display:flex;align-items:center;justify-content:center;gap:10px;flex-basis:100%}
 .ringsel .lbl{min-width:0;font-size:13px}
@@ -444,11 +449,13 @@ function renderWheel(){
    a hit that is off the grid gets its own stem at its real time, at 50% opacity, and the grid stays put. */
 const notEl=$('notation'),NH=42,NB=8,NF=31;
 /* each beat's group is centred in its slot: its stems span U*(g-1)/g, hits are placed in time inside that span */
-function nx(b,W,g){const pad=14,S=(W-2*pad)/BPB,U=S*.78,i=Math.min(BPB-1,Math.floor(b)),span=U*((g||1)-1)/(g||1);return pad+i*S+S/2-span/2+(b-i)*U}
+function nx(b,W,g){const pad=8,S=(W-2*pad)/BPB,U=S*.9,i=Math.min(BPB-1,Math.floor(b)),span=U*((g||1)-1)/(g||1);return pad+i*S+S/2-span/2+(b-i)*U}
 function renderNotation(){
-  const W=notEl.clientWidth;if(!W)return;let html='';
+  const CW=notEl.clientWidth;if(!CW)return;let html='';
+  const LW=CW<420?58:78,W=CW-LW-8;notEl.style.setProperty('--nl',LW+'px');
   for(let k=0;k<S.rings;k++){const t=trackAtRing(k);if(!t)continue;
-    const i=S.tracks.indexOf(t),g=t.grid||1,dim=S.solo>=0?i!==S.solo:t.muted;
+    const i=S.tracks.indexOf(t),g=t.grid||1,dim=S.solo>=0?i!==S.solo:t.muted,nm=esc(dn(t.sample));
+    html+=`<div class="nrow${dim?' dim':''}" style="--tc:${t.c}"><button class="nname" data-ring="${k}" title="${nm}: open track menu">${nm}</button>`;
     let sv=`<svg viewBox="0 0 ${f(W)} ${NH}" data-g="${g}" aria-hidden="true"><g opacity="${dim?.3:1}" fill="${t.c}" stroke="${t.c}" stroke-linecap="round">`;
     for(let b=0;b<BPB;b++){
       if(g>1)sv+=`<line x1="${f(nx(b,W,g)-2)}" y1="${NB}" x2="${f(nx(b+(g-1)/g,W,g)+2)}" y2="${NB}" stroke-width="2.8"/>`;
@@ -457,12 +464,13 @@ function renderNotation(){
       const e=mod(eff(t,s),BPB),on=Math.abs(e*g-Math.round(e*g))<1e-6,x=nx(on?Math.round(e*g)/g%BPB:e,W,g),rx=4.6+2.4*s.vel,hx=x-rx*.58;
       if(!on)sv+=`<line x1="${f(x)}" y1="${NB}" x2="${f(x)}" y2="${NF}" stroke-width="1.6" stroke-opacity=".5"/>`;
       sv+=`<ellipse cx="${f(hx)}" cy="${NF}" rx="${f(rx)}" ry="${f(rx*.76)}" transform="rotate(-22 ${f(hx)} ${NF})" stroke="none"/>`});
-    html+=sv+`</g><line class="nphl" y1="2" y2="${NH-2}" stroke="#eeede8" stroke-width="2" stroke-linecap="round" opacity="0"/></svg>`}
+    html+=sv+`</g><line class="nphl" y1="2" y2="${NH-2}" stroke="#eeede8" stroke-width="2" stroke-linecap="round" opacity="0"/></svg></div>`}
   notEl.innerHTML=html;
 }
 /* playhead: one short line per notation line, following that line's own beat groups */
-function notationPlayhead(cb,op){const W=notEl.clientWidth;notEl.querySelectorAll('svg').forEach(sv=>{const l=sv.lastChild;if(!l)return;
+function notationPlayhead(cb,op){notEl.querySelectorAll('svg').forEach(sv=>{const l=sv.lastChild,W=+sv.viewBox.baseVal.width;if(!l)return;
   if(op>0){const x=f(nx(cb%BPB,W,+sv.dataset.g));l.setAttribute('x1',x);l.setAttribute('x2',x)}l.setAttribute('opacity',op)})}
+notEl.addEventListener('click',e=>{const b=e.target.closest('.nname');if(b)toggleCorner(+b.dataset.ring)});
 {let w=0;new ResizeObserver(()=>{if(notEl.clientWidth!==w){w=notEl.clientWidth;renderNotation()}}).observe(notEl)}
 function centre(){}
 
