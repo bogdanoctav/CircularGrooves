@@ -448,7 +448,13 @@ function shifted(name,semi){const e=SHIFT.get(name+'\u0001'+semi);if(e&&e.buffer
 const trackSounds=t=>t.cx?t.cx.subs:[t.sample];
 function prepTrack(t){return t.semi?Promise.all(trackSounds(t).map(n=>prepShift(n,t.semi))):Promise.resolve()}
 let shiftWarned=false;
-function prepAll(){S.tracks.forEach(t=>prepTrack(t).catch(()=>{if(!shiftWarned){shiftWarned=true;setStatus('<span class="w">Transpose needs the pitch-shift engine, which could not be loaded (offline?). Sounds play at their original pitch.</span>')}}))}
+/* only the pitched versions some track uses are kept (the playing pattern and a pattern queued to start next);
+   the rest are dropped so memory stays flat however many pitches are tried. Undo re-renders on demand. */
+const tracksInUse=()=>{const q=queued!==null&&slots[queued]?slots[queued].tracks||[]:[];return S.tracks.concat(q)};
+function pruneShift(){const keep=new Set();
+  for(const t of tracksInUse())if(t.semi)for(const n of trackSounds(t))keep.add(n+'\u0001'+t.semi);
+  for(const [k,e] of SHIFT){const n=k.slice(0,k.indexOf('\u0001'));if(!keep.has(k)||!lib[n]||e.src!==lib[n].buffer)SHIFT.delete(k)}}
+function prepAll(){pruneShift();tracksInUse().forEach(t=>prepTrack(t).catch(()=>{if(!shiftWarned){shiftWarned=true;setStatus('<span class="w">Transpose needs the pitch-shift engine, which could not be loaded (offline?). Sounds play at their original pitch.</span>')}}))}
 function ab2b64(buf){let s='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
 function b642ab(str){const s=atob(str);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer}
 function decode(buf){return new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)})}
@@ -1000,7 +1006,7 @@ pop.addEventListener('pointerdown',e=>{if(e.target.dataset.act==='custom')pushUn
 let rngUndo=false;
 function rngSet(t,act,v){if(!rngUndo){pushUndo();rngUndo=true}
   if(act==='semi'){t.semi=v;$('semiOut').textContent=semiLabel(v)}else{t.vol=v/100;$('volOut').textContent=v+'%'}scheduleSave()}
-function rngDone(t,act){rngUndo=false;
+function rngDone(t,act){rngUndo=false;if(act==='semi')pruneShift();
   if(act==='semi'&&t.semi){setStatus(`Transposing <b>${esc(trackName(t))}</b> ${semiLabel(t.semi)}…`);prepTrack(t).then(()=>{if(S.open===t.ring)hit(t,.8,S.deep>=0?S.deepSub:0);setStatus(`<b>${esc(trackName(t))}</b> transposed ${semiLabel(t.semi)}.`)},()=>{shiftWarned=true;setStatus('<span class="w">The pitch-shift engine could not be loaded (offline?). Sounds play at their original pitch.</span>')})}
   else{ctx.resume();trigger(trackSounds(t)[0],.8,ctx.currentTime,t,false,!!t.cx)}}
 pop.addEventListener('dblclick',e=>{const act=e.target.dataset.act;if(act!=='semi'&&act!=='vol')return;const t=trackAtRing(S.open);if(!t)return;const v=act==='semi'?0:100;e.target.value=v;rngSet(t,act,v);rngDone(t,act)});
@@ -1136,7 +1142,7 @@ function firstEmpty(){return slots.indexOf(null)}
 function storeInto(i,copy){flushSave();if(copy)S.name=(S.name+' copy').slice(0,40);slots[i]=snapshot();S.active=i;queued=null;persist();renderSlots()}
 $('slots').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i;ctx.resume();
   if(!slots[i]){storeInto(i,S.active>=0);pmsg(`Saved to slot ${i+1}.`);return}
-  if(S.playing){if(i===S.active){queued=null}else queued=queued===i?null:i;renderSlots();return}
+  if(S.playing){if(i===S.active){queued=null}else queued=queued===i?null:i;renderSlots();prepAll();return}
   if(i!==S.active)loadSlot(i);
 };
 $('pname').oninput=e=>{S.name=e.target.value.slice(0,40);scheduleSave();$('slotname').innerHTML=S.active>=0?`Slot ${S.active+1} · <b>${esc(S.name)}</b>`:`<b>${esc(S.name)}</b> · not in a slot yet`};
