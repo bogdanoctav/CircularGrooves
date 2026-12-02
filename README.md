@@ -29,9 +29,18 @@ Each of the four corners holds one track: top left is the outer ring, then clock
 - **Switches** beside each dot, in the track colour: quantize lock (A/B between grid and free timing), solo (flower-of-life view), mute, and the grid subdivision slider (drag up/down: Off, 2, 3, 4, 6, 8 per beat).
 - **Mute group:** grouped tracks cut each other off; on simultaneous hits the outer ring plays.
 
+## Complex instruments
+
+Sounds in a kit whose names start the same form one complex instrument with 2–4 sub-sounds, for example `Djembe slap` + `Djembe tone` → **Djembe**, or `Sangban` + `Sangban Stop` → **Sangban**. They are listed under **Complex instruments** at the bottom of a track's sound menu.
+
+- A complex instrument plays on one ring, and its sub-sounds cut each other off (a mute group of their own).
+- Each sub-sound has its own symbol on the ring and in the notation: full circle, empty circle, X, square. By default their colours are slight variations of the instrument's colour.
+- The sounds button (where simple instruments have solo) opens the instrument: the four corners become its sub-sounds. Tap a corner (or its name) to choose a sound, then tap the ring to place it, or play the pads live (record works here too). Tapping an existing step removes it. Esc or the sounds button goes back. The whole pattern keeps playing meanwhile.
+- To make your own, name the files with a shared start and a last word per sound, e.g. `Conga open.wav`, `Conga slap.wav`, `Conga mute.wav`.
+
 ## Kits
 
-The Kit menu under the wheel switches the whole drum kit. Each track gets the new kit's sound for its role (kick, snare, hat…).
+The Kit menu at the top switches the whole drum kit. Each track gets the new kit's sound for its role (kick, snare, hat…).
 
 - **Built-in:** synthesised sounds, always available.
 - **Kits in `samples/`:** every folder in `samples/` is a kit. After adding one, run `python3 tools/make-kits.py` to update `samples/kits.json`. See `samples/README.md`. These only load when the app is served over http(s), not when `index.html` is opened directly from disk.
