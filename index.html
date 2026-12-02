@@ -28,6 +28,17 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Sora,system-ui,sans-se
 .wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px}
 h1{font:400 52px/1 Caveat,cursive;margin:0}
+.titlerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hist{display:flex;gap:8px}
+.hist button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.hist button svg{width:20px;height:20px}
+.hist button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.hist button:disabled{opacity:.28;cursor:default}
+@media(max-width:600px){h1{font-size:44px}.titlerow{gap:10px;flex-wrap:nowrap}.hist{gap:6px}.hist button{width:36px;height:36px}}
+.hist button:focus-visible,#clearBtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* clear all: round like Tap, mirrors the petals switch; first tap arms it, second clears */
+#clearBtn{position:absolute;left:0;top:0;z-index:4}
+#clearBtn.armed{border-color:var(--hot);color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}
 header p{margin:4px 0 0;color:var(--mute);font-size:14px}
 h2{font-size:16px;margin:0 0 10px;font-weight:600}
 h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
@@ -220,7 +231,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 <body>
 <div class="wrap">
   <header>
-    <div><h1>Circular Grooves</h1><p>One ring per track · a full turn is one bar</p></div>
+    <div><div class="titlerow"><h1>Circular Grooves</h1><div class="hist"><button id="undo" aria-label="Undo" title="Undo (Ctrl/Cmd + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 7.5H12a4.5 4.5 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 4.5l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="redo" aria-label="Redo" title="Redo (Ctrl/Cmd + Shift + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 7.5H8a4.5 4.5 0 0 0 0 9h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 4.5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><p>One ring per track · a full turn is one bar</p></div>
     <div class="kitrow"><label for="kit">Kit</label><select id="kit"></select><button id="kitOpen" class="btn small" title="Use a folder of samples from this computer as a kit">Open folder…</button><input type="file" id="kitIn" webkitdirectory multiple hidden></div>
   </header>
   <div class="layout">
@@ -231,6 +242,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
         <button id="tap" class="tappad" title="Tap at least 4 times (key T)">Tap</button>
         <div class="bpmbox"><output id="bpmOut">96.0</output><span>BPM</span></div>
       </div>
+      <button id="clearBtn" class="tappad" aria-label="Clear all steps (tap twice)" title="Clear all steps: tap twice">Clear</button>
       <button id="notBtn" class="iconsw" aria-pressed="true" aria-label="Notation" title="Notation on or off (N)"><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="none" stroke="currentColor" stroke-width="4"/><g fill="currentColor" stroke="currentColor" stroke-linecap="round"><path d="M-27 -17H27" fill="none" stroke-width="5.5"/><path d="M-21 -17V15M0 -17V12M21 -17V15" fill="none" stroke-width="4"/><ellipse cx="-26" cy="17" rx="9.6" ry="7.8" transform="rotate(-18 -26 17)" stroke="none"/><ellipse cx="16" cy="17" rx="9.6" ry="7.8" transform="rotate(-18 16 17)" stroke="none"/></g></svg></button>
       <button id="petalBtn" class="iconsw" aria-pressed="true" aria-label="Petals" title="Petals on or off (P)"><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="none" stroke="currentColor" stroke-width="4"/><path d="M0.2 0.3L0.5 2.0L1.7 6.4L3.9 12.5L7.4 19.7L9.9 24.2L14.2 31.0L18.2 36.2L24.2 42.4L24.8 42.6L23.9 38.3L22.2 33.1L19.7 27.2L15.6 19.3L11.2 12.5L7.6 7.7L3.9 3.4L0.7 0.4ZM-0.2 0.3L-0.5 0.3L-4.6 4.2L-7.2 7.3L-10.9 12.2L-15.0 18.5L-17.5 23.0L-21.4 31.3L-23.6 37.6L-24.8 42.9L-24.6 42.9L-20.5 38.8L-16.2 33.8L-13.7 30.3L-9.3 23.4L-5.4 15.9L-3.0 10.3L-0.7 3.4ZM49.5 -0.3L45.9 -1.5L41.0 -2.5L36.6 -3.2L30.5 -3.7L19.3 -3.7L13.3 -3.2L9.6 -2.5L9.1 -2.6L16.1 -5.6L21.8 -8.5L27.0 -11.5L31.9 -14.8L36.6 -18.5L42.3 -24.0L43.0 -24.8L43.0 -25.0L39.3 -24.2L33.2 -22.3L26.7 -19.5L19.7 -15.8L12.4 -11.1L8.8 -8.5L4.4 -4.8L1.3 -1.6L0.2 -0.3L-0.1 -0.3L-1.8 -2.3L-5.2 -5.6L-9.1 -8.7L-13.8 -12.2L-19.8 -15.9L-25.5 -18.9L-32.4 -22.0L-39.1 -24.2L-41.9 -24.9L-42.7 -24.9L-42.5 -24.2L-36.2 -18.3L-31.6 -14.7L-27.5 -11.9L-20.7 -7.9L-15.2 -5.2L-8.9 -2.6L-9.5 -2.5L-13.2 -3.2L-19.1 -3.7L-30.7 -3.7L-36.6 -3.2L-41.0 -2.5L-49.3 -0.4L-49.3 0.0L-45.5 1.2L-41.3 2.1L-34.6 3.0L-28.8 3.4L-20.9 3.4L-12.8 2.8L-6.6 1.7L-2.5 0.7L-0.3 -0.1L0.5 -0.1L2.1 0.5L7.9 2.0L14.0 2.9L20.7 3.4L29.2 3.4L34.8 3.0L41.4 2.1L47.1 0.8L49.5 0.0ZM-0.1 -49.5L-1.5 -44.9L-2.7 -38.7L-3.5 -30.6L-3.6 -23.3L-3.2 -16.0L-2.3 -9.1L-1.0 -3.3L-0.2 -0.8L0.2 -0.7L1.7 -5.6L3.0 -12.8L3.6 -20.7L3.6 -29.5L3.2 -35.0L2.3 -41.6L0.9 -47.7L0.2 -49.5Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></button>
       <div class="wheelbox" id="wheelbox">
@@ -268,7 +280,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
     <div class="right">
       <details class="panel" id="patPanel">
         <summary><h2>Pattern <span>saved automatically in this browser</span></h2><svg class="chev" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-        <div class="trow"><input type="text" id="pname" aria-label="Pattern name" maxlength="40" style="flex:1"><button id="undo" class="btn" title="Ctrl/Cmd + Z">Undo</button></div>
+        <div class="trow"><input type="text" id="pname" aria-label="Pattern name" maxlength="40" style="flex:1"></div>
         <div class="trow mt"><button id="pnew" class="btn">New</button><button id="pdup" class="btn">Duplicate</button><button id="pdel" class="btn danger">Remove from slot</button></div>
         <div class="trow mt"><button id="plink" class="btn">Copy link</button><button id="pexport" class="btn">Export file</button><label class="btn" for="pimport">Import file</label><input type="file" id="pimport" accept=".json,application/json" hidden></div>
         <details id="pbox"><summary>Pattern as text (copy or paste)</summary><textarea id="pjson" rows="5" spellcheck="false"></textarea><button id="ptext" class="btn small">Load from text</button></details>
@@ -384,7 +396,7 @@ const idb=(()=>{let dbp=null;
 
 /* ---------- state ---------- */
 const S={deep:-1,deepSub:0,petals:true,rings:4,kit:BUILTIN,rec:false,bpm:96,playing:false,viewBar:0,follow:true,nudgeMs:8,velPx:160,sel:0,solo:-1,open:-1,name:'',active:-1,tracks:[]};
-let slots=Array(NSLOTS).fill(null),queued=null,undoStack=[];
+let slots=Array(NSLOTS).fill(null),queued=null,undoStack=[],redoStack=[];
 const snap=(p,g)=>Math.round(p*(g||1))/(g||1);
 const eff=(t,s)=>t.locked?snap(s.pos,t.grid):s.pos;
 const cyc=(t,s)=>mod(s.bar*BPB+eff(t,s),CYCLE);
@@ -539,8 +551,12 @@ function saveNow(){saveTimer=null;if(S.active>=0){slots[S.active]=snapshot();per
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,350)}
 function flushSave(){if(saveTimer){clearTimeout(saveTimer);saveNow()}}
 function changed(){renderWheel();scheduleSave()}
-function pushUndo(){undoStack.push(JSON.stringify(snapshot()));if(undoStack.length>60)undoStack.shift();$('undo').disabled=false}
-function undo(){if(!undoStack.length)return;const solo=S.solo;applyPattern(JSON.parse(undoStack.pop()));S.solo=solo<S.tracks.length?solo:-1;refreshAll();scheduleSave();$('undo').disabled=!undoStack.length;setStatus('Undone.')}
+function syncHist(){$('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length}
+function resetHist(){undoStack=[];redoStack=[];syncHist()}
+function pushUndo(){undoStack.push(JSON.stringify(snapshot()));if(undoStack.length>60)undoStack.shift();redoStack=[];syncHist()}
+function restore(json){const solo=S.solo;applyPattern(JSON.parse(json));S.solo=solo<S.tracks.length?solo:-1;refreshAll();scheduleSave()}
+function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(snapshot()));restore(redoStack.pop());syncHist();setStatus('Redone.')}
+function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(snapshot()));if(redoStack.length>60)redoStack.shift();restore(undoStack.pop());syncHist();setStatus('Undone.')}
 
 /* ---------- status ---------- */
 const HINT='Tap a grid point to add a step · hold and drag up/down for velocity · drag sideways to nudge (unlocked tracks) · tap a step to remove it';
@@ -785,7 +801,9 @@ function placeTempo(){
   const lo=pad(3)||pad(2)||{y:H-36},up=pad(0)||pad(1)||{y:36,bottom:72,right:72};
   const x=Math.max(0,(wl-cw)/2),overlaps=x+cw>wl;
   const cy=parseFloat(stage.style.top||0)+W/2,tapR=tapEl.offsetHeight/2,tapY=(cy+lo.y)/2;
-  const top=overlaps?up.bottom+14:up.y;
+  const clrY=2*cy-tapY,clr=$('clearBtn'),cr=clr?clr.offsetHeight/2:0;
+  const top=Math.max(overlaps?up.bottom+14:up.y,clrY+cr+gap);
+  if(clr){clr.style.left=f(x+cw/2-cr)+'px';clr.style.top=f(wt+clrY-cr)+'px'}
   sl.style.height=Math.max(60,Math.round(tapY-tapR-gap-top))+'px';
   col.style.left=f(x)+'px';col.style.top=f(wt+top)+'px';
   /* the petals switch mirrors the Tap pad through the wheel centre */
@@ -1017,7 +1035,7 @@ function setRings(n,gest){n=clamp(n,1,4);if(n===S.rings)return;if(!gest||!gest.p
 /* pattern panel open/closed is remembered */
 {const d=$('patPanel');let open=false;try{open=localStorage.getItem('rhythm-wheel.patternOpen')==='1'}catch(_){}d.open=open;
   d.addEventListener('toggle',()=>{try{localStorage.setItem('rhythm-wheel.patternOpen',d.open?'1':'0')}catch(_){}})}
-function switchTo(i,keepTempo){flushSave();const bpm=S.bpm;applyPattern(clone(slots[i]));if(keepTempo)S.bpm=bpm;S.active=i;queued=null;undoStack=[];$('undo').disabled=true;persist();refreshAll()}
+function switchTo(i,keepTempo){flushSave();const bpm=S.bpm;applyPattern(clone(slots[i]));if(keepTempo)S.bpm=bpm;S.active=i;queued=null;resetHist();persist();refreshAll()}
 function loadSlot(i){if(!slots[i])return;switchTo(i,false);pmsg(`Loaded slot ${i+1}.`)}
 function firstEmpty(){return slots.indexOf(null)}
 function storeInto(i,copy){flushSave();if(copy)S.name=(S.name+' copy').slice(0,40);slots[i]=snapshot();S.active=i;queued=null;persist();renderSlots()}
@@ -1027,9 +1045,14 @@ $('slots').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b
   if(i!==S.active)loadSlot(i);
 };
 $('pname').oninput=e=>{S.name=e.target.value.slice(0,40);scheduleSave();$('slotname').innerHTML=S.active>=0?`Slot ${S.active+1} · <b>${esc(S.name)}</b>`:`<b>${esc(S.name)}</b> · not in a slot yet`};
-$('undo').onclick=undo;
+$('undo').onclick=undo;$('redo').onclick=redo;
+{const cb=$('clearBtn');let tm=null;const disarm=()=>{clearTimeout(tm);cb.classList.remove('armed');cb.textContent='Clear'};
+  cb.onclick=()=>{ctx.resume();
+    if(!cb.classList.contains('armed')){cb.classList.add('armed');cb.textContent='Sure?';setStatus('Tap <b>Clear</b> again to remove every step of all instruments. Undo brings them back.');clearTimeout(tm);tm=setTimeout(disarm,3000);return}
+    disarm();if(!S.tracks.some(t=>t.steps.length)){setStatus('Nothing to clear.');return}
+    pushUndo();S.tracks.forEach(t=>t.steps=[]);changed();setStatus('All steps cleared. Undo brings them back.')}}
 $('pnew').onclick=()=>{const i=firstEmpty();if(i<0)return pmsg('All 8 slots are full. Remove one first.');flushSave();
-  applyPattern(defaultPattern(`Pattern ${i+1}`,S.bpm));S.solo=-1;slots[i]=snapshot();S.active=i;undoStack=[];$('undo').disabled=true;persist();refreshAll();pmsg(`New pattern in slot ${i+1}.`)};
+  applyPattern(defaultPattern(`Pattern ${i+1}`,S.bpm));S.solo=-1;slots[i]=snapshot();S.active=i;resetHist();persist();refreshAll();pmsg(`New pattern in slot ${i+1}.`)};
 $('pdup').onclick=()=>{const i=firstEmpty();if(i<0)return pmsg('All 8 slots are full. Remove one first.');storeInto(i,true);pmsg(`Duplicated to slot ${i+1}.`)};
 $('pdel').onclick=e=>{if(S.active<0)return;confirmClick(e.target,'Remove? Click again',()=>{const i=S.active;clearTimeout(saveTimer);saveTimer=null;slots[i]=null;S.active=-1;if(queued===i)queued=null;persist();renderSlots();pmsg(`Slot ${i+1} emptied. The pattern stays on the wheel until you load another.`)})};
 
@@ -1045,7 +1068,7 @@ async function importPattern(o,label){
         if(!KITS.has(kn))KITS.set(kn,{source:'local',samples:[],loaded:true});const K=KITS.get(kn);if(K.source==='local'&&!K.samples.includes(key))K.samples.push(key)}
       else await addCustomSample(n,raw)}catch(_){}}
   const p=sanitize(o),i=firstEmpty();flushSave();
-  const missing=applyPattern(p);S.solo=-1;undoStack=[];$('undo').disabled=true;
+  const missing=applyPattern(p);S.solo=-1;resetHist();
   if(i>=0){slots[i]=snapshot();S.active=i}else S.active=-1;
   queued=null;persist();refreshAll();
   pmsg(`${label} “${S.name}”${i>=0?` into slot ${i+1}`:', but all slots are full, so it is not saved yet'}.`+(missing.length?` Missing samples replaced: ${missing.join(', ')}.`:''));
@@ -1077,7 +1100,7 @@ document.addEventListener('drop',async e=>{const file=e.dataTransfer&&e.dataTran
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&S.open>=0){S.open=-1;renderCorners();renderPop();return}
   if(e.key==='Escape'&&S.deep>=0){exitDeep();return}
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo();return}
+  if((e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA/.test(e.target.tagName)){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(k==='y'){e.preventDefault();redo();return}}
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Space'){if(e.target.tagName==='BUTTON'||e.target.getAttribute('role')==='slider')return;e.preventDefault();S.playing?stop():start()}
@@ -1113,7 +1136,7 @@ document.addEventListener('keydown',e=>{
   const startP=S.active>=0?slots[S.active]:null;
   if(startP&&KITS.has(startP.kit))try{await ensureKit(startP.kit)}catch(_){}
   applyPattern(clone(startP||defaultPattern()));
-  $('barRow').hidden=BARS<2;$('undo').disabled=true;
+  $('barRow').hidden=BARS<2;resetHist();
   refreshAll();renderBars();syncPlay();setStatus(HINT);
   const m=location.hash.match(/^#p=([\w-]+)/);
   if(m){try{await importPattern(decodeLink(m[1]),'Opened shared');history.replaceState(null,'',location.pathname+location.search)}catch(_){pmsg('That shared link could not be read.')}}
