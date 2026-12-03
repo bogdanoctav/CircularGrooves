@@ -206,6 +206,23 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 select,input[type=text],textarea{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:16px;min-height:36px}
 textarea{width:100%;font:12px/1.4 "JetBrains Mono",monospace;margin-block:8px}
 select{flex:1}
+/* instrument picker: a menu whose sound families open a side menu with their sounds */
+.isel{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:16px;min-height:36px;cursor:pointer;text-align:left}
+.isel span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isel svg{flex:none;opacity:.8}
+.isel:focus-visible,.imenu .mi:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.imenu{position:fixed;z-index:40;min-width:180px;max-width:min(280px,calc(100vw - 16px));overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.imenu .mi{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:8px 10px;border-radius:7px;cursor:pointer;min-height:34px}
+.imenu .mi:hover,.imenu .mi[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.imenu .mi .l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imenu .mi .n{color:var(--mute);font-size:12px}
+.imenu .mi .ch{color:var(--mute);font-size:15px;line-height:1}
+.imenu .mi.cur{color:var(--tc)}
+.imenu .mi.cur::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--tc);flex:none}
+.imenu .mh{color:var(--mute);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:10px 10px 4px}
+.imenu .sep{height:1px;background:var(--line);margin:4px 6px}
+.imenu .back{color:var(--mute)}
+@media(pointer:coarse){.imenu .mi{min-height:42px;font-size:15px}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2)}
 .seg button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink);min-width:36px;min-height:34px;padding:0 6px;font:600 14px "JetBrains Mono",monospace;cursor:pointer}
 .seg button:last-child{border-right:0}
@@ -928,13 +945,14 @@ function placePop(){
   pop.style.left=left+'px';pop.style.top=top+'px';
 }
 function renderPop(anim){
+  closeInstMenu();
   const t=S.open>=0?trackAtRing(S.open):null;
   if(!t){pop.hidden=true;return}
   const names=Object.keys(lib);
   pop.className=`pop p${POS[S.open]}${anim?' anim':''}`;pop.style.setProperty('--tc',t.c);
   pop.innerHTML=`
     <div class="trow head"><span class="sw"></span><strong>${esc(trackName(t))}</strong><span class="where">${RING_NAMES[t.ring]}</span><button class="btn small" data-act="close" aria-label="Close track menu">✕</button></div>
-    <div class="trow"><select data-act="sample" aria-label="Instrument">${sampleOptions(t)}</select><button class="btn small" data-act="file">Load sample…</button></div>
+    <div class="trow"><button class="isel" data-act="inst" aria-haspopup="menu" aria-expanded="false" aria-label="Instrument: ${esc(trackName(t))}"><span>${esc(trackName(t))}</span>${CARET}</button><button class="btn small" data-act="file">Load sample…</button></div>
     ${S.adv?`<div class="trow rng"><label class="lbl" for="semiIn">Transpose</label><input id="semiIn" type="range" data-act="semi" min="-12" max="12" step="1" value="${t.semi||0}" title="Pitch in semitones (double-click: 0)"><output id="semiOut">${semiLabel(t.semi||0)}</output></div>
     <div class="trow rng"><label class="lbl" for="volIn">Volume</label><input id="volIn" type="range" data-act="vol" min="0" max="100" step="1" value="${Math.round((t.vol??1)*100)}" title="Track volume (double-click: 100%)"><output id="volOut">${Math.round((t.vol??1)*100)}%</output></div>`:''}
     <div class="trow"><span class="lbl">Colour</span><div class="swatches">${PALETTE.map(c=>`<button data-act="color" data-col="${c}" style="--c:${c}" aria-label="Colour ${c}" aria-pressed="${t.c===c}"></button>`).join('')}<input type="color" data-act="custom" value="${t.c}" aria-label="Custom colour"></div></div>
@@ -1027,6 +1045,7 @@ pop.addEventListener('click',e=>{
   const t=trackAtRing(S.open);if(!t)return;const i=S.tracks.indexOf(t),act=b.dataset.act;
   if(act==='close'){S.open=-1;renderCorners();renderPop();return}
   if(act==='file'){fileTrack=t;$('sampleIn').click();return}
+  if(act==='inst'){if(im&&im.btn===b)closeInstMenu();else openInstMenu(b,t);return}
   if(act==='audition'){ctx.resume();if(t.cx)t.cx.subs.forEach((k,j)=>trigger(k,.8,ctx.currentTime+j*.28,t,false,true));else trigger(t.sample,.8,ctx.currentTime,t);return}
   if(act==='clear'){confirmClick(b,'Sure? Click again',()=>{pushUndo();t.steps=[];changed()});return}
   pushUndo();
@@ -1048,11 +1067,12 @@ pop.addEventListener('input',e=>{const act=e.target.dataset.act;if(act==='semi'|
   pop.querySelectorAll('[data-act=color]').forEach(s=>s.setAttribute('aria-pressed',s.dataset.col===t.c));renderCorners();changed()});
 pop.addEventListener('change',e=>{const t=trackAtRing(S.open);if(!t)return;const act=e.target.dataset.act;
   if(act==='semi'||act==='vol'){rngDone(t,act);return}
-  if(act==='sample'){pushUndo();const v=e.target.value;
+});
+function setSample(t,v){pushUndo();
     if(v.startsWith('cx:')){const g=cxGroups(S.kit).find(x=>x.name===v.slice(3));if(g){t.cx={name:g.name,subs:g.subs.slice(),labels:g.labels.slice()};t.sample=g.subs[0];t.steps.forEach(s=>{if(s.sub>=g.subs.length)delete s.sub})}}
     else{delete t.cx;t.sample=v;t.steps.forEach(s=>delete s.sub)}
     renderTracks();changed();ctx.resume();prepTrack(t).catch(()=>{}).then(()=>trigger(t.sample,.8,ctx.currentTime,t,false,!!t.cx));
-    if(t.cx)setStatus(`<b>${esc(t.cx.name)}</b> is a complex instrument: ${t.cx.labels.map((l,j)=>esc(l)+' ('+SUB_SYMS[subSym(t,j)]+')').join(', ')}. Its sounds button opens them in the corners.`)}});
+    if(t.cx)setStatus(`<b>${esc(t.cx.name)}</b> is a complex instrument: ${t.cx.labels.map((l,j)=>esc(l)+' ('+SUB_SYMS[subSym(t,j)]+')').join(', ')}. Its sounds button opens them in the corners.`)}
 async function addCustomSample(name,raw){
   let k=name.slice(0,40)||'Sample',j=2;const base=k;
   while(lib[k]&&(!lib[k].raw||lib[k].raw.byteLength!==raw.byteLength))k=`${base} ${j++}`;
@@ -1104,14 +1124,62 @@ function cxGroups(kitName){const k=KITS.get(kitName);if(!k||!k.loaded)return[];c
   for(const key of k.samples){const w=dn(key).trim().split(/\s+/),stem=(w.length>1?w.slice(0,-1):w).join(' '),id=stem.toLowerCase();if(!by.has(id))by.set(id,{name:stem,items:[]});by.get(id).items.push({key,label:w.length>1?w[w.length-1]:w[0],bare:w.length===1})}
   const groups=[...by.values()].filter(g=>g.items.length>=2).map(g=>{const it=g.items.sort((a,b)=>(b.bare-a.bare)||natural(a.label,b.label)).slice(0,4);return{name:g.name,subs:it.map(x=>x.key),labels:it.map(x=>x.label)}}).sort((a,b)=>natural(a.name,b.name));
   cxCache.set(kitName,{sig,groups});return groups}
-function sampleOptions(t){const cur=t.sample,k=KITS.get(S.kit),list=(k&&k.loaded?k.samples:[]).filter(x=>!hiddenInst(x)),groups=S.adv?cxGroups(S.kit):[];
-  if(t.cx&&!S.adv)return`<optgroup label="Current (complex, Advanced)"><option value="cx:${esc(t.cx.name)}" selected>${esc(t.cx.name)}</option></optgroup><optgroup label="${esc(S.kit)}">${list.map(x=>`<option value="${esc(x)}">${esc(dn(x))}</option>`).join('')}</optgroup>`;
-  if(t.cx){const g=groups.find(x=>x.name===t.cx.name);let out=`<optgroup label="${esc(S.kit)}">${list.map(x=>`<option value="${esc(x)}">${esc(dn(x))}</option>`).join('')}</optgroup>`;
-    out+=`<optgroup label="Complex instruments">${(g?groups:[...groups,{name:t.cx.name}]).map(x=>`<option value="cx:${esc(x.name)}"${x.name===t.cx.name?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`;return out}
-  let out=list.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(dn(x))}</option>`).join('');
-  if(!list.includes(cur))out=`<optgroup label="Current${k&&k.loaded&&k.samples.includes(cur)?'':` (not in ${esc(S.kit)})`}"><option value="${esc(cur)}" selected>${esc(dn(cur))}</option></optgroup><optgroup label="${esc(S.kit)}">${out}</optgroup>`;
-  if(groups.length)out+=`<optgroup label="Complex instruments">${groups.map(x=>`<option value="cx:${esc(x.name)}">${esc(x.name)}</option>`).join('')}</optgroup>`;
-  return out}
+/* Instrument menu. Sounds whose names start the same form a family ('Djembe Open', 'Djembe Slap' → Djembe) that opens
+   a side menu with its sounds; single sounds are listed directly. Advanced adds the complex instruments at the bottom.
+   Where there is no room beside the menu (phones), the family opens in place, with a Back row. */
+function instModel(t){
+  const k=KITS.get(S.kit),list=(k&&k.loaded?k.samples:[]).filter(x=>!hiddenInst(x)),by=new Map();
+  for(const key of list){const nm=dn(key).trim(),w=nm.split(/\s+/),stem=(w.length>1?w.slice(0,-1):w).join(' '),id=stem.toLowerCase();
+    if(!by.has(id))by.set(id,{name:stem,items:[]});by.get(id).items.push({v:key,label:w.length>1?w[w.length-1]:nm})}
+  const entries=[...by.values()].map(g=>g.items.length>1?{name:g.name,items:g.items.sort((a,b)=>natural(a.label,b.label))}:{v:g.items[0].v,label:dn(g.items[0].v).trim()})
+    .sort((a,b)=>natural(a.name||a.label,b.name||b.label));
+  const cur=t.cx?'cx:'+t.cx.name:t.sample,inList=t.cx?false:list.includes(cur);
+  const cx=S.adv?cxGroups(S.kit).map(g=>({v:'cx:'+g.name,label:g.name})):[];
+  return{entries,cx,cur,showCur:!inList&&!(t.cx&&cx.some(c=>c.v===cur)),curLabel:trackName(t)}}
+let im=null;
+const miHtml=(v,label,cur)=>`<button class="mi${v===cur?' cur':''}" role="menuitem" data-v="${esc(v)}"><span class="l">${esc(label)}</span></button>`;
+function imRootHtml(m){let h='';
+  if(m.showCur)h+=`<div class="mh" role="presentation">Current</div><button class="mi cur" role="menuitem" data-v="${esc(m.cur)}"><span class="l">${esc(m.curLabel)}</span></button><div class="sep" role="presentation"></div>`;
+  h+=m.entries.map((e,gi)=>e.items?`<button class="mi grp${e.items.some(x=>x.v===m.cur)?' cur':''}" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-g="${gi}"><span class="l">${esc(e.name)}</span><span class="n">${e.items.length}</span><span class="ch" aria-hidden="true">›</span></button>`:miHtml(e.v,e.label,m.cur)).join('');
+  if(m.cx.length)h+=`<div class="mh" role="presentation">Complex instruments</div>`+m.cx.map(c=>miHtml(c.v,c.label,m.cur)).join('');
+  return h||'<div class="mh">No sounds in this kit</div>'}
+function imPlace(menu,x,y,alignRight){const vw=innerWidth,vh=innerHeight;menu.style.maxHeight=Math.max(160,vh-16)+'px';
+  const w=menu.offsetWidth,h=menu.offsetHeight;menu.style.left=clamp(alignRight?x-w:x,8,Math.max(8,vw-w-8))+'px';menu.style.top=clamp(y,8,Math.max(8,vh-h-8))+'px'}
+function openInstMenu(btn,t){closeInstMenu();const m=instModel(t),root=document.createElement('div');
+  root.className='imenu';root.setAttribute('role','menu');root.setAttribute('aria-label','Instrument');root.style.setProperty('--tc',t.c);root.innerHTML=imRootHtml(m);
+  document.body.append(root);const r=btn.getBoundingClientRect();root.style.minWidth=Math.max(180,r.width)+'px';
+  const below=innerHeight-r.bottom-12,above=r.top-12;root.style.maxHeight=Math.max(160,Math.max(below,above))+'px';
+  const h=root.offsetHeight;imPlace(root,r.left,below>=h||below>=above?r.bottom+4:r.top-4-h);
+  im={t,btn,root,sub:null,model:m};btn.setAttribute('aria-expanded','true');
+  (root.querySelector('.mi.cur')||root.querySelector('.mi'))?.focus({preventScroll:true})}
+function closeInstMenu(focusBtn){if(!im)return;const {btn,root,sub}=im;root.remove();if(sub)sub.remove();btn.setAttribute('aria-expanded','false');im=null;if(focusBtn&&btn.isConnected)btn.focus()}
+function closeSub(){if(!im||!im.sub)return;im.sub.remove();im.sub=null;im.root.querySelectorAll('.grp').forEach(g=>g.setAttribute('aria-expanded','false'))}
+function openSub(row,focusFirst){if(!im)return;const g=im.model.entries[+row.dataset.g];if(!g||!g.items)return;
+  if(im.sub&&im.sub.dataset.g===row.dataset.g){if(focusFirst)im.sub.querySelector('.mi')?.focus();return}
+  closeSub();const sub=document.createElement('div');sub.className='imenu';sub.setAttribute('role','menu');sub.setAttribute('aria-label',g.name);sub.dataset.g=row.dataset.g;
+  sub.style.setProperty('--tc',im.t.c);sub.innerHTML=g.items.map(x=>miHtml(x.v,x.label,im.model.cur)).join('');document.body.append(sub);
+  const rr=im.root.getBoundingClientRect(),w=sub.offsetWidth,top=row.getBoundingClientRect().top-4;
+  if(rr.right+2+w<=innerWidth-8)imPlace(sub,rr.right+2,top);
+  else if(rr.left-2-w>=8)imPlace(sub,rr.left-2,top,true);
+  else{sub.remove();  /* no room beside it: open the family in place */
+    im.root.innerHTML=`<button class="mi back" role="menuitem" data-back="1"><span class="ch" aria-hidden="true">‹</span><span class="l">${esc(g.name)}</span></button><div class="sep" role="presentation"></div>`+g.items.map(x=>miHtml(x.v,x.label,im.model.cur)).join('');
+    im.root.querySelector('.mi:not(.back)')?.focus();return}
+  im.sub=sub;row.setAttribute('aria-expanded','true');if(focusFirst)sub.querySelector('.mi')?.focus()}
+function imBack(){if(!im)return;im.root.innerHTML=imRootHtml(im.model);im.root.querySelector('.grp')?.focus()}
+function imPick(v){const t=im&&im.t;closeInstMenu(true);if(t&&v&&v!==(t.cx?'cx:'+t.cx.name:t.sample))setSample(t,v)}
+document.addEventListener('click',e=>{if(!im)return;const row=e.target.closest('.imenu .mi');if(!row)return;
+  if(row.dataset.back)imBack();else if(row.dataset.g!=null)openSub(row,true);else imPick(row.dataset.v)});
+document.addEventListener('pointerover',e=>{if(!im||e.pointerType!=='mouse')return;const row=e.target.closest('.imenu .mi');if(!row||row.closest('.imenu')!==im.root)return;
+  if(row.dataset.g!=null)openSub(row,false);else if(!row.dataset.back)closeSub()});
+document.addEventListener('pointerdown',e=>{if(im&&!e.target.closest('.imenu')&&e.target.closest('.isel')!==im.btn)closeInstMenu()},true);
+document.addEventListener('keydown',e=>{if(!im)return;const row=e.target.closest&&e.target.closest('.imenu .mi');
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(im.sub&&row&&row.closest('.imenu')===im.sub){const g=im.root.querySelector(`.grp[data-g="${im.sub.dataset.g}"]`);closeSub();g?.focus()}else closeInstMenu(true);return}
+  if(!row)return;const menu=row.closest('.imenu'),rows=[...menu.querySelectorAll('.mi')],i=rows.indexOf(row);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();rows[(i+(e.key==='ArrowDown'?1:rows.length-1))%rows.length].focus()}
+  else if(e.key==='ArrowRight'&&row.dataset.g!=null){e.preventDefault();e.stopPropagation();openSub(row,true)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();if(menu===im.sub){const g=im.root.querySelector(`.grp[data-g="${im.sub.dataset.g}"]`);closeSub();g?.focus()}else if(im.root.querySelector('.back'))imBack()}
+  else if(e.key==='Tab')closeInstMenu()},true);
+addEventListener('resize',()=>closeInstMenu());
 async function selectKit(name){const sel=$('kit');sel.disabled=true;setStatus(`Loading kit <b>${esc(name)}</b>…`);
   try{const k=await ensureKit(name);pushUndo();S.kit=name;S.deep=-1;remapToKit(k,name);renderTracks();changed();setStatus(`Kit <b>${esc(name)}</b> · ${k.samples.length} samples. Each track got the closest matching sound; change any of them from its menu.`)}
   catch(err){setStatus(`<span class="w">Could not load the kit “${esc(name)}”.</span>`)}

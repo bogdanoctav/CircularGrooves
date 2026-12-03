@@ -38,6 +38,7 @@ The switch at the top chooses how much the app shows. It only changes what you s
 Each of the four corners holds one track: top left is the outer ring, top right the second, bottom left the third and bottom right the innermost ring.
 
 - **Name (with ▾):** tap to open the track menu (sound, load your own sample, colour, preview, clear, remove); tap again to close.
+- **Sound menu:** sounds whose names start the same are grouped into a family (Djembe → Basstone, MuteSlap, Open, OpenSlap) that opens in a side menu; on phones it opens in place, with a back row. Single sounds are listed directly.
 - **Drag the name** to another corner to swap the two rings.
 - **Switches** beside each dot, in the track colour: quantize lock (A/B between grid and free timing), solo (flower-of-life view), mute, and the grid subdivision slider (drag up/down: Off, 2, 3, 4, 6, 8 per beat).
 
