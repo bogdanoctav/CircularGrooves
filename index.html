@@ -510,7 +510,19 @@ function applyPattern(p){
   if(S.open>=0&&!trackAtRing(S.open))S.open=-1;
   return missing;
 }
-function defaultPattern(name='Pattern 1',bpm=96){return sanitize({name,bpm,tracks:[0,1,2,3].map(r=>({sample:DEFAULT_SAMPLES[r],grid:4,color:COLORS[r],ring:r,steps:r===3?[0,1,2,3].map(p=>({bar:0,pos:p,vel:.6})):[]}))})}
+/* the pattern the app opens with (and New pattern gives): percussion kit, African Jingle on every beat of the inner ring.
+   Advanced: Djembe, Sangban and Atabaque Le as complex instruments; Beginner: Djembe bass, open and slap.
+   Falls back to the built-in kit when the percussion kit is not available (e.g. index.html opened from disk). */
+const DEF_KIT='percussion';
+function defaultPattern(name='Pattern 1',bpm=96){
+  const k=KITS.get(DEF_KIT);
+  if(k&&k.loaded){const key=n=>`${DEF_KIT}/${n}`,has=n=>lib[key(n)],groups=cxGroups(DEF_KIT),cx=n=>groups.find(g=>g.name===n);
+    const plan=S.adv?[cx('Djembe'),cx('Sangban'),cx('Atabaque Le'),'African Jingle']:['Djembe Basstone','Djembe Open','Djembe OpenSlap','African Jingle'];
+    if(plan.every(x=>x&&(typeof x!=='string'||has(x))))
+      return sanitize({name,bpm,kit:DEF_KIT,tracks:plan.map((x,r)=>({...(typeof x==='string'?{sample:key(x)}:{cx:{name:x.name,subs:x.subs,labels:x.labels},sample:x.subs[0]}),
+        grid:4,color:COLORS[r],ring:r,steps:r===3?[0,1,2,3].map(p=>({bar:0,pos:p,vel:.6})):[]}))})}
+  return builtinDefault(name,bpm)}
+function builtinDefault(name='Pattern 1',bpm=96){return sanitize({name,bpm,tracks:[0,1,2,3].map(r=>({sample:DEFAULT_SAMPLES[r],grid:4,color:COLORS[r],ring:r,steps:r===3?[0,1,2,3].map(p=>({bar:0,pos:p,vel:.6})):[]}))})}
 
 /* ---------- display state (tweened) ---------- */
 const disp=new WeakMap();let bloom=0;
@@ -1173,7 +1185,8 @@ $('undo').onclick=undo;$('redo').onclick=redo;
     if(!cb.classList.contains('armed')){cb.classList.add('armed');cb.textContent='Sure?';setStatus('Tap <b>Clear</b> again to remove every step of all instruments. Undo brings them back.');clearTimeout(tm);tm=setTimeout(disarm,3000);return}
     disarm();if(!S.tracks.some(t=>t.steps.length)){setStatus('Nothing to clear.');return}
     pushUndo();S.tracks.forEach(t=>t.steps=[]);changed();setStatus('All steps cleared. Undo brings them back.')}}
-$('pnew').onclick=()=>{const i=firstEmpty();if(i<0)return pmsg('All 8 slots are full. Remove one first.');flushSave();
+$('pnew').onclick=async()=>{const i=firstEmpty();if(i<0)return pmsg('All 8 slots are full. Remove one first.');flushSave();
+  if(KITS.has(DEF_KIT))try{await ensureKit(DEF_KIT)}catch(_){}
   applyPattern(defaultPattern(`Pattern ${i+1}`,S.bpm));S.solo=-1;slots[i]=snapshot();S.active=i;resetHist();persist();refreshAll();pmsg(`New pattern in slot ${i+1}.`)};
 $('pdup').onclick=()=>{const i=firstEmpty();if(i<0)return pmsg('All 8 slots are full. Remove one first.');storeInto(i,true);pmsg(`Duplicated to slot ${i+1}.`)};
 $('pdel').onclick=e=>{if(S.active<0)return;confirmClick(e.target,'Remove? Click again',()=>{const i=S.active;clearTimeout(saveTimer);saveTimer=null;slots[i]=null;S.active=-1;if(queued===i)queued=null;persist();renderSlots();pmsg(`Slot ${i+1} emptied. The pattern stays on the wheel until you load another.`)})};
@@ -1251,6 +1264,7 @@ document.addEventListener('keydown',e=>{
     if((saved.v||0)<3){slots.forEach(p=>p&&p.tracks.forEach(t=>{const j=OLD_COLORS.indexOf(t.color);if(j>=0)t.color=COLORS[j]}));persist()}}
   else{
     /* first run of this version: new default in slot 1, earlier patterns (if any) kept after it */
+    if(KITS.has(DEF_KIT))try{await ensureKit(DEF_KIT)}catch(_){}
     slots[0]=defaultPattern();S.active=0;
     const old=read(OLDKEY);if(old&&Array.isArray(old.slots))old.slots.map(safe).filter(Boolean).slice(0,NSLOTS-1).forEach((p,j)=>slots[j+1]=p);
     persist();
