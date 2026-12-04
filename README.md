@@ -21,6 +21,7 @@ The round **i** button next to the switch opens a short how-to-play guide as an 
 
 - **Beginner:** the essential sounds and controls. The grid subdivision is shared by all tracks (changing it on one changes it on all) and offers Off, 2, 3 and 4 per beat. Tracks are always quantized to it; with the grid Off, timing is free. There is no lock switch. Dragging a hit sideways moves it to the next or previous grid step (around the circle); dropped on another hit of the same track, it replaces that one. Complex instruments are not offered, Bougarabou, Ipu and Calebasse are left out of the sound menus, and locked tracks show only the grid position of each hit.
 - **Advanced:** everything, plus:
+- **Second wheel (Advanced):** **+ Second wheel** next to the Kit menu adds a wheel below the first, for up to 8 instruments in all. It has its own Kit menu, 8 pattern slots, Pattern panel, Clear button and Instruments count; tempo, play/record and the petal and notation switches stay with wheel 1 and drive both. Its pads play with U, I, J, K. The notation moves under wheel 2 and shows both wheels (up to 8 lines). Undo covers both wheels. **Remove wheel** hides it; its patterns stay saved (`rhythm-wheel.slots.w2`) and come back when it is added again.
   - **Grid per track**, including 6 and 8 per beat, and the **quantize lock** switch.
   - **Complex instruments** (see below).
   - **Played timing:** on a locked track, a dotted circle shows where a hit was actually played when it was off the grid.

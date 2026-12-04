@@ -272,6 +272,16 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 #help li{color:#cfcec8;font-size:14px;line-height:1.5}
 #help li::marker{color:var(--hot)}
 @media(max-width:440px){.infob{width:28px;height:28px;font-size:14px}#help h2{font-size:21px}}
+.wbar{display:flex;align-items:center;justify-content:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 10px}
+.wbar .wname{display:none;font:700 14px Comfortaa,system-ui,sans-serif;color:var(--ink);white-space:nowrap}
+body.w2 .wbar .wname{display:inline}
+.layout.wheel2{margin-top:30px;padding-top:24px;border-top:1px dashed var(--line)}
+.layout.wheel2 .left{position:static}
+#notesBox{margin-top:18px}
+#notesBox .left{position:static;border-top:1px solid var(--line);padding-top:12px}
+#notesBox .nhead{color:var(--mute);font-size:12px;margin:0 0 6px}
+#notesBox .nsep{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:11px;margin:8px 0 4px}
+#notesBox .nsep::after{content:"";flex:1;border-top:1px dashed var(--line)}
 .hint{margin:10px 0 0;color:var(--mute);font-size:13px}
 .msg{margin:6px 0 0;color:var(--ink);font-size:13px;min-height:1.2em}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
@@ -285,11 +295,11 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
     <div class="titlerow"><h1><img class="logo" src="data:image/png;base64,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" alt="Circular Grooves" width="1065" height="391"></h1><div class="mode" role="group" aria-label="Mode"><button data-mode="beginner" aria-pressed="true" title="Beginner: the essential sounds and controls">Beginner</button><button data-mode="advanced" aria-pressed="false" title="Advanced: complex instruments, played timing, transpose and volume">Advanced</button></div><button class="infob" id="infoBtn" aria-label="How to play" aria-haspopup="dialog" title="How to play">i</button></div>
 <dialog id="help" aria-labelledby="helpT"><div class="hin"><div class="hhead"><h2 id="helpT"></h2><button class="hx" id="helpX" aria-label="Close">✕</button></div><p class="hlead" id="helpL"></p><div id="helpS"></div></div></dialog>
     <p>Click on circles to record sounds, or record them playing live using REC.</p>
-    <div class="kitrow"><label for="kit">Kit</label><select id="kit"></select><button id="kitOpen" class="btn small" title="Use a folder of samples from this computer as a kit">Open folder…</button><input type="file" id="kitIn" webkitdirectory multiple hidden></div>
     <div class="hist"><button id="undo" aria-label="Undo" title="Undo (Ctrl/Cmd + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 7.5H12a4.5 4.5 0 0 1 0 9H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 4.5l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="redo" aria-label="Redo" title="Redo (Ctrl/Cmd + Shift + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 7.5H8a4.5 4.5 0 0 0 0 9h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 4.5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </header>
   <div class="layout">
     <div class="left">
+      <div class="wbar"><span class="wname">Wheel 1</span><div class="kitrow"><label for="kit">Kit</label><select id="kit"></select><button id="kitOpen" class="btn small" title="Use a folder of samples from this computer as a kit">Open folder…</button><input type="file" id="kitIn" webkitdirectory multiple hidden></div><button id="addW" class="btn small" title="Add a second wheel below this one, for up to 8 instruments" hidden>+ Second wheel</button></div>
       <div class="stagerow">
       <div id="tempoCol" aria-label="Tempo">
         <div id="tempoSl" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="40" aria-valuemax="220" aria-valuenow="96" aria-valuetext="96.0 BPM" title="Tempo: drag the dot up or down (arrow keys: 1 BPM, with Shift: 0.1)"><span class="fill"></span><span class="th"></span></div>
@@ -349,8 +359,31 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 
 <script>
 {
+/* ---------- second wheel (Advanced) ----------
+   Wheel 2 is a copy of wheel 1's markup (corners, wheel, track menu, instruments, slots, pattern panel, kit) without the
+   shared controls (tempo, Tap, play/record, petals and notation switches, status line). Every per-wheel piece of state is
+   swapped in and out by use(w); $() looks inside wheel 2 first while it is the current wheel. Pointer and key events set the
+   current wheel from where they happen; timers and the animation loop visit each wheel with inW(). */
+let CUR=0;
+const W1R=document.querySelector('.layout');W1R.dataset.w='0';
+const W2R=(()=>{const c=W1R.cloneNode(true);c.dataset.w='1';c.classList.add('wheel2');c.hidden=true;
+  for(const id of ['tempoCol','notBtn','petalBtn','cplay','crec','status','barRow','addW'])c.querySelector('#'+id)?.remove();
+  c.querySelector('.wname').textContent='Wheel 2';
+  c.querySelector('.wbar').insertAdjacentHTML('beforeend','<button id="remW" class="btn small danger" title="Hide wheel 2 (its patterns stay saved)">Remove wheel</button>');
+  c.querySelectorAll('label[for]').forEach(l=>{const inp=c.querySelector('#'+l.htmlFor);l.removeAttribute('for');if(inp&&inp.type==='file')l.append(inp)});
+  const h=c.querySelector('#patPanel .hint');if(h)h.innerHTML=h.innerHTML.replace('keys Q, W, A, S','keys U, I, J, K');
+  c.querySelector('#patPanel h2').insertAdjacentHTML('afterbegin','Wheel 2 · ');
+  W1R.after(c);return c})();
+const notesBox=(()=>{const d=document.createElement('div');d.id='notesBox';d.className='layout';d.hidden=true;
+  d.innerHTML='<div class="left"><p class="nhead">Notation · both wheels</p><div class="n1"></div><div class="nsep">Wheel 2</div><div class="n2"></div></div>';W2R.after(d);return d})();
+const NOT1=W1R.querySelector('#notation'),NOT2=W2R.querySelector('#notation'),NOT1_HOME=NOT1.parentNode,NOT1_NEXT=NOT1.nextSibling;
+NOT1.dataset.w='0';NOT2.dataset.w='1';notesBox.querySelector('.n2').append(NOT2);
+const PWQ=[],PW=fn=>PWQ.push(fn),PWL=(g,...a)=>PW(()=>g().addEventListener(...a));
+/* the wheel an event belongs to becomes the current wheel */
+['pointerdown','pointermove','pointerup','pointercancel','click','dblclick','keydown','input','change','wheel','toggle','dragover','drop','focusin'].forEach(ev=>document.addEventListener(ev,e=>{
+  const t=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement,el=t&&t.closest?t.closest('[data-w]'):null;if(el&&+el.dataset.w!==CUR)use(+el.dataset.w)},true));
 const BARS=1,BPB=4,CYCLE=BARS*BPB,NSLOTS=8;
-const COLORS=['#ff5147','#ff8f3c','#ffc73a','#ff7aa2'];
+const COLORS=['#ff5147','#ff8f3c','#ffc73a','#ff7aa2'],COLORS2=['#4db8ff','#2fd1b2','#9b8cff','#e9c89b'];
 const OLD_COLORS=['#ff5b4f','#ffc23a','#2fd1b2','#9b8cff'];
 const PALETTE=['#ff5147','#ff8f3c','#ffc73a','#ff7aa2','#e9c89b','#2fd1b2','#4db8ff','#9b8cff'];
 const DEFAULT_SAMPLES=['Kick','Snare','Rim','Closed hat'];
@@ -394,7 +427,7 @@ const GAP=18,PR=99;
 /* ring radius: outer ring fixed, fewer rings get wider spacing */
 const ringRn=(k,n)=>88-k*(n>1?Math.min(27,54/(n-1)):0);
 const ringR=k=>ringRn(k,S.rings);
-const $=id=>document.getElementById(id);
+const $=id=>(CUR===1&&W2R.querySelector('#'+id))||document.getElementById(id);
 const mod=(a,n)=>((a%n)+n)%n;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -491,7 +524,7 @@ function prepTrack(t){return t.semi?Promise.all(trackSounds(t).map(n=>prepShift(
 let shiftWarned=false;
 /* only the pitched versions some track uses are kept (the playing pattern and a pattern queued to start next);
    the rest are dropped so memory stays flat however many pitches are tried. Undo re-renders on demand. */
-const tracksInUse=()=>{const q=queued!==null&&slots[queued]?slots[queued].tracks||[]:[];return S.tracks.concat(q)};
+const tracksInUse=()=>{const out=[];eachW(()=>{const q=queued!==null&&slots[queued]?slots[queued].tracks||[]:[];out.push(...S.tracks,...q)});return out};
 function pruneShift(){const keep=new Set();
   for(const t of tracksInUse())if(t.semi)for(const n of trackSounds(t))keep.add(n+'\u0001'+t.semi);
   for(const [k,e] of SHIFT){const n=k.slice(0,k.indexOf('\u0001'));if(!keep.has(k)||!lib[n]||e.src!==lib[n].buffer)SHIFT.delete(k)}}
@@ -533,11 +566,11 @@ function sanitize(o){
         steps:(Array.isArray(t.steps)?t.steps:[]).filter(s=>s&&isFinite(s.pos)&&(s.bar==null||(Number.isInteger(s.bar)&&s.bar>=0&&s.bar<BARS))).slice(0,256)
           .map(s=>({bar:s.bar||0,pos:clamp(+s.pos,-.5,BPB+.5-1e-6),vel:clamp(+s.vel||.5,.05,1),...(cx&&Number.isInteger(s.sub)&&s.sub>0&&s.sub<cx.subs.length?{sub:s.sub}:{})}))}})}}
 function applyPattern(p){
-  const missing=[];
-  S.name=p.name;S.bpm=p.bpm;S.sel=0;S.rings=p.rings||4;
-  if(p.kit&&KITS.has(p.kit)){S.kit=p.kit;if(!KITS.get(p.kit).loaded)ensureKit(p.kit).then(renderTracks,()=>{})}
+  const missing=[],me=CUR;
+  S.name=p.name;if(!CUR)S.bpm=p.bpm;S.sel=0;S.rings=p.rings||4;
+  if(p.kit&&KITS.has(p.kit)){S.kit=p.kit;if(!KITS.get(p.kit).loaded)ensureKit(p.kit).then(()=>inW(me,renderTracks),()=>{})}
   S.tracks=p.tracks.map(t=>{let sample=t.sample;const kn=sample.includes('/')?sample.slice(0,sample.indexOf('/')):null;
-    if(!lib[sample]&&kn&&KITS.has(kn)&&!KITS.get(kn).loaded)ensureKit(kn).then(renderTracks,()=>{});
+    if(!lib[sample]&&kn&&KITS.has(kn)&&!KITS.get(kn).loaded)ensureKit(kn).then(()=>inW(me,renderTracks),()=>{});
     else if(!lib[sample]){missing.push(t.cx?t.cx.name:dn(sample));sample=DEFAULT_SAMPLES[t.ring];t={...t,cx:null}}
     const cx=t.cx?{name:t.cx.name,subs:t.cx.subs.slice(),labels:t.cx.labels.slice()}:null;
     return{...(cx?{cx}:{}),sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:t.vol??1,c:t.color,ring:t.ring,steps:t.steps.map(s=>({...s}))}});
@@ -553,10 +586,10 @@ const DEF_KIT='percussion';
 function defaultPattern(name='Pattern 1',bpm=96){
   const k=KITS.get(DEF_KIT);
   if(k&&k.loaded){const key=n=>`${DEF_KIT}/${n}`,has=n=>lib[key(n)],groups=cxGroups(DEF_KIT),cx=n=>groups.find(g=>g.name===n);
-    const plan=S.adv?[cx('Djembe'),cx('Sangban'),cx('Atabaque Le'),'African Jingle']:['Djembe Basstone','Djembe Open','Djembe OpenSlap','African Jingle'];
+    const plan=CUR?[cx('Dununba'),cx('Kenkeni'),cx('Cajon'),cx('Agogo')]:S.adv?[cx('Djembe'),cx('Sangban'),cx('Atabaque Le'),'African Jingle']:['Djembe Basstone','Djembe Open','Djembe OpenSlap','African Jingle'];
     if(plan.every(x=>x&&(typeof x!=='string'||has(x))))
       return sanitize({name,bpm,kit:DEF_KIT,tracks:plan.map((x,r)=>({...(typeof x==='string'?{sample:key(x)}:{cx:{name:x.name,subs:x.subs,labels:x.labels},sample:x.subs[0]}),
-        grid:4,color:COLORS[r],ring:r,steps:r===3?[0,1,2,3].map(p=>({bar:0,pos:p,vel:.6})):[]}))})}
+        grid:4,color:CUR?COLORS2[r]:COLORS[r],ring:r,steps:r===3&&!CUR?[0,1,2,3].map(p=>({bar:0,pos:p,vel:.6})):[]}))})}
   return builtinDefault(name,bpm)}
 function builtinDefault(name='Pattern 1',bpm=96){return sanitize({name,bpm,tracks:[0,1,2,3].map(r=>({sample:DEFAULT_SAMPLES[r],grid:4,color:COLORS[r],ring:r,steps:r===3?[0,1,2,3].map(p=>({bar:0,pos:p,vel:.6})):[]}))})}
 
@@ -568,17 +601,17 @@ const target=(t,i)=>{const fo=focus();return !shown(t)?{r:ringR(t.ring),op:0}:fo
 function dispOf(t,i){let d=disp.get(t);if(!d){const g=target(t,i);d={r:g.r,op:g.op};disp.set(t,d)}return d}
 
 /* ---------- wheel ---------- */
-const svg=$('wheel'),sweep=$('sweep'),phg=$('phg'),pstr=$('pstr'),phead=$('phead');
+let svg=$('wheel'),sweep=$('sweep'),phg=$('phg'),pstr=$('pstr'),phead=$('phead');
 let stepEls=[],petalEls=[],drag=null;
 const pt=(r,beat)=>{const a=beat/BPB*Math.PI*2;return[r*Math.sin(a),-r*Math.cos(a)]};
 const dotR=v=>1.8+v*6.2;
 const petal=(px,py,rho)=>`M0 0A${f(rho)} ${f(rho)} 0 0 1 ${f(px)} ${f(py)}A${f(rho)} ${f(rho)} 0 0 1 0 0Z`;
 const live=(t,i)=>shown(t)&&(S.solo>=0?i===S.solo:!t.muted);
 /* playhead trail: a third of a circle behind the head, fading out; drawn once, then just rotated */
-(()=>{let s='';const N=40,SPAN=120;for(let k=0;k<N;k++){const a0=(-SPAN+k*SPAN/N)*Math.PI/180,a1=Math.min(0,(-SPAN+(k+1.1)*SPAN/N))*Math.PI/180,o=Math.pow((k+1)/N,1.8);
+PW(()=>{let s='';const N=40,SPAN=120;for(let k=0;k<N;k++){const a0=(-SPAN+k*SPAN/N)*Math.PI/180,a1=Math.min(0,(-SPAN+(k+1.1)*SPAN/N))*Math.PI/180,o=Math.pow((k+1)/N,1.8);
   const x0=PR*Math.sin(a0),y0=-PR*Math.cos(a0),x1=PR*Math.sin(a1),y1=-PR*Math.cos(a1);
   s+=`<path d="M${f(x0)} ${f(y0)}A${PR} ${PR} 0 0 1 ${f(x1)} ${f(y1)}" fill="none" stroke="#eeede8" stroke-opacity="${f(o*.9)}" stroke-width="${f(.4+o*1)}"/>`}
-  $('trail').innerHTML=s})();
+  $('trail').innerHTML=s});
 function renderWheel(){
   const vis=S.tracks.map((t,i)=>[t,i,dispOf(t,i)]).filter(v=>v[2].op>.01);
   const rIn=Math.min(ringR(0),...vis.map(v=>v[2].r))-GAP/2;
@@ -638,7 +671,7 @@ function renderWheel(){
 /* Linear notation, djembe style. Each beat is a group: a beam with one stem per grid subdivision of that
    instrument (no beam when the grid is off: one stem per beat). A hit puts a note head at the foot of its stem;
    a hit that is off the grid gets its own stem at its real time, at 50% opacity, and the grid stays put. */
-const notEl=$('notation'),NH=42,NB=8,NF=31;
+let notEl=NOT1;const NH=42,NB=8,NF=31;
 /* each beat's group is centred in its slot: its stems span U*(g-1)/g, hits are placed in time inside that span */
 /* one time scale for every line: beats line up vertically, so a single playhead passes each note as it sounds */
 function nx(b,W){const pad=10,S=(W-2*pad)/BPB;return pad+b*S}
@@ -664,27 +697,28 @@ function renderNotation(){
   notEl.innerHTML=html?html+'<div class="nph" id="nph"></div>':'';
 }
 /* playhead: one short line per notation line, following that line's own beat groups */
-function notationPlayhead(cb,op){const n=$('nph'),sv=notEl.querySelector('svg');if(!n||!sv)return;
+function notationPlayhead(cb,op){const n=notEl.querySelector('.nph'),sv=notEl.querySelector('svg');if(!n||!sv)return;
   if(op>0){const W=+sv.viewBox.baseVal.width;n.style.left=f(sv.getBoundingClientRect().left-notEl.getBoundingClientRect().left+nx(cb%BPB,W))+'px'}n.style.opacity=op}
-notEl.addEventListener('click',e=>{const b=e.target.closest('.nname');if(b)toggleCorner(+b.dataset.ring)});
-{let w=0;new ResizeObserver(()=>{if(notEl.clientWidth!==w){w=notEl.clientWidth;renderNotation()}}).observe(notEl)}
+PW(()=>{const ne=notEl,me=CUR;let w=0;ne.addEventListener('click',e=>{const b=e.target.closest('.nname');if(b)toggleCorner(+b.dataset.ring)});
+  new ResizeObserver(()=>{if(ne.clientWidth!==w){w=ne.clientWidth;inW(me,renderNotation)}}).observe(ne)});
 function centre(){}
 
 /* ---------- save / undo plumbing ---------- */
 /* storage keys keep the project's earlier name so saved patterns, samples and settings carry over */
-const KEY='rhythm-wheel.slots.v2',OLDKEY='rhythm-wheel.slots.v1';
+const KEY='rhythm-wheel.slots.v2',OLDKEY='rhythm-wheel.slots.v1',KEY2='rhythm-wheel.slots.w2',W2KEY='rhythm-wheel.wheel2';
 let saveTimer=null;
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:3,active:S.active,slots}))}catch(_){pmsg('Browser storage is unavailable or full. Use Export to keep this pattern.')}}
+function persist(){try{localStorage.setItem(CUR?KEY2:KEY,JSON.stringify({v:3,active:S.active,slots}))}catch(_){pmsg('Browser storage is unavailable or full. Use Export to keep this pattern.')}}
 function saveNow(){saveTimer=null;if(S.active>=0){slots[S.active]=snapshot();persist();renderSlots()}}
-function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,350)}
+function scheduleSave(){clearTimeout(saveTimer);const me=CUR;saveTimer=setTimeout(()=>inW(me,saveNow),350)}
 function flushSave(){if(saveTimer){clearTimeout(saveTimer);saveNow()}}
 function changed(){renderWheel();scheduleSave()}
 function syncHist(){$('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length}
-function resetHist(){undoStack=[];redoStack=[];syncHist()}
-function pushUndo(){undoStack.push(JSON.stringify(snapshot()));if(undoStack.length>60)undoStack.shift();redoStack=[];syncHist()}
+/* one undo history for both wheels; each entry remembers its wheel */
+function resetHist(){undoStack=undoStack.filter(x=>x.w!==CUR);redoStack=redoStack.filter(x=>x.w!==CUR);syncHist()}
+function pushUndo(){undoStack.push({w:CUR,j:JSON.stringify(snapshot())});if(undoStack.length>60)undoStack.shift();redoStack=[];syncHist()}
 function restore(json){const solo=S.solo;applyPattern(JSON.parse(json));S.solo=solo<S.tracks.length?solo:-1;refreshAll();scheduleSave()}
-function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(snapshot()));restore(redoStack.pop());syncHist();setStatus('Redone.')}
-function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(snapshot()));if(redoStack.length>60)redoStack.shift();restore(undoStack.pop());syncHist();setStatus('Undone.')}
+function redo(){if(!redoStack.length)return;const e=redoStack.pop();inW(e.w,()=>{undoStack.push({w:e.w,j:JSON.stringify(snapshot())});restore(e.j)});syncHist();setStatus('Redone.')}
+function undo(){if(!undoStack.length)return;const e=undoStack.pop();inW(e.w,()=>{redoStack.push({w:e.w,j:JSON.stringify(snapshot())});if(redoStack.length>60)redoStack.shift();restore(e.j)});syncHist();setStatus('Undone.')}
 
 /* ---------- status ---------- */
 const HINT='Tap a grid point to add a step · hold and drag up/down for velocity · drag sideways to nudge (unlocked tracks) · tap a step to remove it';
@@ -699,7 +733,7 @@ function showStep(d,warn){
 /* ---------- pointer on the wheel ---------- */
 function local(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
 function ringAt(x,y){const d=Math.hypot(x,y);let ti=-1,best=GAP/2+2;S.tracks.forEach((t,i)=>{const fo=focus();if(!shown(t)||(fo>=0&&i!==fo))return;const dd=Math.abs(d-dispOf(t,i).r);if(dd<best){best=dd;ti=i}});return ti}
-svg.addEventListener('pointerdown',e=>{
+PWL(()=>svg,'pointerdown',e=>{
   if(drag)return;
   ctx.resume();
   const [x,y]=local(e),ti=ringAt(x,y);
@@ -721,7 +755,7 @@ svg.addEventListener('pointerdown',e=>{
   try{svg.setPointerCapture(e.pointerId)}catch(_){}
   renderWheel();if(selChanged)renderTracks();showStep(drag);
 });
-svg.addEventListener('pointermove',e=>{
+PWL(()=>svg,'pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
   if(!drag.axis){if(Math.hypot(dx,dy)<6)return;drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';drag.moved=true}
@@ -742,8 +776,8 @@ function endDrag(e){
     showStep(d)}
   changed();
 }
-svg.addEventListener('pointerup',endDrag);
-svg.addEventListener('pointercancel',endDrag);
+PWL(()=>svg,'pointerup',endDrag);
+PWL(()=>svg,'pointercancel',endDrag);
 
 /* ---------- transport ---------- */
 let anchorT=0,anchorB=0,lo=0,timer=null,lastPlayBar=-1,playStartB=0,straight=true;
@@ -752,9 +786,9 @@ const timeAt=b=>anchorT+(b-anchorB)*60/S.bpm;
 /* one event per track per time (for a complex instrument that is also one sub-sound per time: they are a mute group) */
 function events(){
   const out=[];
-  S.tracks.forEach((t,i)=>{if(!live(t,i))return;const m=new Map();
+  eachW(()=>S.tracks.forEach((t,i)=>{if(!live(t,i))return;const m=new Map();
     t.steps.forEach(s=>{const c=cyc(t,s),k=Math.round(c*1e4),ex=m.get(k);if(!ex||ex.vel<s.vel)m.set(k,{t:c,k,vel:s.vel,sample:subKey(t,s),trk:t,grp:false,sc:!!t.cx,s})});
-    out.push(...m.values())});
+    out.push(...m.values())}));
   return out;
 }
 /* a live-recorded hit that was snapped forward is not played again by the scheduler in that same pass (skipAt) */
@@ -762,25 +796,26 @@ function scheduleRange(a,b){for(const ev of events()){let x=ev.t+CYCLE*Math.ceil
   if(sk!=null&&Math.abs(x-sk)<1e-6)delete ev.s.skipAt;else{trigger(ev.sample,ev.vel,timeAt(x),ev.trk,ev.grp,ev.sc);if(sk!=null&&x>sk)delete ev.s.skipAt}x+=CYCLE}}}
 function tick(){
   let hi=beatAt(ctx.currentTime+.12);if(hi<=lo)return;
-  if(queued!==null){const B=Math.ceil(lo/CYCLE-1e-9)*CYCLE;
-    if(B<hi){scheduleRange(lo,B);const tB=timeAt(B);switchTo(queued,true);anchorB=B;anchorT=tB;lo=B;hi=beatAt(ctx.currentTime+.12)}}
+  let anyQ=false;eachW(()=>{if(queued!==null)anyQ=true});
+  if(anyQ){const B=Math.ceil(lo/CYCLE-1e-9)*CYCLE;
+    if(B<hi){scheduleRange(lo,B);const tB=timeAt(B);eachW(()=>{if(queued!==null)switchTo(queued,true)});anchorB=B;anchorT=tB;lo=B;hi=beatAt(ctx.currentTime+.12)}}
   scheduleRange(lo,hi);lo=hi;
 }
 const PLAY_ICON='<svg width="20" height="20" viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z" fill="currentColor"/></svg>',STOP_ICON='<svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="2" fill="currentColor"/></svg>';
 function start(){ctx.resume();anchorT=ctx.currentTime+.06;anchorB=S.viewBar*BPB;playStartB=anchorB;lo=anchorB;S.playing=true;recUndo=false;tick();timer=setInterval(tick,25);syncPlay()}
 function stop(){clearInterval(timer);S.playing=false;const now=ctx.currentTime;pending.forEach(r=>{if(r.when>now)try{r.src.stop()}catch(_){}});
-  phg.setAttribute('opacity',0);sweep.style.opacity=0;notationPlayhead(0,0);trigEls.forEach(el=>el&&el.style.setProperty('--hit',0));lastPlayBar=-1;
-  if(queued!==null){const q=queued;queued=null;loadSlot(q)}else renderWheel();
+  lastPlayBar=-1;eachW(()=>{phg.setAttribute('opacity',0);sweep.style.opacity=0;notationPlayhead(0,0);trigEls.forEach(el=>el&&el.style.setProperty('--hit',0));
+  if(queued!==null){const q=queued;queued=null;loadSlot(q)}else renderWheel()},true);
   renderBars();syncPlay()}
 function syncPlay(){for(const b of [$('cplay')]){b.setAttribute('aria-pressed',S.playing);b.setAttribute('aria-label',S.playing?'Stop':'Play');b.innerHTML=S.playing?STOP_ICON:PLAY_ICON}
-  const r=$('crec');r.setAttribute('aria-pressed',S.rec);r.classList.toggle('live',S.rec&&S.playing);phead.setAttribute('fill',S.rec?'#ff5147':'#eeede8')}
+  const r=$('crec');r.setAttribute('aria-pressed',S.rec);r.classList.toggle('live',S.rec&&S.playing);document.querySelectorAll('#phead').forEach(p=>p.setAttribute('fill',S.rec?'#ff5147':'#eeede8'))}
 $('cplay').onclick=()=>S.playing?stop():start();
 function toggleRec(){S.rec=!S.rec;recUndo=false;syncPlay();
   setStatus(S.rec?(S.playing?'<b>Recording.</b> Hit the big dots: quantized tracks snap to their grid, free tracks keep your timing.':'<b>Record armed.</b> Press play, then hit the big dots.'):'Recording off.')}
 $('crec').onclick=()=>{ctx.resume();toggleRec()};
 function tempoUI(){const fr=(S.bpm-40)/180,sl=$('tempoSl');sl.querySelector('.th').style.bottom=(fr*100).toFixed(2)+'%';sl.querySelector('.fill').style.height=(fr*100).toFixed(2)+'%';
   sl.setAttribute('aria-valuenow',S.bpm);sl.setAttribute('aria-valuetext',S.bpm.toFixed(1)+' BPM');$('bpmOut').textContent=S.bpm.toFixed(1)}
-function setTempo(v){v=clamp(Math.round(v*10)/10,40,220);if(S.playing){const now=ctx.currentTime;anchorB=beatAt(now);anchorT=now}S.bpm=v;tempoUI();scheduleSave()}
+function setTempo(v){v=clamp(Math.round(v*10)/10,40,220);if(S.playing){const now=ctx.currentTime;anchorB=beatAt(now);anchorT=now}S.bpm=v;tempoUI();inW(0,scheduleSave)}
 {const sl=$('tempoSl');let tid=null;
   let y0=0,b0=0,h=1;
   sl.addEventListener('pointerdown',e=>{if(e.button>0)return;const th=sl.querySelector('.th').getBoundingClientRect();
@@ -816,6 +851,10 @@ $('tap').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preve
 let lastFrame=0;
 function frame(now){
   const k=1-Math.exp(-(Math.min(now-lastFrame,50)||16)/70);lastFrame=now;
+  eachW(()=>frameW(k));
+  requestAnimationFrame(frame);
+}
+function frameW(k){
   let moving=false;
   S.tracks.forEach((t,i)=>{const d=dispOf(t,i),tg=target(t,i);
     if(Math.abs(tg.r-d.r)>.05||Math.abs(tg.op-d.op)>.004){d.r+=(tg.r-d.r)*k;d.op+=(tg.op-d.op)*k;moving=true}
@@ -848,7 +887,6 @@ function frame(now){
       pstr.setAttribute('d',`M0 0Q${f(off)} ${-PR/2} 0 ${-PR}`);phead.setAttribute('r',f(2.4*(1+.35*Math.exp(-near.d/.07))));straight=false}
     else if(!straight){pstr.setAttribute('d',`M0 0L0 ${-PR}`);phead.setAttribute('r',2.4);straight=true}
   }
-  requestAnimationFrame(frame);
 }
 function renderBars(){$('bars').innerHTML=Array.from({length:BARS},(_,b)=>`<button data-b="${b}" aria-pressed="${b===S.viewBar}" class="${S.playing&&b===lastPlayBar?'on':''}">${b+1}</button>`).join('')}
 $('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.viewBar=+b.dataset.b;if(S.playing)S.follow=$('follow').checked=false;renderBars();renderWheel()};
@@ -863,13 +901,13 @@ const FLOWER='<svg width="16" height="16" viewBox="-8 -8 16 16" fill="none" stro
 const SPK='<svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 const SPK_OFF='<svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M10.5 6l4 4M14.5 6l-4 4" stroke="currentColor" stroke-width="1.4"/></svg>';
 const UPDN='<svg width="8" height="16" viewBox="0 0 8 16" aria-hidden="true"><path d="M1 6l3-4 3 4M1 10l3 4 3-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
-const corners=$('corners'),pop=$('pop'),wb=$('wheelbox'),stage=$('stage');
+let corners=$('corners'),pop=$('pop'),wb=$('wheelbox'),stage=$('stage');
 const gridLabel=g=>g?String(g):'Off';
 const CARET='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* where each ring (or each sub-sound of a complex instrument) sits: 0 top left, 1 top right, 2 bottom right, 3 bottom left.
    Rings go outer → inner as top left, top right, bottom left, bottom right, so the innermost ring is bottom right. */
 const POS=[0,1,3,2];
-const PADKEY=['Q','W','A','S'],PADKEYS={KeyQ:0,KeyW:1,KeyA:2,KeyS:3};
+const PADKEY=['Q','W','A','S'],PADKEYS={KeyQ:0,KeyW:1,KeyA:2,KeyS:3},PADKEY2=['U','I','J','K'],PADKEYS2={KeyU:0,KeyI:1,KeyJ:2,KeyK:3},PK=()=>CUR?PADKEY2:PADKEY;
 let trigEls=[];
 function ctlRow(t,i,nm){const cx=!!t.cx&&S.adv,inDeep=S.deep===i;
   return`<div class="ctl">
@@ -884,7 +922,7 @@ function renderDeepCorners(){
   const i=S.deep,t=S.tracks[i],nm=esc(trackName(t));
   corners.innerHTML=t.cx.subs.map((key,k)=>{const lab=esc(t.cx.labels[k]);
     return`<div class="cl c${POS[k]} deep${k===S.deepSub?' picked':''}${t.muted?' muted':''}" data-corner="${POS[k]}" data-ring="${t.ring}" data-sub="${k}" style="--tc:${subColor(t,k)}">
-      <button class="trig" data-sub="${k}" aria-label="${nm}: ${lab}, ${SUB_SYMS[subSym(t,k)]} (key ${PADKEY[k]})" title="${lab} (${SUB_SYMS[subSym(t,k)]}) · key ${PADKEY[k]}">${padSym(subSym(t,k))}</button>
+      <button class="trig" data-sub="${k}" aria-label="${nm}: ${lab}, ${SUB_SYMS[subSym(t,k)]} (key ${PK()[k]})" title="${lab} (${SUB_SYMS[subSym(t,k)]}) · key ${PK()[k]}">${padSym(subSym(t,k))}</button>
       <div class="info"><button class="nmb" data-sub="${k}" aria-pressed="${k===S.deepSub}" title="Choose ${lab} for tapping on the ring"><span class="nm">${lab}</span></button>
       ${k===0?ctlRow(t,i,nm):''}</div></div>`}).join('');
   trigEls=[0,1,2,3].map(k=>corners.querySelector(`.cl[data-sub="${k}"] .trig`));
@@ -901,7 +939,7 @@ function renderCorners(){
     if(!t)return`<div class="cl c${POS[k]} empty" data-ring="${k}" data-corner="${POS[k]}"><button class="trig" data-ring="${k}" aria-label="Add a track on the ${RING_NAMES[k]}">+</button><div class="info"><button class="nmb" data-ring="${k}" tabindex="-1">Add</button></div></div>`;
     const nm=esc(trackName(t));
     return`<div class="cl c${POS[k]}${S.open===k?' open':''}${t.muted?' muted':''}${S.solo===i?' solo':''}" data-ring="${k}" data-corner="${POS[k]}" style="--tc:${t.c}">
-      <button class="trig" data-ring="${k}" aria-label="Play ${nm} (key ${PADKEY[k]})" title="Play ${nm} (key ${PADKEY[k]})"></button>
+      <button class="trig" data-ring="${k}" aria-label="Play ${nm} (key ${PK()[k]})" title="Play ${nm} (key ${PK()[k]})"></button>
       <div class="info"><button class="nmb" data-ring="${k}" aria-expanded="${S.open===k}" aria-label="${nm} options, ${RING_NAMES[k]}" title="Options · drag to another corner to swap rings"><span class="nm">${nm}</span>${CARET}</button>
       ${ctlRow(t,i,nm)}
       </div>
@@ -933,10 +971,10 @@ function layout(){
     el.style.left=(k===0||k===3?0:W-el.offsetWidth)+'px';el.style.top=(k<2?0:H-el.offsetHeight)+'px'}
   placePop();placeTempo();
 }
-let lastW=0;new ResizeObserver(()=>{if(wb.clientWidth!==lastW){lastW=wb.clientWidth;layout()}}).observe(wb);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
-addEventListener('rw-relayout',()=>layout());
-addEventListener('pagehide',()=>flushSave());
+PW(()=>{let lastW=0;const el=wb,me=CUR;new ResizeObserver(()=>{if(el.clientWidth!==lastW){lastW=el.clientWidth;inW(me,layout)}}).observe(el)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>eachW(layout,true));
+addEventListener('rw-relayout',()=>eachW(layout,true));
+addEventListener('pagehide',()=>eachW(flushSave,true));
 /* tempo column: centred in the gutter left of the wheel (or at the edge on narrow screens);
    the Tap pad sits halfway between the wheel centre and the lower pad, the slider runs up from it */
 function placeTempo(){
@@ -949,6 +987,7 @@ function placeTempo(){
   const clrY=2*cy-tapY,clr=$('clearBtn'),cr=clr?clr.offsetHeight/2:0;
   const top=Math.max(overlaps?up.bottom+14:up.y,clrY+cr+gap);
   if(clr){clr.style.left=f(x+cw/2-cr)+'px';clr.style.top=f(wt+clrY-cr)+'px'}
+  if(CUR)return;
   sl.style.height=Math.max(60,Math.round(tapY-tapR-gap-top))+'px';
   col.style.left=f(x)+'px';col.style.top=f(wt+top)+'px';
   /* the petals switch mirrors the Tap pad through the wheel centre */
@@ -1021,7 +1060,7 @@ function recordHit(t,vel,sk=0){
   changed();
   setStatus(`Recorded <b>${esc(trackName(t))}${t.cx?' · '+esc(t.cx.labels[sk]):''}</b> · beat ${(mod(at,BPB)+1).toFixed(2)} · ${isQ(t)?'quantized':'free'}`);
 }
-corners.addEventListener('pointerdown',e=>{if(e.button>0)return;
+PWL(()=>corners,'pointerdown',e=>{if(e.button>0)return;
   const pad=e.target.closest('.trig');
   if(pad){e.preventDefault();
     if(S.deep>=0){const t=S.tracks[S.deep],k=+pad.dataset.sub;if(t&&t.cx&&k<t.cx.subs.length){selectSub(k);hit(t,padVel(e,pad),k)}return}
@@ -1033,7 +1072,7 @@ corners.addEventListener('pointerdown',e=>{if(e.button>0)return;
   if(S.deep>=0){selectSub(+b.dataset.sub);return}
   if(b.closest('.cl').classList.contains('empty')){addTrackAt(+b.dataset.ring);return}
   cd={b,cl:b.closest('.cl'),ring:+b.dataset.ring,x0:e.clientX,y0:e.clientY,moved:false,id:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(_){}});
-corners.addEventListener('pointermove',e=>{
+PWL(()=>corners,'pointermove',e=>{
   if(sd&&e.pointerId===sd.id){const n=Math.round((sd.y0-e.clientY)/16);if(n)sd.moved=true;subStep(sd.sub,sd.t,sd.i0+n,sd);return}
   if(!cd||e.pointerId!==cd.id)return;const dx=e.clientX-cd.x0,dy=e.clientY-cd.y0;
   if(!cd.moved&&Math.hypot(dx,dy)<6)return;cd.moved=true;cd.cl.classList.add('dragging');cd.cl.style.transform=`translate(${dx}px,${dy}px)`;
@@ -1045,9 +1084,9 @@ function endCorner(e,cancel){
   if(c.moved){const k=cornerAt(e.clientX,e.clientY);if(k!==c.ring)moveRing(c.ring,k);else renderCorners();return}
   toggleCorner(c.ring);
 }
-corners.addEventListener('pointerup',e=>endCorner(e,false));
-corners.addEventListener('pointercancel',e=>endCorner(e,true));
-corners.addEventListener('click',e=>{
+PWL(()=>corners,'pointerup',e=>endCorner(e,false));
+PWL(()=>corners,'pointercancel',e=>endCorner(e,true));
+PWL(()=>corners,'click',e=>{
   const b=e.target.closest('.ctl button');
   if(b){const t=clTrack(b),i=S.tracks.indexOf(t),act=b.dataset.act;ctx.resume();
     if(act==='solo'){if(t.cx&&S.adv){if(S.deep===i)exitDeep();else enterDeep(i);return}S.solo=S.solo===i?-1:i;renderCorners();renderWheel();return}
@@ -1055,11 +1094,11 @@ corners.addEventListener('click',e=>{
   if(e.detail!==0)return;
   const pad=e.target.closest('.trig');if(pad){if(S.deep>=0){const k=+pad.dataset.sub;selectSub(k);hit(S.tracks[S.deep],.85,k);return}const t=trackAtRing(+pad.dataset.ring);if(t)hit(t,.85);else addTrackAt(+pad.dataset.ring);return}
   const n=e.target.closest('.nmb');if(n){if(S.deep>=0){selectSub(+n.dataset.sub);return}toggleCorner(+n.dataset.ring)}});
-corners.addEventListener('wheel',e=>{const sub=e.target.closest('.sub');if(!sub)return;e.preventDefault();const t=clTrack(sub);subStep(sub,t,gridIdx(t.grid)+(e.deltaY<0?1:-1),null)},{passive:false});
-corners.addEventListener('keydown',e=>{const sub=e.target.closest('.sub');if(!sub)return;const t=clTrack(sub),d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
+PWL(()=>corners,'wheel',e=>{const sub=e.target.closest('.sub');if(!sub)return;e.preventDefault();const t=clTrack(sub);subStep(sub,t,gridIdx(t.grid)+(e.deltaY<0?1:-1),null)},{passive:false});
+PWL(()=>corners,'keydown',e=>{const sub=e.target.closest('.sub');if(!sub)return;const t=clTrack(sub),d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
   if(d){e.preventDefault();e.stopPropagation();subStep(sub,t,gridIdx(t.grid)+d,null)}});
 let fileTrack=null;
-pop.addEventListener('click',e=>{
+PWL(()=>pop,'click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
   const t=trackAtRing(S.open);if(!t)return;const i=S.tracks.indexOf(t),act=b.dataset.act;
   if(act==='close'){S.open=-1;renderCorners();renderPop();return}
@@ -1072,19 +1111,19 @@ pop.addEventListener('click',e=>{
   else if(act==='remove'){S.tracks.splice(i,1);S.sel=0;S.open=-1;S.deep=-1;if(S.solo===i)S.solo=-1;else if(S.solo>i)S.solo--}
   renderTracks();changed();
 });
-pop.addEventListener('pointerdown',e=>{if(e.target.dataset.act==='custom')pushUndo()});
+PWL(()=>pop,'pointerdown',e=>{if(e.target.dataset.act==='custom')pushUndo()});
 /* transpose and volume: one undo step per gesture; the pitch-shifted sounds are rendered when the slider is released */
 let rngUndo=false;
 function rngSet(t,act,v){if(!rngUndo){pushUndo();rngUndo=true}
   if(act==='semi'){t.semi=v;$('semiOut').textContent=semiLabel(v)}else{t.vol=v/100;$('volOut').textContent=v+'%'}scheduleSave()}
 function rngDone(t,act){rngUndo=false;if(act==='semi')pruneShift();
-  if(act==='semi'&&t.semi){setStatus(`Transposing <b>${esc(trackName(t))}</b> ${semiLabel(t.semi)}…`);prepTrack(t).then(()=>{if(S.open===t.ring)hit(t,.8,S.deep>=0?S.deepSub:0);setStatus(`<b>${esc(trackName(t))}</b> transposed ${semiLabel(t.semi)}.`)},()=>{shiftWarned=true;setStatus('<span class="w">The pitch-shift engine could not be loaded (offline?). Sounds play at their original pitch.</span>')})}
+  if(act==='semi'&&t.semi){setStatus(`Transposing <b>${esc(trackName(t))}</b> ${semiLabel(t.semi)}…`);const me=CUR;prepTrack(t).then(()=>inW(me,()=>{if(S.open===t.ring)hit(t,.8,S.deep>=0?S.deepSub:0);setStatus(`<b>${esc(trackName(t))}</b> transposed ${semiLabel(t.semi)}.`)}),()=>{shiftWarned=true;setStatus('<span class="w">The pitch-shift engine could not be loaded (offline?). Sounds play at their original pitch.</span>')})}
   else{ctx.resume();trigger(trackSounds(t)[0],.8,ctx.currentTime,t,false,!!t.cx)}}
-pop.addEventListener('dblclick',e=>{const act=e.target.dataset.act;if(act!=='semi'&&act!=='vol')return;const t=trackAtRing(S.open);if(!t)return;const v=act==='semi'?0:100;e.target.value=v;rngSet(t,act,v);rngDone(t,act)});
-pop.addEventListener('input',e=>{const act=e.target.dataset.act;if(act==='semi'||act==='vol'){const t=trackAtRing(S.open);if(t)rngSet(t,act,+e.target.value);return}
+PWL(()=>pop,'dblclick',e=>{const act=e.target.dataset.act;if(act!=='semi'&&act!=='vol')return;const t=trackAtRing(S.open);if(!t)return;const v=act==='semi'?0:100;e.target.value=v;rngSet(t,act,v);rngDone(t,act)});
+PWL(()=>pop,'input',e=>{const act=e.target.dataset.act;if(act==='semi'||act==='vol'){const t=trackAtRing(S.open);if(t)rngSet(t,act,+e.target.value);return}
   if(act!=='custom')return;const t=trackAtRing(S.open);if(!t||!isHex(e.target.value))return;t.c=e.target.value.toLowerCase();pop.style.setProperty('--tc',t.c);
   pop.querySelectorAll('[data-act=color]').forEach(s=>s.setAttribute('aria-pressed',s.dataset.col===t.c));renderCorners();changed()});
-pop.addEventListener('change',e=>{const t=trackAtRing(S.open);if(!t)return;const act=e.target.dataset.act;
+PWL(()=>pop,'change',e=>{const t=trackAtRing(S.open);if(!t)return;const act=e.target.dataset.act;
   if(act==='semi'||act==='vol'){rngDone(t,act);return}
 });
 function setSample(t,v){pushUndo();
@@ -1099,13 +1138,13 @@ async function addCustomSample(name,raw){
   idb.put(k,raw).catch(()=>{});
   return k;
 }
-async function loadSampleFile(file,t){
-  try{const raw=await file.arrayBuffer();const k=await addCustomSample(file.name.replace(/\.[^.]+$/,''),raw);
+async function loadSampleFile(file,t){const me=CUR;
+  try{const raw=await file.arrayBuffer();const k=await addCustomSample(file.name.replace(/\.[^.]+$/,''),raw);use(me);
     pushUndo();delete t.cx;t.steps.forEach(s=>delete s.sub);t.sample=k;renderTracks();changed();ctx.resume();prepTrack(t).catch(()=>{}).then(()=>trigger(k,.8,ctx.currentTime,t));
     setStatus(`Loaded <b>${esc(k)}</b> (${lib[k].buffer.duration.toFixed(2)} s) on the ${RING_NAMES[t.ring]}.`)}
   catch(err){setStatus('<span class="w">Could not decode that file. Try WAV, MP3, OGG or M4A.</span>')}
 }
-$('sampleIn').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file&&fileTrack)loadSampleFile(file,fileTrack)};
+$('sampleIn').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file&&fileTrack){const t=fileTrack;inW(wheelOf(t),()=>loadSampleFile(file,t))}};
 
 /* ---------- feel ---------- */
 function syncFeel(){}
@@ -1185,7 +1224,7 @@ function openSub(row,focusFirst){if(!im)return;const g=im.model.entries[+row.dat
     im.root.querySelector('.mi:not(.back)')?.focus();return}
   im.sub=sub;row.setAttribute('aria-expanded','true');if(focusFirst)sub.querySelector('.mi')?.focus()}
 function imBack(){if(!im)return;im.root.innerHTML=imRootHtml(im.model);im.root.querySelector('.grp')?.focus()}
-function imPick(v){const t=im&&im.t;closeInstMenu(true);if(t&&v&&v!==(t.cx?'cx:'+t.cx.name:t.sample))setSample(t,v)}
+function imPick(v){const t=im&&im.t;closeInstMenu(true);if(t&&v&&v!==(t.cx?'cx:'+t.cx.name:t.sample))inW(wheelOf(t),()=>setSample(t,v))}
 document.addEventListener('click',e=>{if(!im)return;const row=e.target.closest('.imenu .mi');if(!row)return;
   if(row.dataset.back)imBack();else if(row.dataset.g!=null)openSub(row,true);else imPick(row.dataset.v)});
 document.addEventListener('pointerover',e=>{if(!im||e.pointerType!=='mouse')return;const row=e.target.closest('.imenu .mi');if(!row||row.closest('.imenu')!==im.root)return;
@@ -1199,21 +1238,49 @@ document.addEventListener('keydown',e=>{if(!im)return;const row=e.target.closest
   else if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();if(menu===im.sub){const g=im.root.querySelector(`.grp[data-g="${im.sub.dataset.g}"]`);closeSub();g?.focus()}else if(im.root.querySelector('.back'))imBack()}
   else if(e.key==='Tab')closeInstMenu()},true);
 addEventListener('resize',()=>closeInstMenu());
-async function selectKit(name){const sel=$('kit');sel.disabled=true;setStatus(`Loading kit <b>${esc(name)}</b>…`);
-  try{const k=await ensureKit(name);pushUndo();S.kit=name;S.deep=-1;remapToKit(k,name);renderTracks();changed();setStatus(`Kit <b>${esc(name)}</b> · ${k.samples.length} samples. Each track got the closest matching sound; change any of them from its menu.`)}
+async function selectKit(name){const sel=$('kit'),me=CUR;sel.disabled=true;setStatus(`Loading kit <b>${esc(name)}</b>…`);
+  try{const k=await ensureKit(name);use(me);pushUndo();S.kit=name;S.deep=-1;remapToKit(k,name);renderTracks();changed();setStatus(`Kit <b>${esc(name)}</b> · ${k.samples.length} samples. Each track got the closest matching sound; change any of them from its menu.`)}
   catch(err){setStatus(`<span class="w">Could not load the kit “${esc(name)}”.</span>`)}
-  sel.disabled=false;renderKits()}
-$('kit').onchange=e=>selectKit(e.target.value);
+  use(me);sel.disabled=false;renderKits()}
+PW(()=>{$('kit').onchange=e=>selectKit(e.target.value);
 $('kitOpen').onclick=()=>$('kitIn').click();
-$('kitIn').onchange=async e=>{
+$('kitIn').onchange=async e=>{const me=CUR;
   const files=[...e.target.files].filter(x=>AUDIO_RE.test(x.name)||/^audio\//.test(x.type)).sort((a,b)=>natural(a.name,b.name));e.target.value='';
   if(!files.length){setStatus('<span class="w">No audio files in that folder.</span>');return}
   const name=(((files[0].webkitRelativePath||'').split('/')[0])||'My kit').slice(0,40);
   setStatus(`Loading <b>${esc(name)}</b>…`);const keys=[];
   for(const x of files.slice(0,64)){try{const raw=await x.arrayBuffer(),key=`${name}/${x.name.replace(/\.[^.]+$/,'')}`;lib[key]={buffer:await decode(raw.slice(0)),raw};idb.put(key,raw).catch(()=>{});keys.push(key)}catch(_){}}
-  if(!keys.length){setStatus('<span class="w">None of those files could be decoded. Try WAV, MP3, OGG or M4A.</span>');return}
+  use(me);if(!keys.length){setStatus('<span class="w">None of those files could be decoded. Try WAV, MP3, OGG or M4A.</span>');return}
   const prev=KITS.get(name),all=new Set([...(prev&&prev.source==='local'?prev.samples:[]),...keys]);
-  KITS.set(name,{source:'local',samples:[...all].sort(natural),loaded:true});renderKits();await selectKit(name)};
+  KITS.set(name,{source:'local',samples:[...all].sort(natural),loaded:true});renderKits();await selectKit(name)}});
+
+/* ---------- wheels ---------- */
+const PS=['tracks','rings','kit','name','sel','solo','open','deep','deepSub','active'];
+const WH=[{},{S:{tracks:[],rings:4,kit:BUILTIN,name:'',sel:0,solo:-1,open:-1,deep:-1,deepSub:0,active:-1},
+  svg:W2R.querySelector('#wheel'),sweep:W2R.querySelector('#sweep'),phg:W2R.querySelector('#phg'),pstr:W2R.querySelector('#pstr'),phead:W2R.querySelector('#phead'),notEl:NOT2,
+  corners:W2R.querySelector('#corners'),pop:W2R.querySelector('#pop'),wb:W2R.querySelector('#wheelbox'),stage:W2R.querySelector('#stage'),
+  stepEls:[],petalEls:[],drag:null,bloom:0,trigEls:[],cd:null,sd:null,slots:Array(NSLOTS).fill(null),queued:null,saveTimer:null,straight:true}];
+function use(w){if(w===CUR)return;const o=WH[CUR];o.S={};for(const k of PS)o.S[k]=S[k];
+  Object.assign(o,{svg,sweep,phg,pstr,phead,notEl,corners,pop,wb,stage,stepEls,petalEls,drag,bloom,trigEls,cd,sd,slots,queued,saveTimer,straight});
+  const n=WH[w];for(const k of PS)S[k]=n.S[k];
+  ({svg,sweep,phg,pstr,phead,notEl,corners,pop,wb,stage,stepEls,petalEls,drag,bloom,trigEls,cd,sd,slots,queued,saveTimer,straight}=n);CUR=w}
+function inW(w,fn){const p=CUR;use(w);try{return fn()}finally{use(p)}}
+let w2on=false;try{w2on=localStorage.getItem(W2KEY)==='1'}catch(_){}
+const activeW=()=>S.adv&&w2on?[0,1]:[0];
+/* run fn for each playing wheel (all: also a hidden wheel 2) */
+function eachW(fn,all){for(const w of (all?[0,1]:activeW()))inW(w,fn)}
+const wheelOf=t=>{let r=CUR;eachW(()=>{if(S.tracks.includes(t))r=CUR},true);return r};
+/* wheel 2 shows in Advanced once added; then both wheels' notation sits under it */
+function syncW2(){const on=activeW().includes(1);W2R.hidden=!on;notesBox.hidden=!on;document.body.classList.toggle('w2',on);
+  W1R.querySelector('#addW').hidden=!S.adv||on;
+  if(on){if(NOT1.parentNode!==notesBox.querySelector('.n1'))notesBox.querySelector('.n1').append(NOT1)}
+  else if(NOT1.parentNode!==NOT1_HOME)NOT1_HOME.insertBefore(NOT1,NOT1_NEXT);
+  if(on)inW(1,()=>{refreshAll();layout()});eachW(()=>{renderNotation();layout()},true)}
+W1R.querySelector('#addW').onclick=()=>{w2on=true;try{localStorage.setItem(W2KEY,'1')}catch(_){}syncW2();
+  setStatus('Wheel 2 added below: 4 more instruments with their own kit and pattern slots. Its pads play with keys U, I, J, K.');
+  W2R.scrollIntoView({behavior:'smooth',block:'start'})};
+W2R.querySelector('#remW').onclick=e=>confirmClick(e.currentTarget,'Sure? Click again',()=>{w2on=false;try{localStorage.setItem(W2KEY,'0')}catch(_){}
+  inW(1,()=>{flushSave();S.open=-1;S.deep=-1});syncW2();setStatus('Wheel 2 removed. Its patterns stay saved: add the second wheel again to bring them back.')});
 
 /* ---------- slots ---------- */
 const pmsg=t=>{$('pmsg').textContent=t;setStatus(esc(t))};
@@ -1226,7 +1293,7 @@ function renderSlots(){
   if(document.activeElement!==$('pname'))$('pname').value=S.name;
   $('pdel').disabled=S.active<0;
 }
-const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear (tap it twice) empties all rings; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "The number under the play button sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Drag the dot on the thin slider left of the wheel, tap Tap four times in time, or tap the BPM number to type a tempo.", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it."]}]};
+const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear (tap it twice) empties all rings; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "The number under the play button sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Drag the dot on the thin slider left of the wheel, tap Tap four times in time, or tap the BPM number to type a tempo.", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it.","+ Second wheel (next to the Kit menu) adds a wheel below for 4 more instruments, with its own kit and pattern slots; it plays in time with the first, and keys U, I, J, K play its pads."]}]};
 {const dlg=$('help'),btn=$('infoBtn');$('helpT').textContent=HELP.title;$('helpL').textContent=HELP.lead;
   for(const sec of HELP.sections){const el=document.createElement('section');if(sec.adv)el.className='adv';const h=document.createElement('h3');h.textContent=sec.h;const ul=document.createElement('ul');
     for(const t of sec.items){const li=document.createElement('li');li.textContent=t;ul.append(li)}el.append(h,ul);$('helpS').append(el)}
@@ -1238,14 +1305,14 @@ const HELP={"title": "How to play", "lead": "Each ring represents an instrument;
   dlg.addEventListener('keydown',e=>e.stopPropagation())}
 function setMode(adv){S.adv=adv;try{localStorage.setItem('rhythm-wheel.mode',adv?'advanced':'beginner')}catch(_){}
   document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='advanced')===adv)));
-  if(!adv&&S.deep>=0)S.deep=-1;renderCorners();renderPop();renderWheel();
+  eachW(()=>{if(!adv&&S.deep>=0)S.deep=-1;renderCorners();renderPop();renderWheel()},true);syncW2();
   setStatus(adv?'Advanced: complex instruments, played timing (dotted) on locked tracks, and Transpose and Volume in each track menu.':'Beginner: the essential sounds and controls, with one grid (Off, 2, 3 or 4 per beat) for all tracks; hits snap to it, and Off gives free timing. Switch to Advanced for complex instruments, transpose and volume.')}
 try{S.adv=localStorage.getItem('rhythm-wheel.mode')==='advanced'}catch(_){}
 document.querySelectorAll('.mode button').forEach(b=>{b.setAttribute('aria-pressed',String((b.dataset.mode==='advanced')===S.adv));b.onclick=()=>{if((b.dataset.mode==='advanced')!==S.adv)setMode(!S.adv)}});
-function setNotation(on){S.notation=on;notEl.hidden=!on;$('notBtn').setAttribute('aria-pressed',on);try{localStorage.setItem('rhythm-wheel.notation',on?'1':'0')}catch(_){}if(on)renderNotation()}
+function setNotation(on){S.notation=on;NOT1.hidden=NOT2.hidden=!on;$('notBtn').setAttribute('aria-pressed',on);try{localStorage.setItem('rhythm-wheel.notation',on?'1':'0')}catch(_){}if(on)eachW(renderNotation,true)}
 try{S.notation=localStorage.getItem('rhythm-wheel.notation')!=='0'}catch(_){S.notation=true}
 $('notBtn').onclick=()=>setNotation(!S.notation);setNotation(S.notation!==false);
-function setPetals(on){S.petals=on;$('petalBtn').setAttribute('aria-pressed',on);try{localStorage.setItem('rhythm-wheel.petals',on?'1':'0')}catch(_){}renderWheel()}
+function setPetals(on){S.petals=on;$('petalBtn').setAttribute('aria-pressed',on);try{localStorage.setItem('rhythm-wheel.petals',on?'1':'0')}catch(_){}eachW(renderWheel)}
 try{S.petals=localStorage.getItem('rhythm-wheel.petals')!=='0'}catch(_){}
 $('petalBtn').setAttribute('aria-pressed',S.petals);
 $('petalBtn').onclick=()=>setPetals(!S.petals);
@@ -1256,56 +1323,56 @@ function renderRingsSel(){const el=$('ringsSel');el.innerHTML=UPDN2+`<span>${S.r
 function setRings(n,gest){n=clamp(n,1,4);if(n===S.rings)return;if(!gest||!gest.pushed){pushUndo();if(gest)gest.pushed=true}S.rings=n;
   if(S.solo>=0&&!shown(S.tracks[S.solo]))S.solo=-1;if(S.deep>=0&&!shown(S.tracks[S.deep]))S.deep=-1;if(S.open>=n)S.open=-1;if(S.tracks[S.sel]&&!shown(S.tracks[S.sel]))S.sel=0;
   renderRingsSel();renderTracks();changed()}
-{const el=$('ringsSel');let g=null;
+PW(()=>{const el=$('ringsSel');let g=null;
   el.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();g={y0:e.clientY,n0:S.rings,id:e.pointerId,moved:false,pushed:false};el.classList.add('active');try{el.setPointerCapture(e.pointerId)}catch(_){}});
   el.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const d=Math.round((g.y0-e.clientY)/18);if(d)g.moved=true;setRings(g.n0+d,g)});
   const end=(e,cancel)=>{if(!g||e.pointerId!==g.id)return;const x=g;g=null;el.classList.remove('active');if(!x.moved&&!cancel)setRings(S.rings%4+1)};
   el.addEventListener('pointerup',e=>end(e,false));el.addEventListener('pointercancel',e=>end(e,true));
   el.addEventListener('wheel',e=>{e.preventDefault();setRings(S.rings+(e.deltaY<0?1:-1))},{passive:false});
-  el.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();e.stopPropagation();setRings(S.rings+d)}})}
+  el.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();e.stopPropagation();setRings(S.rings+d)}})});
 /* pattern panel open/closed is remembered */
-{const d=$('patPanel');let open=false;try{open=localStorage.getItem('rhythm-wheel.patternOpen')==='1'}catch(_){}d.open=open;
-  d.addEventListener('toggle',()=>{try{localStorage.setItem('rhythm-wheel.patternOpen',d.open?'1':'0')}catch(_){}})}
+PW(()=>{const d=$('patPanel'),K='rhythm-wheel.patternOpen'+(CUR?'.w2':'');let open=false;try{open=localStorage.getItem(K)==='1'}catch(_){}d.open=open;
+  d.addEventListener('toggle',()=>{try{localStorage.setItem(K,d.open?'1':'0')}catch(_){}})});
 function switchTo(i,keepTempo){flushSave();const bpm=S.bpm;applyPattern(clone(slots[i]));if(keepTempo)S.bpm=bpm;S.active=i;queued=null;resetHist();persist();refreshAll()}
 function loadSlot(i){if(!slots[i])return;switchTo(i,false);pmsg(`Loaded slot ${i+1}.`)}
 function firstEmpty(){return slots.indexOf(null)}
 function storeInto(i,copy){flushSave();if(copy)S.name=(S.name+' copy').slice(0,40);slots[i]=snapshot();S.active=i;queued=null;persist();renderSlots()}
-$('slots').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i;ctx.resume();
+PW(()=>{$('slots').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i;ctx.resume();
   if(!slots[i]){storeInto(i,S.active>=0);pmsg(`Saved to slot ${i+1}.`);return}
   if(S.playing){if(i===S.active){queued=null}else queued=queued===i?null:i;renderSlots();prepAll();return}
   if(i!==S.active)loadSlot(i);
 };
-$('pname').oninput=e=>{S.name=e.target.value.slice(0,40);scheduleSave();$('slotname').innerHTML=S.active>=0?`Slot ${S.active+1} · <b>${esc(S.name)}</b>`:`<b>${esc(S.name)}</b> · not in a slot yet`};
+$('pname').oninput=e=>{S.name=e.target.value.slice(0,40);scheduleSave();$('slotname').innerHTML=S.active>=0?`Slot ${S.active+1} · <b>${esc(S.name)}</b>`:`<b>${esc(S.name)}</b> · not in a slot yet`}});
 $('undo').onclick=undo;$('redo').onclick=redo;
-{const cb=$('clearBtn');let tm=null;const disarm=()=>{clearTimeout(tm);cb.classList.remove('armed');cb.textContent='Clear'};
+PW(()=>{const cb=$('clearBtn');let tm=null;const disarm=()=>{clearTimeout(tm);cb.classList.remove('armed');cb.textContent='Clear'};
   cb.onclick=()=>{ctx.resume();
     if(!cb.classList.contains('armed')){cb.classList.add('armed');cb.textContent='Sure?';setStatus('Tap <b>Clear</b> again to remove every step of all instruments. Undo brings them back.');clearTimeout(tm);tm=setTimeout(disarm,3000);return}
     disarm();if(!S.tracks.some(t=>t.steps.length)){setStatus('Nothing to clear.');return}
-    pushUndo();S.tracks.forEach(t=>t.steps=[]);changed();setStatus('All steps cleared. Undo brings them back.')}}
-$('pnew').onclick=async()=>{const i=firstEmpty();if(i<0)return pmsg('All 8 slots are full. Remove one first.');flushSave();
+    pushUndo();S.tracks.forEach(t=>t.steps=[]);changed();setStatus('All steps cleared. Undo brings them back.')}});
+PW(()=>{$('pnew').onclick=async()=>{const i=firstEmpty(),me=CUR;if(i<0)return pmsg('All 8 slots are full. Remove one first.');flushSave();
   if(KITS.has(DEF_KIT))try{await ensureKit(DEF_KIT)}catch(_){}
-  applyPattern(defaultPattern(`Pattern ${i+1}`,S.bpm));S.solo=-1;slots[i]=snapshot();S.active=i;resetHist();persist();refreshAll();pmsg(`New pattern in slot ${i+1}.`)};
+  use(me);applyPattern(defaultPattern(`Pattern ${i+1}`,S.bpm));S.solo=-1;slots[i]=snapshot();S.active=i;resetHist();persist();refreshAll();pmsg(`New pattern in slot ${i+1}.`)};
 $('pdup').onclick=()=>{const i=firstEmpty();if(i<0)return pmsg('All 8 slots are full. Remove one first.');storeInto(i,true);pmsg(`Duplicated to slot ${i+1}.`)};
-$('pdel').onclick=e=>{if(S.active<0)return;confirmClick(e.target,'Remove? Click again',()=>{const i=S.active;clearTimeout(saveTimer);saveTimer=null;slots[i]=null;S.active=-1;if(queued===i)queued=null;persist();renderSlots();pmsg(`Slot ${i+1} emptied. The pattern stays on the wheel until you load another.`)})};
+$('pdel').onclick=e=>{if(S.active<0)return;confirmClick(e.target,'Remove? Click again',()=>{const i=S.active;clearTimeout(saveTimer);saveTimer=null;slots[i]=null;S.active=-1;if(queued===i)queued=null;persist();renderSlots();pmsg(`Slot ${i+1} emptied. The pattern stays on the wheel until you load another.`)})}});
 
 /* ---------- share link, export, import, drop ---------- */
 function encodeLink(p){const o={v:3,n:p.name,k:p.kit,r:p.rings,b:p.bpm,t:p.tracks.map(t=>[t.sample,t.grid,t.locked?1:0,t.muted?1:0,t.color,t.steps.flatMap(s=>[+s.pos.toFixed(4),+s.vel.toFixed(2),s.sub||0]),t.ring,t.group?1:0,t.cx?[t.cx.name,t.cx.subs,t.cx.labels]:0,t.semi||0,+(t.vol??1).toFixed(2)])};
   return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function decodeLink(code){const o=JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g,'+').replace(/_/g,'/')))));
   return{name:o.n||'Shared pattern',kit:o.k,rings:o.r,bpm:o.b,tracks:(o.t||[]).map(a=>{const st=[],n=o.v>=3?3:2;const fl=Array.isArray(a[5])?a[5]:[];for(let i=0;i+n-1<fl.length;i+=n)st.push({bar:0,pos:fl[i],vel:fl[i+1],...(n===3&&fl[i+2]?{sub:fl[i+2]}:{})});const c=Array.isArray(a[8])?{name:a[8][0],subs:a[8][1],labels:a[8][2]}:null;return{...(c?{cx:c}:{}),sample:a[0],grid:a[1],locked:!!a[2],muted:!!a[3],color:a[4],steps:st,ring:a[6],group:!!a[7],semi:a[9]||0,vol:a[10]??1}})}}
-async function importPattern(o,label){
+async function importPattern(o,label){const me=CUR;
   for(const [n,b64] of Object.entries(o.samples||{})){if(lib[n]||typeof b64!=='string')continue;
     try{const raw=b642ab(b64),i=n.indexOf('/');
       if(i>0){const kn=n.slice(0,i).slice(0,40),key=kn+n.slice(i);lib[key]={buffer:await decode(raw.slice(0)),raw};idb.put(key,raw).catch(()=>{});
         if(!KITS.has(kn))KITS.set(kn,{source:'local',samples:[],loaded:true});const K=KITS.get(kn);if(K.source==='local'&&!K.samples.includes(key))K.samples.push(key)}
       else await addCustomSample(n,raw)}catch(_){}}
-  const p=sanitize(o),i=firstEmpty();flushSave();
+  use(me);const p=sanitize(o),i=firstEmpty();flushSave();
   const missing=applyPattern(p);S.solo=-1;resetHist();
   if(i>=0){slots[i]=snapshot();S.active=i}else S.active=-1;
   queued=null;persist();refreshAll();
   pmsg(`${label} “${S.name}”${i>=0?` into slot ${i+1}`:', but all slots are full, so it is not saved yet'}.`+(missing.length?` Missing samples replaced: ${missing.join(', ')}.`:''));
 }
-$('plink').onclick=async()=>{flushSave();const p=snapshot();const url=location.href.split('#')[0]+'#p='+encodeLink(p);
+PW(()=>{$('plink').onclick=async()=>{flushSave();const p=snapshot();const url=location.href.split('#')[0]+'#p='+encodeLink(p);
   const custom=p.tracks.filter(t=>(t.cx?t.cx.subs:[t.sample]).some(x=>lib[x]&&lib[x].raw)).length;
   const note=custom?' Your own samples are not in the link; others will hear built-in sounds instead.':'';
   try{await navigator.clipboard.writeText(url);pmsg('Link copied.'+note)}catch(_){$('pjson').value=url;$('pbox').open=true;pmsg('Copy the link from the box below.'+note)}};
@@ -1316,11 +1383,11 @@ $('pexport').onclick=()=>{flushSave();const p=snapshot(),samples={};p.tracks.for
 async function importText(txt,label='Imported'){
   txt=txt.trim();
   try{const m=txt.match(/#p=([\w-]+)/);await importPattern(m?decodeLink(m[1]):JSON.parse(txt),m?'Opened shared':label)}catch(err){pmsg('Could not import: '+err.message)}}
-$('pimport').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(file)importText(await file.text())};
-$('ptext').onclick=()=>importText($('pjson').value);
+$('pimport').onchange=async e=>{const me=CUR,file=e.target.files[0];e.target.value='';if(file){const txt=await file.text();use(me);importText(txt)}};
+$('ptext').onclick=()=>importText($('pjson').value)});
 document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 document.addEventListener('drop',async e=>{const file=e.dataTransfer&&e.dataTransfer.files[0];if(!file)return;e.preventDefault();
-  if(/json$/i.test(file.type)||/\.json$/i.test(file.name))return importText(await file.text());
+  if(/json$/i.test(file.type)||/\.json$/i.test(file.name)){const me=CUR,txt=await file.text();use(me);return importText(txt)}
   if(/^audio\//.test(file.type)||/\.(wav|mp3|ogg|m4a|aac|flac|aif|aiff)$/i.test(file.name)){
     let t=null;const cl=e.target.closest&&e.target.closest('.cl');
     if(cl)t=trackAtRing(+cl.dataset.ring);
@@ -1336,14 +1403,15 @@ document.addEventListener('keydown',e=>{
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='Space'){if(e.target.tagName==='BUTTON'||(e.target.getAttribute('role')==='slider'))return;e.preventDefault();S.playing?stop():start()}
-  else if(PADKEYS[e.code]!=null){e.preventDefault();if(e.repeat)return;const k=PADKEYS[e.code];
-    if(S.deep>=0){const t=S.tracks[S.deep];if(t&&t.cx&&k<t.cx.subs.length){selectSub(k);hit(t,.85,k)}}
-    else if(k<S.rings){const t=trackAtRing(k);if(t)hit(t,.85)}}
+  else if(PADKEYS[e.code]!=null||(PADKEYS2[e.code]!=null&&activeW().includes(1))){e.preventDefault();if(e.repeat)return;const w=PADKEYS[e.code]!=null?0:1,k=w?PADKEYS2[e.code]:PADKEYS[e.code];
+    inW(w,()=>{if(S.deep>=0){const t=S.tracks[S.deep];if(t&&t.cx&&k<t.cx.subs.length){selectSub(k);hit(t,.85,k)}}
+    else if(k<S.rings){const t=trackAtRing(k);if(t)hit(t,.85)}})}
   else if(e.code==='KeyR'){ctx.resume();toggleRec()}
   else if(e.code==='KeyT'){tap()}
   else if(e.code==='KeyP'){setPetals(!S.petals)}
   else if(e.code==='KeyN'){setNotation(!S.notation)}
   else if(/^Digit[1-4]$/.test(e.code)&&+e.code.slice(5)<=BARS){S.viewBar=+e.code.slice(5)-1;renderBars();renderWheel()}});
+PWQ.forEach(fn=>{inW(0,fn);inW(1,fn)});
 (async()=>{
   await Promise.all(Object.keys(RECIPES).map(async n=>{lib[n]={buffer:await synth(n)}}));
   try{const all=await idb.all();for(const [k,raw] of Object.entries(all)){try{lib[k]={buffer:await decode(raw.slice(0)),raw}}catch(_){}}}catch(_){}
@@ -1373,6 +1441,15 @@ document.addEventListener('keydown',e=>{
   refreshAll();renderBars();syncPlay();setStatus(HINT);
   const m=location.hash.match(/^#p=([\w-]+)/);
   if(m){try{await importPattern(decodeLink(m[1]),'Opened shared');history.replaceState(null,'',location.pathname+location.search)}catch(_){pmsg('That shared link could not be read.')}}
+  /* wheel 2: its own slots, loaded even while hidden so adding it is instant */
+  {const saved2=read(KEY2);if(KITS.has(DEF_KIT))try{await ensureKit(DEF_KIT)}catch(_){}
+    use(1);
+    if(saved2&&Array.isArray(saved2.slots)){slots=Array.from({length:NSLOTS},(_,i)=>safe(saved2.slots[i]));S.active=slots[saved2.active]?saved2.active:slots.findIndex(Boolean)}
+    else{slots[0]=defaultPattern();S.active=0;persist()}
+    const p2=S.active>=0?slots[S.active]:null;
+    if(p2&&KITS.has(p2.kit))try{await ensureKit(p2.kit)}catch(_){}
+    use(1);applyPattern(clone(p2||defaultPattern()));resetHist();renderKits();renderSlots();renderRingsSel();use(0)}
+  syncW2();
   requestAnimationFrame(frame);
 })();
 }
