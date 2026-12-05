@@ -42,6 +42,20 @@ h1{margin:0;line-height:0}
 .hist button:focus-visible,#clearBtn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* clear all: round like Tap, mirrors the petals switch; first tap arms it, second clears */
 #clearBtn{position:absolute;left:0;top:0;z-index:4}
+/* Clear picker: covers the wheel box; a disc over the wheel holds one circle per instrument */
+.clrpick{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 35%,transparent);touch-action:manipulation}
+.cpdisc{width:90%;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.cpdisc p{margin:0;font-size:13px;color:var(--mute)}
+.cpgrid{display:grid;grid-template-columns:repeat(2,auto);gap:12px 22px}
+.cp{--tc:#888;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--tc);cursor:pointer;font:inherit;width:84px}
+.cp b{width:min(64px,15vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 16%,transparent);font:700 22px Comfortaa,system-ui,sans-serif;color:var(--ink)}
+.cp span{font-size:11px;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp:hover b{background:var(--tc);color:var(--bg)}
+.cp:focus-visible{outline:none}.cp:focus-visible b{outline:2px solid var(--ink);outline-offset:3px}
+.cp[disabled]{opacity:.35;cursor:default}.cp[disabled]:hover b{background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--ink)}
+.cp.gone{width:84px}
+.cl.ctlonly .cxn{font-weight:700;color:var(--tc);font-size:14px;padding:0 4px}
+#clearBtn.armed{z-index:7}
 #clearBtn.armed{border-color:var(--hot);color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}
 header p{margin:0;color:var(--mute);font-size:14px}
 h2{font-size:16px;margin:0 0 10px;font-weight:600}
@@ -319,7 +333,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
         <button id="tap" class="tappad" title="Tap at least 4 times (key T)">Tap</button>
         <div class="bpmbox"><output id="bpmOut" role="button" tabindex="0" aria-label="Tempo, tap to type a value" title="Tap to type a tempo (40–220)">96.0</output><input id="bpmIn" type="number" inputmode="decimal" min="40" max="220" step="0.1" aria-label="Tempo in BPM" hidden><span>BPM</span></div>
       </div>
-      <button id="clearBtn" class="tappad" aria-label="Clear all steps (tap twice)" title="Clear all steps: tap twice">Clear</button>
+      <button id="clearBtn" class="tappad" aria-label="Clear steps" title="Clear steps of one instrument or all">Clear</button>
       <button id="notBtn" class="iconsw" aria-pressed="true" aria-label="Notation" title="Notation on or off (N)"><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="none" stroke="currentColor" stroke-width="4"/><g fill="currentColor" stroke="currentColor" stroke-linecap="round"><path d="M-27 -17H27" fill="none" stroke-width="5.5"/><path d="M-21 -17V15M0 -17V12M21 -17V15" fill="none" stroke-width="4"/><ellipse cx="-26" cy="17" rx="9.6" ry="7.8" transform="rotate(-18 -26 17)" stroke="none"/><ellipse cx="16" cy="17" rx="9.6" ry="7.8" transform="rotate(-18 16 17)" stroke="none"/></g></svg></button>
       <button id="petalBtn" class="iconsw" aria-pressed="true" aria-label="Petals" title="Petals on or off (P)"><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="none" stroke="currentColor" stroke-width="4"/><path d="M0.2 0.3L0.5 2.0L1.7 6.4L3.9 12.5L7.4 19.7L9.9 24.2L14.2 31.0L18.2 36.2L24.2 42.4L24.8 42.6L23.9 38.3L22.2 33.1L19.7 27.2L15.6 19.3L11.2 12.5L7.6 7.7L3.9 3.4L0.7 0.4ZM-0.2 0.3L-0.5 0.3L-4.6 4.2L-7.2 7.3L-10.9 12.2L-15.0 18.5L-17.5 23.0L-21.4 31.3L-23.6 37.6L-24.8 42.9L-24.6 42.9L-20.5 38.8L-16.2 33.8L-13.7 30.3L-9.3 23.4L-5.4 15.9L-3.0 10.3L-0.7 3.4ZM49.5 -0.3L45.9 -1.5L41.0 -2.5L36.6 -3.2L30.5 -3.7L19.3 -3.7L13.3 -3.2L9.6 -2.5L9.1 -2.6L16.1 -5.6L21.8 -8.5L27.0 -11.5L31.9 -14.8L36.6 -18.5L42.3 -24.0L43.0 -24.8L43.0 -25.0L39.3 -24.2L33.2 -22.3L26.7 -19.5L19.7 -15.8L12.4 -11.1L8.8 -8.5L4.4 -4.8L1.3 -1.6L0.2 -0.3L-0.1 -0.3L-1.8 -2.3L-5.2 -5.6L-9.1 -8.7L-13.8 -12.2L-19.8 -15.9L-25.5 -18.9L-32.4 -22.0L-39.1 -24.2L-41.9 -24.9L-42.7 -24.9L-42.5 -24.2L-36.2 -18.3L-31.6 -14.7L-27.5 -11.9L-20.7 -7.9L-15.2 -5.2L-8.9 -2.6L-9.5 -2.5L-13.2 -3.2L-19.1 -3.7L-30.7 -3.7L-36.6 -3.2L-41.0 -2.5L-49.3 -0.4L-49.3 0.0L-45.5 1.2L-41.3 2.1L-34.6 3.0L-28.8 3.4L-20.9 3.4L-12.8 2.8L-6.6 1.7L-2.5 0.7L-0.3 -0.1L0.5 -0.1L2.1 0.5L7.9 2.0L14.0 2.9L20.7 3.4L29.2 3.4L34.8 3.0L41.4 2.1L47.1 0.8L49.5 0.0ZM-0.1 -49.5L-1.5 -44.9L-2.7 -38.7L-3.5 -30.6L-3.6 -23.3L-3.2 -16.0L-2.3 -9.1L-1.0 -3.3L-0.2 -0.8L0.2 -0.7L1.7 -5.6L3.0 -12.8L3.6 -20.7L3.6 -29.5L3.2 -35.0L2.3 -41.6L0.9 -47.7L0.2 -49.5Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></button><button id="jumpW" class="iconsw jumpw" aria-pressed="true" aria-label="Jump to wheel 2" title="Jump to wheel 2 (keeps the wheel centre where it is)" hidden><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="none" stroke="currentColor" stroke-width="4"/><text y="17" text-anchor="middle" font-size="48" font-weight="700" font-family="Comfortaa,system-ui,sans-serif" fill="currentColor">2</text></svg></button>
       <div class="wheelbox" id="wheelbox">
@@ -918,6 +932,7 @@ function frameW(k){
 function renderBars(){$('bars').innerHTML=Array.from({length:BARS},(_,b)=>`<button data-b="${b}" aria-pressed="${b===S.viewBar}" class="${S.playing&&b===lastPlayBar?'on':''}">${b+1}</button>`).join('')}
 $('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.viewBar=+b.dataset.b;if(S.playing)S.follow=$('follow').checked=false;renderBars();renderWheel()};
 $('follow').onchange=e=>S.follow=e.target.checked;
+const clrClose=[];
 function confirmClick(btn,label,fn){if(btn.dataset.armed){clearTimeout(+btn.dataset.armed);delete btn.dataset.armed;btn.textContent=btn.dataset.orig;fn();return}btn.dataset.orig=btn.textContent;btn.textContent=label;btn.dataset.armed=setTimeout(()=>{delete btn.dataset.armed;btn.textContent=btn.dataset.orig},3000)}
 $('copyBar').onclick=e=>confirmClick(e.target,'Replace other bars?',()=>{pushUndo();const vb=S.viewBar;S.tracks.forEach(t=>{const src=t.steps.filter(s=>s.bar===vb);t.steps=src.slice();for(let b=0;b<BARS;b++)if(b!==vb)src.forEach(s=>t.steps.push({...s,bar:b}))});changed()});
 
@@ -944,21 +959,32 @@ function ctlRow(t,i,nm){const cx=!!t.cx&&S.adv,inDeep=S.deep===i;
         <div class="sub" role="slider" tabindex="0" aria-label="Grid subdivision for ${nm}" aria-valuemin="0" aria-valuemax="${Math.max(...gridList())}" aria-valuenow="${t.grid}" aria-valuetext="${gridLabel(t.grid)} per beat" title="${S.adv?'Grid per beat: drag up or down':'Grid per beat for all tracks: drag up or down'}">${UPDN}<span>${gridLabel(t.grid)}</span></div>
       </div>`}
 /* sub-menu of a complex instrument: each corner is one of its sub-sounds; tap a pad (or its name) to choose it,
-   then tap the ring to place it, or play it live. The instrument's switches sit with the first corner. */
+   then tap the ring to place it, or play it live. The instrument's switches stay in the instrument's own corner. */
 function renderDeepCorners(){
-  const i=S.deep,t=S.tracks[i],nm=esc(trackName(t));
+  const i=S.deep,t=S.tracks[i],nm=esc(trackName(t)),home=t.ring<t.cx.subs.length?t.ring:-1;
   corners.innerHTML=t.cx.subs.map((key,k)=>{const lab=esc(t.cx.labels[k]);
     return`<div class="cl c${POS[k]} deep${k===S.deepSub?' picked':''}${t.muted?' muted':''}" data-corner="${POS[k]}" data-ring="${t.ring}" data-sub="${k}" style="--tc:${subColor(t,k)}">
       <button class="trig" data-sub="${k}" aria-label="${nm}: ${lab}, ${SUB_SYMS[subSym(t,k)]} (key ${PK()[k]})" title="${lab} (${SUB_SYMS[subSym(t,k)]}) · key ${PK()[k]}">${padSym(subSym(t,k))}</button>
       <div class="info"><button class="nmb" data-sub="${k}" aria-pressed="${k===S.deepSub}" title="Choose ${lab} for tapping on the ring"><span class="nm">${lab}</span></button>
-      ${k===0?ctlRow(t,i,nm):''}</div></div>`}).join('');
+      ${k===home?ctlRow(t,i,nm):''}</div></div>`}).join('')+
+    /* the instrument's switches stay in its own corner; when it has fewer sounds than that corner's number, they sit there alone */
+    (home<0?`<div class="cl c${POS[t.ring]} deep ctlonly${t.muted?' muted':''}" data-corner="${POS[t.ring]}" data-ring="${t.ring}" style="--tc:${t.c}"><div class="info"><span class="nm cxn">${nm}</span>${ctlRow(t,i,nm)}</div></div>`:'');
   trigEls=[0,1,2,3].map(k=>corners.querySelector(`.cl[data-sub="${k}"] .trig`));
   layout();
 }
 function selectSub(k){S.deepSub=k;corners.querySelectorAll('.cl.deep').forEach(el=>{const on=+el.dataset.sub===k;el.classList.toggle('picked',on);const b=el.querySelector('.nmb');if(b)b.setAttribute('aria-pressed',on)})}
 function enterDeep(i){const t=S.tracks[i];if(!t||!t.cx)return;S.deep=i;S.deepSub=0;S.solo=-1;S.open=-1;S.sel=i;renderCorners();renderPop();renderWheel();
-  setStatus(`<b>${esc(trackName(t))}</b>: tap a corner to choose a sound, then tap the ring to place it, or play the pads live. <span style="color:var(--mute)">Esc or the sounds button goes back.</span>`)}
+  setStatus(`<b>${esc(trackName(t))}</b>: tap a corner to choose a sound, then tap the ring to place it, or play the pads live. <span style="color:var(--mute)">Esc, the sounds button or a tap on empty background goes back.</span>`)}
 function exitDeep(){if(S.deep<0)return;S.deep=-1;renderCorners();renderWheel();setStatus(HINT)}
+/* a tap on empty background closes the complex-instrument menu: beside the app on a desktop, the empty corners on a phone,
+   or outside the outer ring. Taps on controls, the ring itself, menus and panels never do. */
+const KEEP_DEEP='button,a,input,select,textarea,label,summary,details,dialog,[role=slider],[role=group],[tabindex],.cl,.pop,.clrpick,#transport,.slots,.imenu,#patPanel,.wbar,.hist,.mode,.kitrow,#tempoCol';
+document.addEventListener('click',e=>{const tg=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement;if(!tg||!S.adv)return;
+  if(tg.closest(KEEP_DEEP))return;
+  const root=tg.closest('[data-w]'),ws=root?[+root.dataset.w]:activeW();
+  for(const w of ws)inW(w,()=>{if(S.deep<0)return;
+    const sv=tg.closest('svg');if(sv){if(sv!==svg)return;const r=svg.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<r.width*99/224+14)return}
+    exitDeep()})});
 function renderCorners(){
   if(S.adv&&S.deep>=0&&S.tracks[S.deep]&&S.tracks[S.deep].cx){renderDeepCorners();return}
   S.deep=-1;
@@ -1334,7 +1360,7 @@ function renderSlots(){
   if(document.activeElement!==$('pname'))$('pname').value=S.name;
   $('pdel').disabled=S.active<0;
 }
-const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear (tap it twice) empties all rings; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "Instruments, at the top next to undo, sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Drag the dot on the thin slider left of the wheel, tap Tap four times in time, or tap the BPM number to type a tempo.", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it.","Beats (top, after Instruments) sets 3 to 9 beats per turn for both wheels, for odd meters; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3.","+ Second wheel (next to the Kit menu) adds a wheel below for 4 more instruments, with its own kit and pattern slots; it plays in time with the first, and keys U, I, J, K play its pads."]}]};
+const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear opens numbered circles over the wheel: tap one to empty that instrument, or tap Clear again (now All) to empty every ring; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "Instruments, at the top next to undo, sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Drag the dot on the thin slider left of the wheel, tap Tap four times in time, or tap the BPM number to type a tempo.", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it.","Beats (top, after Instruments) sets 3 to 9 beats per turn for both wheels, for odd meters; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3.","+ Second wheel (next to the Kit menu) adds a wheel below for 4 more instruments, with its own kit and pattern slots; it plays in time with the first, and keys U, I, J, K play its pads."]}]};
 {const dlg=$('help'),btn=$('infoBtn');$('helpT').textContent=HELP.title;$('helpL').textContent=HELP.lead;
   for(const sec of HELP.sections){const el=document.createElement('section');if(sec.adv)el.className='adv';const h=document.createElement('h3');h.textContent=sec.h;const ul=document.createElement('ul');
     for(const t of sec.items){const li=document.createElement('li');li.textContent=t;ul.append(li)}el.append(h,ul);$('helpS').append(el)}
@@ -1400,11 +1426,28 @@ PW(()=>{$('slots').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;co
 };
 $('pname').oninput=e=>{S.name=e.target.value.slice(0,40);scheduleSave();$('slotname').innerHTML=S.active>=0?`Slot ${S.active+1} · <b>${esc(S.name)}</b>`:`<b>${esc(S.name)}</b> · not in a slot yet`}});
 $('undo').onclick=undo;$('redo').onclick=redo;
-PW(()=>{const cb=$('clearBtn');let tm=null;const disarm=()=>{clearTimeout(tm);cb.classList.remove('armed');cb.textContent='Clear'};
+/* Clear opens a picker over the wheel: one circle per instrument (1–4) clears that instrument, and the Clear
+   button itself turns into All. The layer covers the wheel and its corners, so no step is placed by accident. */
+PW(()=>{const cb=$('clearBtn'),box=$('wheelbox'),me=CUR,ov=document.createElement('div');ov.className='clrpick';ov.hidden=true;
+  ov.setAttribute('role','group');ov.setAttribute('aria-label','Choose what to clear');box.append(ov);
+  const close=()=>{if(ov.hidden)return;ov.hidden=true;cb.classList.remove('armed');cb.textContent='Clear';cb.setAttribute('aria-label','Clear steps');cb.title='Clear steps of one instrument or all'};
+  const open=()=>{const items=[0,1,2,3].slice(0,S.rings).map(k=>{const t=trackAtRing(k);if(!t)return`<span class="cp gone" aria-hidden="true"></span>`;
+      const nm=esc(trackName(t)),n=t.steps.length;
+      return`<button class="cp" data-ring="${k}" style="--tc:${t.c}"${n?'':' disabled'} aria-label="Clear ${nm}${n?'':' (empty)'}"><b>${k+1}</b><span>${nm}</span></button>`}).join('');
+    ov.innerHTML=`<div class="cpdisc"><p>Clear which instrument?</p><div class="cpgrid">${items}</div></div>`;
+    ov.hidden=false;cb.classList.add('armed');cb.textContent='All';cb.setAttribute('aria-label','Clear all instruments');cb.title='Clear every instrument on this wheel';
+    setStatus('Tap a numbered circle to clear that instrument, or <b>All</b> for every instrument. Tap outside or press Esc to cancel. Undo brings steps back.');
+    (ov.querySelector('.cp:not([disabled])')||cb).focus({preventScroll:true})};
+  clrClose[me]=close;
   cb.onclick=()=>{ctx.resume();
-    if(!cb.classList.contains('armed')){cb.classList.add('armed');cb.textContent='Sure?';setStatus('Tap <b>Clear</b> again to remove every step of all instruments. Undo brings them back.');clearTimeout(tm);tm=setTimeout(disarm,3000);return}
-    disarm();if(!S.tracks.some(t=>t.steps.length)){setStatus('Nothing to clear.');return}
-    pushUndo();S.tracks.forEach(t=>t.steps=[]);changed();setStatus('All steps cleared. Undo brings them back.')}});
+    if(ov.hidden){if(!S.tracks.some(t=>t.steps.length)){setStatus('Nothing to clear.');return}open();return}
+    close();pushUndo();S.tracks.forEach(t=>t.steps=[]);changed();setStatus('All steps cleared. Undo brings them back.')};
+  ov.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('.cp[data-ring]');
+    if(!b){close();setStatus(HINT);return}
+    const t=trackAtRing(+b.dataset.ring);close();if(!t||!t.steps.length)return;
+    pushUndo();t.steps=[];changed();setStatus(`<b>${esc(trackName(t))}</b> cleared. Undo brings it back.`)});
+  ov.addEventListener('pointerdown',e=>e.stopPropagation());
+  document.addEventListener('pointerdown',e=>{if(!ov.hidden&&!ov.contains(e.target)&&!cb.contains(e.target)){close();setStatus(HINT)}},true)});
 PW(()=>{$('pnew').onclick=async()=>{const i=firstEmpty(),me=CUR;if(i<0)return pmsg('All 8 slots are full. Remove one first.');flushSave();
   if(KITS.has(DEF_KIT))try{await ensureKit(DEF_KIT)}catch(_){}
   use(me);applyPattern(defaultPattern(`Pattern ${i+1}`,S.bpm));S.solo=-1;slots[i]=snapshot();S.active=i;resetHist();persist();refreshAll();pmsg(`New pattern in slot ${i+1}.`)};
@@ -1453,6 +1496,7 @@ document.addEventListener('drop',async e=>{const file=e.dataTransfer&&e.dataTran
 
 /* ---------- keys & boot ---------- */
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.querySelector('.clrpick:not([hidden])')){clrClose.forEach(f=>f&&f());setStatus(HINT);return}
   if(e.key==='Escape'&&S.open>=0){S.open=-1;renderCorners();renderPop();return}
   if(e.key==='Escape'&&S.deep>=0){exitDeep();return}
   if((e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA/.test(e.target.tagName)){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(k==='y'){e.preventDefault();redo();return}}
