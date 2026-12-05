@@ -54,7 +54,7 @@ h1{margin:0;line-height:0}
 .cp:focus-visible{outline:none}.cp:focus-visible b{outline:2px solid var(--ink);outline-offset:3px}
 .cp[disabled]{opacity:.35;cursor:default}.cp[disabled]:hover b{background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--ink)}
 .cp.gone{width:84px}
-.cl.ctlonly .cxn{font-weight:700;color:var(--tc);font-size:14px;padding:0 4px}
+.cl.nosub .trig{background:transparent;border:1.5px dashed #555863;cursor:default}
 #clearBtn.armed{z-index:7}
 #clearBtn.armed{border-color:var(--hot);color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}
 header p{margin:0;color:var(--mute);font-size:14px}
@@ -843,7 +843,7 @@ const PLAY_ICON='<svg width="20" height="20" viewBox="0 0 20 20"><path d="M6 3.5
 function setBPB(){const nb=S.adv?S.beats:4;if(nb===BPB)return;
   if(S.playing){const now=ctx.currentTime,b=beatAt(now),ahead=Math.max(0,lo-b),np=mod(mod(b,CYCLE),nb);anchorB=np;anchorT=now;lo=np+ahead;playStartB=np-nb}
   BPB=nb;CYCLE=BARS*BPB}
-function start(){ctx.resume();anchorT=ctx.currentTime+.06;anchorB=S.viewBar*BPB;playStartB=anchorB;lo=anchorB;S.playing=true;recUndo=false;tick();timer=setInterval(tick,25);syncPlay()}
+function start(){if(ctx.state!=='running')wakeAudio();clk.t=-1;anchorT=ctx.currentTime+.06;anchorB=S.viewBar*BPB;playStartB=anchorB;lo=anchorB;S.playing=true;recUndo=false;tick();timer=setInterval(tick,25);syncPlay()}
 function stop(){clearInterval(timer);S.playing=false;const now=ctx.currentTime;pending.forEach(r=>{if(r.when>now)try{r.src.stop()}catch(_){}});
   lastPlayBar=-1;eachW(()=>{phg.setAttribute('opacity',0);sweep.style.opacity=0;notationPlayhead(0,0);trigEls.forEach(el=>el&&el.style.setProperty('--hit',0));
   if(queued!==null){const q=queued;queued=null;loadSlot(q)}else renderWheel()},true);
@@ -890,11 +890,27 @@ $('tap').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preve
   inp.addEventListener('blur',()=>close(true))}
 
 let lastFrame=0;
+/* the loop re-queues itself first, so one failing frame can never stop the playhead for good */
+let frameErr=0,clk={t:-1,at:0,tries:0};
 function frame(now){
-  const k=1-Math.exp(-(Math.min(now-lastFrame,50)||16)/70);lastFrame=now;
-  eachW(()=>frameW(k));
   requestAnimationFrame(frame);
+  const k=1-Math.exp(-(Math.min(now-lastFrame,50)||16)/70);lastFrame=now;
+  for(const w of [0,1]){if(w&&!activeW().includes(1))continue;try{inW(w,()=>frameW(k))}catch(e){if(frameErr++<3)console.error(e)}}
+  watchClock(now);
 }
+/* the playhead follows the audio clock. Phones (and some desktop browsers) can pause the audio engine, after a call,
+   another app taking the sound, or a locked screen, and then the clock stops. Try to wake it; if it stays stuck, stop
+   cleanly so the next tap on Play (a real tap, which the browser accepts) starts it again. */
+function wakeAudio(){try{if(ctx.state==='interrupted'||ctx.state==='suspended')(ctx.state==='interrupted'?ctx.suspend().catch(()=>{}):Promise.resolve()).then(()=>ctx.resume()).catch(()=>{})}catch(_){}}
+function watchClock(now){
+  if(!S.playing||document.hidden){clk.t=-1;clk.tries=0;return}
+  const t=ctx.currentTime;if(t!==clk.t){clk.t=t;clk.at=now;clk.tries=0;return}
+  const idle=now-clk.at;
+  if(idle>600&&clk.tries===0){clk.tries=1;wakeAudio()}
+  else if(idle>2500&&clk.tries===1){clk.tries=2;stop();setStatus('The browser paused the sound. Tap <b>Play</b> to start again.')}
+}
+try{ctx.addEventListener('statechange',()=>{if(S.playing&&!document.hidden&&ctx.state!=='running')wakeAudio()})}catch(_){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx.state!=='running')wakeAudio()});
 function frameW(k){
   let moving=false;
   S.tracks.forEach((t,i)=>{const d=dispOf(t,i),tg=target(t,i);
@@ -961,14 +977,16 @@ function ctlRow(t,i,nm){const cx=!!t.cx&&S.adv,inDeep=S.deep===i;
 /* sub-menu of a complex instrument: each corner is one of its sub-sounds; tap a pad (or its name) to choose it,
    then tap the ring to place it, or play it live. The instrument's switches stay in the instrument's own corner. */
 function renderDeepCorners(){
-  const i=S.deep,t=S.tracks[i],nm=esc(trackName(t)),home=t.ring<t.cx.subs.length?t.ring:-1;
+  const i=S.deep,t=S.tracks[i],nm=esc(trackName(t)),home=t.ring;
   corners.innerHTML=t.cx.subs.map((key,k)=>{const lab=esc(t.cx.labels[k]);
     return`<div class="cl c${POS[k]} deep${k===S.deepSub?' picked':''}${t.muted?' muted':''}" data-corner="${POS[k]}" data-ring="${t.ring}" data-sub="${k}" style="--tc:${subColor(t,k)}">
       <button class="trig" data-sub="${k}" aria-label="${nm}: ${lab}, ${SUB_SYMS[subSym(t,k)]} (key ${PK()[k]})" title="${lab} (${SUB_SYMS[subSym(t,k)]}) · key ${PK()[k]}">${padSym(subSym(t,k))}</button>
       <div class="info"><button class="nmb" data-sub="${k}" aria-pressed="${k===S.deepSub}" title="Choose ${lab} for tapping on the ring"><span class="nm">${lab}</span></button>
       ${k===home?ctlRow(t,i,nm):''}</div></div>`}).join('')+
-    /* the instrument's switches stay in its own corner; when it has fewer sounds than that corner's number, they sit there alone */
-    (home<0?`<div class="cl c${POS[t.ring]} deep ctlonly${t.muted?' muted':''}" data-corner="${POS[t.ring]}" data-ring="${t.ring}" style="--tc:${t.c}"><div class="info"><span class="nm cxn">${nm}</span>${ctlRow(t,i,nm)}</div></div>`:'');
+    /* corners without a sound keep a dashed empty circle, so every corner keeps its shape; the instrument's switches
+       always stay in its own corner, next to that circle when the instrument has fewer sounds than the corner's number */
+    [0,1,2,3].slice(t.cx.subs.length).map(k=>`<div class="cl c${POS[k]} deep nosub${t.muted?' muted':''}" data-corner="${POS[k]}" data-ring="${t.ring}" data-sub="${k}" style="--tc:${t.c}">
+      <span class="trig" aria-hidden="true"></span><div class="info">${k===home?ctlRow(t,i,nm):''}</div></div>`).join('');
   trigEls=[0,1,2,3].map(k=>corners.querySelector(`.cl[data-sub="${k}"] .trig`));
   layout();
 }
@@ -980,7 +998,7 @@ function exitDeep(){if(S.deep<0)return;S.deep=-1;renderCorners();renderWheel();s
    or outside the outer ring. Taps on controls, the ring itself, menus and panels never do. */
 const KEEP_DEEP='button,a,input,select,textarea,label,summary,details,dialog,[role=slider],[role=group],[tabindex],.cl,.pop,.clrpick,#transport,.slots,.imenu,#patPanel,.wbar,.hist,.mode,.kitrow,#tempoCol';
 document.addEventListener('click',e=>{const tg=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement;if(!tg||!S.adv)return;
-  if(tg.closest(KEEP_DEEP))return;
+  if(tg.closest(KEEP_DEEP)&&!(tg.closest('.cl.nosub')&&!tg.closest('.ctl')))return;
   const root=tg.closest('[data-w]'),ws=root?[+root.dataset.w]:activeW();
   for(const w of ws)inW(w,()=>{if(S.deep<0)return;
     const sv=tg.closest('svg');if(sv){if(sv!==svg)return;const r=svg.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<r.width*99/224+14)return}
