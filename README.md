@@ -10,7 +10,8 @@ Open `index.html` in a browser. There is no build step, no server, and no depend
 - **Velocity:** hold a step and drag up or down.
 - **Nudge:** hold a step and drag sideways (only when the track is unlocked).
 - **Remove:** tap a step without dragging.
-- **Play / stop:** the ▶ button in the middle of the wheel, the one in the transport panel, or the space bar. **Tap tempo:** the Tap button or the T key (4 taps minimum, one decimal).
+- **Play / stop:** the ▶ button in the floating bar at the bottom, or the space bar.
+- **Tempo:** the round button left of the wheel shows the tempo in BPM. Tapping it opens the tempo pop-up with the slider, a number field (40–220, one decimal; Enter or leaving the field applies it) and the **Tap** button (4 taps minimum). The T key taps the tempo anytime. Esc, a tap outside or the tempo button closes the pop-up.
 - **Undo:** Ctrl/Cmd + Z.
 
 ## Beginner and Advanced

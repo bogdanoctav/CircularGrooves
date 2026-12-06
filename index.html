@@ -142,7 +142,7 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .iconsw[aria-pressed=true]{color:var(--ink)}
 .iconsw svg{display:block;width:100%;height:100%}
 .iconsw:focus-visible,#ringsSel:focus-visible,#tempoSl:focus-visible,.tappad:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-/* tempo: a thin vertical slider left of the wheel, tap pad and readout below */
+/* tempo: a round button left of the wheel shows the tempo and opens the tempo pop-up (slider, number, Tap) */
 .stagerow{position:relative}
 .stagerow .wheelbox{margin:0 auto}
 #tempoCol{position:absolute;left:0;top:0;z-index:4;width:58px;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -156,6 +156,19 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .tappad{width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 12px Comfortaa,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;padding:0}
 .tappad.flash{background:var(--ink);color:var(--bg)}
 .bpmbox{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+/* the tempo button by the wheel shows the tempo; tapping it opens the tempo pop-up (slider, number, Tap) */
+#tempoBtn{width:62px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+#tempoBtn b{font:600 15px "JetBrains Mono",monospace}
+#tempoBtn small{font:700 9px Comfortaa,system-ui,sans-serif;color:var(--mute);letter-spacing:.04em}
+#tempoBtn[aria-expanded=true]{background:var(--ink);color:var(--bg)}#tempoBtn[aria-expanded=true] small{color:var(--bg)}
+.tempopop{position:absolute;z-index:8;display:flex;gap:14px;align-items:stretch;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.5)}
+.tempopop #tempoSl{height:170px}
+.tpside{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px}
+.tpnum{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tpnum span{color:var(--mute);font-size:11px;letter-spacing:.04em}
+.tempopop #bpmIn{width:78px;font-size:18px;padding:6px 4px}
+.tempopop .tappad{width:58px;height:58px;font-size:13px}
+.tphint{margin:0;font-size:11px;color:var(--mute)}
 .bpmbox output{font:600 15px "JetBrains Mono",monospace;cursor:text;border-radius:5px;padding:1px 3px}
 .bpmbox output:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .bpmbox output:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -321,7 +334,7 @@ body.w2 .wbar .wname{display:inline}
 .hint{margin:10px 0 0;color:var(--mute);font-size:13px}
 .msg{margin:6px 0 0;color:var(--ink);font-size:13px;min-height:1.2em}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
-@media(max-width:600px){#tempoCol{width:46px}.tappad,.iconsw{width:44px;height:44px;font-size:11px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
+@media(max-width:600px){#tempoCol{width:54px}#tempoBtn{width:54px;height:54px}#tempoBtn b{font-size:13px}.tappad,.iconsw{width:44px;height:44px;font-size:11px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
 @media(prefers-reduced-motion:reduce){#crec.live{animation:none}.slot.pending{animation:none;border-color:var(--hot)}.pop.anim{animation:none}}
 </style>
 </head>
@@ -338,9 +351,15 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
       <div class="wbar"><span class="wname">Wheel 1</span><div class="kitrow"><label for="kit">Kit</label><select id="kit"></select><button id="kitOpen" class="btn small" title="Use a folder of samples from this computer as a kit">Open folder…</button><input type="file" id="kitIn" webkitdirectory multiple hidden></div><button id="addW" class="btn small" title="Add a second wheel below this one, for up to 8 instruments" hidden>+ Second wheel</button></div>
       <div class="stagerow">
       <div id="tempoCol" aria-label="Tempo">
+        <button id="tempoBtn" class="tappad" aria-haspopup="dialog" aria-expanded="false" aria-controls="tempoPop" title="Tempo: tap to change it"><b id="bpmOut">96.0</b><small>BPM</small></button>
+      </div>
+      <div id="tempoPop" class="tempopop" role="dialog" aria-label="Tempo" hidden>
         <div id="tempoSl" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="40" aria-valuemax="220" aria-valuenow="96" aria-valuetext="96.0 BPM" title="Tempo: drag the dot up or down (arrow keys: 1 BPM, with Shift: 0.1)"><span class="fill"></span><span class="th"></span></div>
-        <button id="tap" class="tappad" title="Tap at least 4 times (key T)">Tap</button>
-        <div class="bpmbox"><output id="bpmOut" role="button" tabindex="0" aria-label="Tempo, tap to type a value" title="Tap to type a tempo (40–220)">96.0</output><input id="bpmIn" type="number" inputmode="decimal" min="40" max="220" step="0.1" aria-label="Tempo in BPM" hidden><span>BPM</span></div>
+        <div class="tpside">
+          <label class="tpnum"><input id="bpmIn" type="number" inputmode="decimal" min="40" max="220" step="0.1" aria-label="Tempo in BPM"><span>BPM</span></label>
+          <button id="tap" class="tappad" title="Tap at least 4 times (key T)">Tap</button>
+          <p class="tphint">40–220 BPM</p>
+        </div>
       </div>
       <button id="clearBtn" class="tappad" aria-label="Clear steps" title="Clear steps of one instrument or all">Clear</button>
       <button id="notBtn" class="iconsw" aria-pressed="true" aria-label="Notation" title="Notation on or off (N)"><svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="none" stroke="currentColor" stroke-width="4"/><g fill="currentColor" stroke="currentColor" stroke-linecap="round"><path d="M-27 -17H27" fill="none" stroke-width="5.5"/><path d="M-21 -17V15M0 -17V12M21 -17V15" fill="none" stroke-width="4"/><ellipse cx="-26" cy="17" rx="9.6" ry="7.8" transform="rotate(-18 -26 17)" stroke="none"/><ellipse cx="16" cy="17" rx="9.6" ry="7.8" transform="rotate(-18 16 17)" stroke="none"/></g></svg></button>
@@ -389,7 +408,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
         <div class="trow mt"><button id="pnew" class="btn">New</button><button id="pdup" class="btn">Duplicate</button><button id="pdel" class="btn danger">Remove from slot</button></div>
         <div class="trow mt"><button id="plink" class="btn">Copy link</button><button id="pexport" class="btn">Export file</button><label class="btn" for="pimport">Import file</label><input type="file" id="pimport" accept=".json,application/json" hidden></div>
         <details id="pbox"><summary>Pattern as text (copy or paste)</summary><textarea id="pjson" rows="5" spellcheck="false"></textarea><button id="ptext" class="btn small">Load from text</button></details>
-        <p class="hint">Hit a big dot to play its sound (keys Q, W, A, S). Complex instruments (several sounds of one drum, e.g. djembe tone and slap) are at the bottom of the track menu; their sounds button opens them in the four corners, each with its own symbol. Tempo is the thin slider left of the wheel, with a tap pad below it. The number of instruments is at the top; play and record float at the bottom of the screen; the track menu lists the sounds of the selected kit. Tap a track name to open its menu; drag the name to another corner to swap the rings. Drag the grid number (or the instruments number) up or down to change it. The notes switch (N) shows or hides the notation lines; the flower switch (P) shows petals for all instruments, with light marks where several strike together. Press ● (R) to record live hits while playing: quantized tracks snap to their grid, free tracks keep your timing. Tap a slot to load a pattern; while playing it switches at the end of the bar. Tap an empty slot to save there.</p>
+        <p class="hint">Hit a big dot to play its sound (keys Q, W, A, S). Complex instruments (several sounds of one drum, e.g. djembe tone and slap) are at the bottom of the track menu; their sounds button opens them in the four corners, each with its own symbol. The tempo is the round BPM button left of the wheel: tap it for the slider, a number field and a Tap button. The number of instruments is at the top; play and record float at the bottom of the screen; the track menu lists the sounds of the selected kit. Tap a track name to open its menu; drag the name to another corner to swap the rings. Drag the grid number (or the instruments number) up or down to change it. The notes switch (N) shows or hides the notation lines; the flower switch (P) shows petals for all instruments, with light marks where several strike together. Press ● (R) to record live hits while playing: quantized tracks snap to their grid, free tracks keep your timing. Tap a slot to load a pattern; while playing it switches at the end of the bar. Tap an empty slot to save there.</p>
         <p class="msg" id="pmsg" role="status"></p>
       </details>
 
@@ -408,7 +427,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 let CUR=0;
 const W1R=document.querySelector('.layout');W1R.dataset.w='0';
 const W2R=(()=>{const c=W1R.cloneNode(true);c.dataset.w='1';c.classList.add('wheel2');c.hidden=true;
-  for(const id of ['tempoCol','notBtn','petalBtn','cplay','crec','status','barRow','addW','grvPanel'])c.querySelector('#'+id)?.remove();
+  for(const id of ['tempoCol','tempoPop','notBtn','petalBtn','cplay','crec','status','barRow','addW','grvPanel'])c.querySelector('#'+id)?.remove();
   c.querySelector('.wname').textContent='Wheel 2';
   {const j=c.querySelector('#jumpW');j.querySelector('text').textContent='1';j.setAttribute('aria-label','Jump to wheel 1');j.title='Jump to wheel 1 (keeps the wheel centre where it is)'}
   c.querySelector('.wbar').insertAdjacentHTML('beforeend','<button id="remW" class="btn small danger" title="Hide wheel 2 (its patterns stay saved)">Remove wheel</button>');
@@ -869,7 +888,8 @@ function toggleRec(){S.rec=!S.rec;recUndo=false;syncPlay();
   setStatus(S.rec?(S.playing?'<b>Recording.</b> Hit the big dots: quantized tracks snap to their grid, free tracks keep your timing.':'<b>Record armed.</b> Press play, then hit the big dots.'):'Recording off.')}
 $('crec').onclick=()=>{ctx.resume();toggleRec()};
 function tempoUI(){const fr=(S.bpm-40)/180,sl=$('tempoSl');sl.querySelector('.th').style.bottom=(fr*100).toFixed(2)+'%';sl.querySelector('.fill').style.height=(fr*100).toFixed(2)+'%';
-  sl.setAttribute('aria-valuenow',S.bpm);sl.setAttribute('aria-valuetext',S.bpm.toFixed(1)+' BPM');$('bpmOut').textContent=S.bpm.toFixed(1)}
+  sl.setAttribute('aria-valuenow',S.bpm);sl.setAttribute('aria-valuetext',S.bpm.toFixed(1)+' BPM');$('bpmOut').textContent=S.bpm.toFixed(1);
+  const tb=$('tempoBtn');if(tb)tb.setAttribute('aria-label',`Tempo ${S.bpm.toFixed(1)} BPM, tap to change`);const bi=$('bpmIn');if(bi&&!bi.dataset.dirty)bi.value=S.bpm.toFixed(1)}
 function setTempo(v){v=clamp(Math.round(v*10)/10,40,220);if(S.playing){const now=ctx.currentTime;anchorB=beatAt(now);anchorT=now}S.bpm=v;tempoUI();inW(0,scheduleSave)}
 {const sl=$('tempoSl');let tid=null;
   let y0=0,b0=0,h=1;
@@ -892,16 +912,30 @@ function tap(){
 }
 $('tap').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
 $('tap').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();tap()}});
-/* tap the BPM readout to type an exact tempo: Enter or tapping elsewhere applies it, Esc cancels */
-{const out=$('bpmOut'),inp=$('bpmIn');let open=false;
-  const show=()=>{if(open)return;open=true;inp.value=S.bpm.toFixed(1);out.hidden=true;inp.hidden=false;inp.focus();inp.select()};
-  const close=apply=>{if(!open)return;open=false;const v=parseFloat(String(inp.value).replace(',','.'));
-    if(apply&&isFinite(v)&&clamp(Math.round(v*10)/10,40,220)!==S.bpm){pushUndo();const was=S.bpm;setTempo(v);if(S.bpm!==was)setStatus(`Tempo set to <b>${S.bpm.toFixed(1)} BPM</b>`+(v<40||v>220?' (the range is 40–220).':'.'))}
-    inp.hidden=true;out.hidden=false};
-  out.addEventListener('click',show);
-  out.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();show()}});
-  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();close(true);out.focus()}else if(e.key==='Escape'){e.preventDefault();close(false);out.focus()}});
-  inp.addEventListener('blur',()=>close(true))}
+/* the tempo pop-up: opened from the tempo button; the number applies on Enter or when leaving the field.
+   Esc, a tap outside or the tempo button closes it. */
+let tempoClose=()=>{},tempoPlace=()=>{};
+{const btn=$('tempoBtn'),pop=$('tempoPop'),inp=$('bpmIn');
+  const apply=()=>{if(!inp.dataset.dirty)return;delete inp.dataset.dirty;const v=parseFloat(String(inp.value).replace(',','.'));
+    if(isFinite(v)&&clamp(Math.round(v*10)/10,40,220)!==S.bpm){pushUndo();setTempo(v);setStatus(`Tempo set to <b>${S.bpm.toFixed(1)} BPM</b>`+(v<40||v>220?' (the range is 40–220).':'.'))}
+    inp.value=S.bpm.toFixed(1)};
+  const place=()=>{const row=pop.offsetParent||pop.parentNode,b=btn.getBoundingClientRect(),r=row.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight,vw=document.documentElement.clientWidth;
+    let left=b.right-r.left+10;if(r.left+left+pw>vw-8)left=Math.max(8-r.left,vw-8-pw-r.left);
+    pop.style.left=Math.round(left)+'px';pop.style.top=Math.round(b.top-r.top+b.height/2-ph/2)+'px'};
+  const open=()=>{pop.hidden=false;btn.setAttribute('aria-expanded','true');delete inp.dataset.dirty;inp.value=S.bpm.toFixed(1);place();
+    /* keep the whole pop-up on screen, above the floating Play/Rec bar */
+    {const q=pop.getBoundingClientRect(),tr=document.getElementById('transport'),lim=(tr?tr.getBoundingClientRect().top:innerHeight)-10;
+     if(q.bottom>lim)window.scrollBy({top:q.bottom-lim,behavior:'instant'});else if(q.top<8)window.scrollBy({top:q.top-8,behavior:'instant'})}setStatus('Drag the slider, type a tempo or tap the beat 4 times or more (key T). Tap outside or press Esc to close.')};
+  const close=()=>{if(pop.hidden)return;apply();pop.hidden=true;btn.setAttribute('aria-expanded','false')};
+  tempoClose=close;tempoPlace=()=>{if(!pop.hidden)place()};
+  btn.addEventListener('click',()=>pop.hidden?open():(close(),setStatus(HINT)));
+  inp.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&!inp.dataset.dirty)return;e.stopPropagation();if(e.key==='Enter'){e.preventDefault();apply();inp.select()}else if(e.key==='Escape'){e.preventDefault();delete inp.dataset.dirty;inp.value=S.bpm.toFixed(1);close();btn.focus()}});
+  inp.addEventListener('input',()=>{inp.dataset.dirty='1'});
+  inp.addEventListener('change',apply);
+  inp.addEventListener('blur',apply);
+  pop.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();btn.focus()}});
+  document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!pop.contains(e.target)&&!btn.contains(e.target))close()},true);
+  addEventListener('resize',()=>{if(!pop.hidden)place()})}
 
 let lastFrame=0;
 /* the loop re-queues itself first, so one failing frame can never stop the playhead for good */
@@ -1010,7 +1044,7 @@ function enterDeep(i){const t=S.tracks[i];if(!t||!t.cx)return;S.deep=i;S.deepSub
 function exitDeep(){if(S.deep<0)return;S.deep=-1;renderCorners();renderWheel();setStatus(HINT)}
 /* a tap on empty background closes the complex-instrument menu: beside the app on a desktop, the empty corners on a phone,
    or outside the outer ring. Taps on controls, the ring itself, menus and panels never do. */
-const KEEP_DEEP='button,a,input,select,textarea,label,summary,details,dialog,[role=slider],[role=group],[tabindex],.cl,.pop,.clrpick,#transport,.slots,.imenu,#patPanel,.wbar,.hist,.mode,.kitrow,#tempoCol';
+const KEEP_DEEP='button,a,input,select,textarea,label,summary,details,dialog,[role=slider],[role=group],[tabindex],.cl,.pop,.clrpick,#transport,.slots,.imenu,#patPanel,.wbar,.hist,.mode,.kitrow,#tempoCol,#tempoPop';
 document.addEventListener('click',e=>{const tg=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement;if(!tg||!S.adv)return;
   if(tg.closest(KEEP_DEEP)&&!(tg.closest('.cl.nosub')&&!tg.closest('.ctl')))return;
   const root=tg.closest('[data-w]'),ws=root?[+root.dataset.w]:activeW();
@@ -1061,9 +1095,9 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>eachW(layo
 addEventListener('rw-relayout',()=>eachW(layout,true));
 addEventListener('pagehide',()=>eachW(flushSave,true));
 /* tempo column: centred in the gutter left of the wheel (or at the edge on narrow screens);
-   the Tap pad sits halfway between the wheel centre and the lower pad, the slider runs up from it */
+   the tempo button sits halfway between the wheel centre and the lower pad */
 function placeTempo(){
-  const col=$('tempoCol'),sl=$('tempoSl'),tapEl=$('tap');if(!col||!wb.clientWidth)return;
+  const col=$('tempoCol'),tapEl=$('tempoBtn');if(!col||!wb.clientWidth)return;
   const W=wb.clientWidth,H=wb.clientHeight,wl=wb.offsetLeft,wt=wb.offsetTop,cw=col.offsetWidth,gap=12;
   const pad=k=>{const e=corners.querySelector(`.cl.c${k}:not(.empty) .trig, .cl.c${k} .trig`);if(!e)return null;const r=e.getBoundingClientRect(),b=wb.getBoundingClientRect();return{y:r.top-b.top+r.height/2,bottom:r.bottom-b.top,right:r.right-b.left}};
   const lo=pad(3)||pad(2)||{y:H-36},up=pad(0)||pad(1)||{y:36,bottom:72,right:72};
@@ -1077,9 +1111,8 @@ function placeTempo(){
     const want=Math.max(2*(wl+W/2)-(x+cw/2)-bw/2,sr.left-row.left+sr.width*222/224+4),maxL=document.documentElement.clientWidth-row.left-bw-4;
     jb.style.left=f(Math.min(want,maxL))+'px';jb.style.top=f(wt+cy-bw/2)+'px'}
   if(CUR)return;
-  sl.style.height=Math.max(60,Math.round(tapY-tapR-gap-top))+'px';
-  col.style.left=f(x)+'px';col.style.top=f(wt+top)+'px';
-  /* the petals switch mirrors the Tap pad through the wheel centre */
+  col.style.left=f(x)+'px';col.style.top=f(wt+tapY-tapR)+'px';tempoPlace();
+  /* the petals switch mirrors the tempo button through the wheel centre */
   const nb=$('notBtn');if(nb){const bw=nb.offsetWidth;nb.style.left=f(2*(wl+W/2)-(x+cw/2)-bw/2)+'px';nb.style.top=f(wt+tapY-bw/2)+'px'}
   const pb=$('petalBtn');if(pb){const tx=x+cw/2,ty=wt+tapY,mx=wl+W/2,my=wt+cy,bw=pb.offsetWidth;
     pb.style.left=f(2*mx-tx-bw/2)+'px';pb.style.top=f(2*my-ty-bw/2)+'px'}
@@ -1392,7 +1425,7 @@ function renderSlots(){
   if(document.activeElement!==$('pname'))$('pname').value=S.name;
   $('pdel').disabled=S.active<0;
 }
-const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear opens numbered circles over the wheel: tap one to empty that instrument, or tap Clear again (now All) to empty every ring; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "Instruments, at the top next to undo, sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Drag the dot on the thin slider left of the wheel, tap Tap four times in time, or tap the BPM number to type a tempo.", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["Traditional grooves, beside the wheel, load a ready-made groove with one tap; tap an empty slot to keep your own version.", "The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it.","Beats (top, after Instruments) sets 3 to 9 beats per turn for both wheels, for odd meters; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3.","+ Second wheel (next to the Kit menu) adds a wheel below for 4 more instruments, with its own kit and pattern slots; it plays in time with the first, and keys U, I, J, K play its pads."]}]};
+const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear opens numbered circles over the wheel: tap one to empty that instrument, or tap Clear again (now All) to empty every ring; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "Instruments, at the top next to undo, sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Tap the round BPM button left of the wheel: in the pop-up, drag the slider, type a tempo, or tap Tap four times in time (key T works anytime).", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["Traditional grooves, beside the wheel, load a ready-made groove with one tap; tap an empty slot to keep your own version.", "The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it.","Beats (top, after Instruments) sets 3 to 9 beats per turn for both wheels, for odd meters; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3.","+ Second wheel (next to the Kit menu) adds a wheel below for 4 more instruments, with its own kit and pattern slots; it plays in time with the first, and keys U, I, J, K play its pads."]}]};
 {const dlg=$('help'),btn=$('infoBtn');$('helpT').textContent=HELP.title;$('helpL').textContent=HELP.lead;
   for(const sec of HELP.sections){const el=document.createElement('section');if(sec.adv)el.className='adv';const h=document.createElement('h3');h.textContent=sec.h;const ul=document.createElement('ul');
     for(const t of sec.items){const li=document.createElement('li');li.textContent=t;ul.append(li)}el.append(h,ul);$('helpS').append(el)}
@@ -1565,6 +1598,7 @@ document.addEventListener('drop',async e=>{const file=e.dataTransfer&&e.dataTran
 
 /* ---------- keys & boot ---------- */
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!document.getElementById('tempoPop').hidden){tempoClose();setStatus(HINT);return}
   if(e.key==='Escape'&&document.querySelector('.clrpick:not([hidden])')){clrClose.forEach(f=>f&&f());setStatus(HINT);return}
   if(e.key==='Escape'&&S.open>=0){S.open=-1;renderCorners();renderPop();return}
   if(e.key==='Escape'&&S.deep>=0){exitDeep();return}
