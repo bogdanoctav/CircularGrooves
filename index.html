@@ -24,7 +24,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .stagerow,#center,.slots,.kitrow label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* iOS zooms into any field whose text is under 16px when it is tapped */
 @media(pointer:coarse){select,input[type=text],input[type=number],textarea,.kitrow select{font-size:16px!important}}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 Comfortaa,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Comfortaa,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:14px}
 h1{margin:0;line-height:0}
@@ -33,7 +33,7 @@ h1{margin:0;line-height:0}
 .hist{display:flex;gap:8px}
 .hist button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .hist button svg{width:20px;height:20px}
-.hist button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.hist button:hover:not(:disabled){background:rgba(238,237,232,0.12);background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .hist button:disabled{opacity:.28;cursor:default}
 @media(max-width:600px){h1{font-size:44px}.titlerow{gap:8px 12px}}
 /* phones: title and mode switch share one line */
@@ -43,27 +43,27 @@ h1{margin:0;line-height:0}
 /* clear all: round like Tap, mirrors the petals switch; first tap arms it, second clears */
 #clearBtn{position:absolute;left:0;top:0;z-index:4}
 /* Clear picker: covers the wheel box; a disc over the wheel holds one circle per instrument */
-.clrpick{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 35%,transparent);touch-action:manipulation}
-.cpdisc{width:90%;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.clrpick{position:absolute;top:0;right:0;bottom:0;left:0;z-index:6;display:grid;place-items:center;background:rgba(17,18,20,0.35);background:color-mix(in srgb,var(--bg) 35%,transparent);touch-action:manipulation}
+.cpdisc{width:90%;aspect-ratio:1;border-radius:50%;background:rgba(26,27,30,0.94);background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .cpdisc p{margin:0;font-size:13px;color:var(--mute)}
 .cpgrid{display:grid;grid-template-columns:repeat(2,auto);gap:12px 22px}
 .cp{--tc:#888;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--tc);cursor:pointer;font:inherit;width:84px}
-.cp b{width:min(64px,15vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 16%,transparent);font:700 22px Comfortaa,system-ui,sans-serif;color:var(--ink)}
+.cp b{width:min(64px,15vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:2px solid var(--tc);background:rgba(255,255,255,0.096);background:color-mix(in srgb,var(--tc) 16%,transparent);font:700 22px Comfortaa,system-ui,sans-serif;color:var(--ink)}
 .cp span{font-size:11px;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cp:hover b{background:var(--tc);color:var(--bg)}
 .cp:focus-visible{outline:none}.cp:focus-visible b{outline:2px solid var(--ink);outline-offset:3px}
-.cp[disabled]{opacity:.35;cursor:default}.cp[disabled]:hover b{background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--ink)}
+.cp[disabled]{opacity:.35;cursor:default}.cp[disabled]:hover b{background:rgba(255,255,255,0.096);background:color-mix(in srgb,var(--tc) 16%,transparent);color:var(--ink)}
 .cp.gone{width:84px}
 .cl.nosub .trig{background:transparent;border:1.5px dashed #555863;cursor:default}
 #clearBtn.armed{z-index:7}
-#clearBtn.armed{border-color:var(--hot);color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}
+#clearBtn.armed{border-color:var(--hot);color:var(--hot);background:rgba(255,91,79,0.14);background:color-mix(in srgb,var(--hot) 14%,transparent)}
 header p{margin:0;color:var(--mute);font-size:14px}
 h2{font-size:16px;margin:0 0 10px;font-weight:600}
 h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .layout{display:grid;gap:18px}
 @media(min-width:900px){.layout{grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);align-items:start}.left{position:sticky;top:12px}}
 .wheelbox{position:relative;width:100%;max-width:min(100%,60vh);margin:0 auto;aspect-ratio:1}
-#wheel{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#wheel{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 #wheel text{pointer-events:none}
 #sweep{position:absolute;left:5.8%;top:5.8%;width:88.4%;height:88.4%;border-radius:50%;background:conic-gradient(from -120deg,rgba(238,237,232,0) 0deg,rgba(238,237,232,.09) 120deg,rgba(238,237,232,0) 120deg);opacity:0;pointer-events:none}
 /* corner clusters: trigger pad + name button (opens the menu) nearest the circle, the track's switches beside them */
@@ -79,7 +79,7 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .trig.down{transform:scale(.92);filter:brightness(1.45);transition:none}
 .trig:focus-visible,.nmb:focus-visible,.ctl>*:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .nmb{display:flex;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:8px;padding:4px 6px;color:var(--tc);font:700 15px Comfortaa,system-ui,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;max-width:150px}
-.nmb:hover{border-color:color-mix(in srgb,var(--tc) 45%,transparent)}
+.nmb:hover{border-color:var(--tc);border-color:color-mix(in srgb,var(--tc) 45%,transparent)}
 .nmb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nmb svg{flex:none;transition:transform .15s}
 .cl.open .nmb{border-color:var(--tc)}
@@ -104,8 +104,8 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #corners.compact .ctl>*{direction:ltr}
 #corners.tight .trig{width:58px;height:58px}
 #corners.tight .ctl .sub{width:40px}
-.ctl button,.ctl .sub{height:30px;min-width:30px;border-radius:8px;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);background:transparent;color:var(--tc);display:grid;place-items:center;cursor:pointer;padding:0 4px}
-.ctl button:hover,.ctl .sub:hover{background:color-mix(in srgb,var(--tc) 14%,transparent)}
+.ctl button,.ctl .sub{height:30px;min-width:30px;border-radius:8px;border:1px solid var(--tc);border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);background:transparent;color:var(--tc);display:grid;place-items:center;cursor:pointer;padding:0 4px}
+.ctl button:hover,.ctl .sub:hover{background:rgba(255,255,255,0.084);background:color-mix(in srgb,var(--tc) 14%,transparent)}
 .ctl button[aria-pressed=true]{background:var(--tc);color:#111;border-color:var(--tc)}
 .ctl .sub{display:flex;gap:4px;align-items:center;justify-content:center;width:48px;font:700 14px "JetBrains Mono",monospace;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
 .ctl .sub.active{background:var(--tc);color:#111}
@@ -150,7 +150,7 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #tempoSl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:var(--line);border-radius:1px}
 #tempoSl .fill{position:absolute;left:50%;bottom:0;width:2px;transform:translateX(-50%);background:var(--ink);border-radius:1px}
 #tempoSl .th{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;background:var(--ink);transform:translate(-50%,50%);cursor:grab}
-#tempoSl .th::after{content:"";position:absolute;inset:-14px}
+#tempoSl .th::after{content:"";position:absolute;top:-14px;right:-14px;bottom:-14px;left:-14px}
 #tempoSl.active .th{cursor:grabbing}
 #tempoSl.active .th{width:18px;height:18px}
 .tappad{width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 12px Comfortaa,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;padding:0}
@@ -170,7 +170,7 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .tempopop .tappad{width:58px;height:58px;font-size:13px}
 .tphint{margin:0;font-size:11px;color:var(--mute)}
 .bpmbox output{font:600 15px "JetBrains Mono",monospace;cursor:text;border-radius:5px;padding:1px 3px}
-.bpmbox output:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.bpmbox output:hover{background:rgba(238,237,232,0.12);background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .bpmbox output:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* tap the BPM number to type a tempo */
 #bpmIn{width:66px;box-sizing:border-box;font:600 15px "JetBrains Mono",monospace;text-align:center;color:var(--ink);background:var(--panel2);border:1px solid var(--ink);border-radius:6px;padding:3px 2px;min-height:0;-moz-appearance:textfield;appearance:textfield}
@@ -186,14 +186,14 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 #grvPanel>summary:focus-visible,#patPanel>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
 #transport #cplay{background:transparent;color:var(--ink);border-color:var(--ink)}
 #transport #crec{background:transparent;border-color:var(--hot);color:var(--hot)}
-#transport #crec[aria-pressed=true]{border-width:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 28%,transparent)}
+#transport #crec[aria-pressed=true]{border-width:3px;box-shadow:0 0 0 4px rgba(255,91,79,0.28);box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 28%,transparent)}
 #transport #crec.live{animation:recpulse 1s ease-in-out infinite}
 /* Play and Rec float over the page at the bottom of the screen. */
-#transport{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;padding:8px 12px;border-radius:999px;background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.45);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#transport{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;padding:8px 12px;border-radius:999px;background:rgba(26,27,30,0.82);background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.45);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}
-.wrap{overflow-x:clip}
+.wrap{overflow-x:hidden;overflow-x:clip}
 @media(max-width:600px){#transport{gap:12px;padding:6px 10px}#transport>button{width:54px;height:54px}}
-@keyframes recpulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--hot) 35%,transparent)}}
+@keyframes recpulse{50%{box-shadow:0 0 0 6px rgba(255,91,79,0.35);box-shadow:0 0 0 6px color-mix(in srgb,var(--hot) 35%,transparent)}}
 .kitrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0}
 /* Beginner / Advanced switch */
 .mode{display:inline-flex;gap:2px;padding:2px;border:2px solid var(--ink);border-radius:999px}
@@ -207,7 +207,7 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 @media(min-width:601px){.kitrow{flex-wrap:nowrap}.kitrow select{width:230px}}
 .kitrow select{flex:1 1 150px;max-width:260px;font:700 14px Comfortaa,system-ui,sans-serif}
 /* track menu that opens from its corner */
-.pop{--tc:#888;position:absolute;z-index:5;width:min(330px,94%);max-height:80%;overflow:auto;background:var(--panel);border:1px solid color-mix(in srgb,var(--tc) 55%,var(--line));border-radius:14px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pop{--tc:#888;position:absolute;z-index:5;width:min(330px,94%);max-height:80%;overflow:auto;background:var(--panel);border:1px solid var(--tc);border:1px solid color-mix(in srgb,var(--tc) 55%,var(--line));border-radius:14px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .p0{transform-origin:top left}.p1{transform-origin:top right}.p2{transform-origin:bottom right}.p3{transform-origin:bottom left}
 .pop.anim{animation:popin .18s ease-out}
 @keyframes popin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
@@ -262,7 +262,7 @@ select{flex:1}
 .isel:focus-visible,.imenu .mi:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .imenu{position:fixed;z-index:40;min-width:180px;max-width:min(280px,calc(100vw - 16px));overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:flex;flex-direction:column}
 .imenu .mi{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:8px 10px;border-radius:7px;cursor:pointer;min-height:34px}
-.imenu .mi:hover,.imenu .mi[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.imenu .mi:hover,.imenu .mi[aria-expanded=true]{background:rgba(238,237,232,0.1);background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .imenu .mi .l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .imenu .mi .n{color:var(--mute);font-size:12px}
 .imenu .mi .ch{color:var(--mute);font-size:15px;line-height:1}
@@ -306,9 +306,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .infob{width:32px;height:32px;flex:none;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);display:grid;place-items:center;font:700 16px/1 Comfortaa,system-ui,sans-serif;cursor:pointer;padding:0}
 .infob:hover,.infob[aria-expanded=true]{background:var(--ink);color:var(--bg)}
 .infob:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-#help{text-align:left;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);margin:auto;padding:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:auto;overscroll-behavior:contain}
+#help{text-align:left;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:auto;overscroll-behavior:contain}
 #help::backdrop{background:rgba(8,8,10,.72)}
-#help .hin{padding:18px clamp(16px,4vw,26px) 22px}
+#help .hin{padding:18px 20px 22px;padding:18px clamp(16px,4vw,26px) 22px}
 #help .hhead{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 #help h2{flex:1;margin:0;font:700 24px/1.15 Comfortaa,system-ui,sans-serif;letter-spacing:-.01em}
 #help .hx{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:15px Comfortaa,system-ui,sans-serif;cursor:pointer;flex:none}
@@ -336,6 +336,11 @@ body.w2 .wbar .wname{display:inline}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 @media(max-width:600px){#tempoCol{width:54px}#tempoBtn{width:54px;height:54px}#tempoBtn b{font-size:13px}.tappad,.iconsw{width:44px;height:44px;font-size:11px}.slider{grid-template-columns:5.2em minmax(0,1fr) 7.6em}.wrap{padding-block:14px 30px}.slots{gap:4px}.slot{padding:3px;border-radius:8px}.slot .num{display:none}.nmb{font-size:14px;max-width:98px}.trig{width:72px;height:72px}.ctl{gap:3px}.ctl button,.ctl .sub{height:28px;min-width:28px}.ctl .sub{width:44px}}
 @media(prefers-reduced-motion:reduce){#crec.live{animation:none}.slot.pending{animation:none;border-color:var(--hot)}.pop.anim{animation:none}}
+
+/* older Safari: the help box without <dialog> support, and square boxes sized by script (see the compatibility script) */
+#help:not([open]){display:none}
+#help.dlgfb{display:block;position:fixed;z-index:60;left:0;right:0;top:16px;margin:0 auto}
+.dlgbd{position:fixed;top:0;right:0;bottom:0;left:0;z-index:59;background:rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -418,7 +423,89 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 </div>
 
 <script>
+/* ---------- compatibility for older Safari (iPad / iPhone on iOS 12–15) ----------
+   Each part only switches on when the browser lacks the feature, so current browsers run exactly as before.
+   Add ?compat to the address to force all of them on (for testing in a current browser). */
+(function(){
+  var FORCE=/[?&]compat\b/.test(location.search);
+  window.RW_COMPAT={force:FORCE};
+  /* audio: prefixed contexts; old offline rendering only reports through oncomplete */
+  if(!window.AudioContext&&window.webkitAudioContext)window.AudioContext=window.webkitAudioContext;
+  if(!window.OfflineAudioContext&&window.webkitOfflineAudioContext){var WO=window.webkitOfflineAudioContext;
+    window.OfflineAudioContext=function(ch,len,sr){var oc=new WO(ch,len,sr),start=oc.startRendering.bind(oc);
+      oc.startRendering=function(){return new Promise(function(res,rej){oc.oncomplete=function(e){res(e.renderedBuffer)};
+        try{var p=start();if(p&&p.then)p.then(res,rej)}catch(err){rej(err)}})};return oc}}
+  /* transposing needs AudioWorklet (iOS 14.5+); without it the app resamples instead */
+  window.RW_COMPAT.worklet=!FORCE&&typeof window.AudioWorkletNode==='function';
+  /* layout refresh on size changes: ResizeObserver arrived in iOS 13.4 */
+  if(!window.ResizeObserver||FORCE){var obs=[];
+    var RO=function(cb){this.cb=cb;this.els=[]};
+    RO.prototype.observe=function(el){this.els.push(el);obs.push(this)};RO.prototype.disconnect=function(){this.els=[]};
+    var tick=function(){obs.forEach(function(o){if(o.els.length)o.cb([])})};
+    window.addEventListener('resize',function(){setTimeout(tick,60)});window.addEventListener('orientationchange',function(){setTimeout(tick,300)});
+    window.ResizeObserver=RO}
+  /* pointer events arrived in iOS 13: turn touches and mouse into pointerdown/move/up/cancel, with pointer capture */
+  if(!window.PointerEvent||FORCE){
+    var cap={},start={},lastTouch=0,ids=0;
+    var make=function(type,src,id,kind){var e=document.createEvent('Event');e.initEvent(type,true,true);
+      var d={pointerId:id,pointerType:kind,isPrimary:true,clientX:src.clientX,clientY:src.clientY,pageX:src.pageX,pageY:src.pageY,screenX:src.screenX,screenY:src.screenY,
+        button:kind==='mouse'?(src.button||0):0,buttons:type==='pointerup'||type==='pointercancel'?0:1,shiftKey:!!src.shiftKey,ctrlKey:!!src.ctrlKey,altKey:!!src.altKey,metaKey:!!src.metaKey,pressure:.5,width:1,height:1};
+      for(var k in d)try{Object.defineProperty(e,k,{value:d[k]})}catch(_){}
+      return e};
+    var fire=function(type,src,id,kind,tgt){var t=cap[id]||tgt;if(!t||!t.dispatchEvent)return false;var e=make(type,src,id,kind);t.dispatchEvent(e);return e.defaultPrevented};
+    var stopsScroll=function(el){for(var n=el;n&&n.nodeType===1;n=n.parentElement){var ta=getComputedStyle(n).touchAction;if(ta==='none'||ta==='pinch-zoom')return true}return false};
+    Element.prototype.setPointerCapture=function(id){cap[id]=this};
+    Element.prototype.releasePointerCapture=function(id){if(cap[id]===this)delete cap[id]};
+    Element.prototype.hasPointerCapture=function(id){return cap[id]===this};
+    var el=function(t){return t&&t.nodeType===1?t:t&&t.parentElement};
+    document.addEventListener('touchstart',function(e){lastTouch=Date.now();
+      for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i],id=100+(t.identifier%1e6),tg=el(t.target);
+        start[id]={tg:tg,lock:stopsScroll(tg)};if(fire('pointerdown',t,id,'touch',tg))start[id].lock=true}},{capture:true,passive:false});
+    document.addEventListener('touchmove',function(e){lastTouch=Date.now();var lock=false;
+      for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i],id=100+(t.identifier%1e6),s=start[id];if(!s)continue;
+        fire('pointermove',t,id,'touch',s.tg);if(s.lock)lock=true}
+      if(lock&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+    var end=function(type){return function(e){lastTouch=Date.now();
+      for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i],id=100+(t.identifier%1e6),s=start[id];if(!s)continue;
+        fire(type,t,id,'touch',s.tg);delete cap[id];delete start[id]}}};
+    document.addEventListener('touchend',end('pointerup'),true);document.addEventListener('touchcancel',end('pointercancel'),true);
+    /* mouse (desktop, or a mouse on an iPad); iOS also sends fake mouse events after a tap, which are skipped */
+    var down=false;
+    document.addEventListener('mousedown',function(e){if(Date.now()-lastTouch<800)return;down=true;fire('pointerdown',e,1,'mouse',el(e.target))},true);
+    document.addEventListener('mousemove',function(e){if(Date.now()-lastTouch<800)return;fire('pointermove',e,1,'mouse',el(e.target))},true);
+    document.addEventListener('mouseup',function(e){if(Date.now()-lastTouch<800)return;down=false;fire('pointerup',e,1,'mouse',el(e.target));delete cap[1]},true);
+    /* test mode in a current browser: keep only the stand-in events */
+    if(FORCE)['pointerdown','pointermove','pointerup','pointercancel'].forEach(function(t){window.addEventListener(t,function(e){if(e.isTrusted)e.stopImmediatePropagation()},true)});
+    window.RW_COMPAT.pointer=true}
+  /* flex gap arrived in iOS 14.5: where it is missing, the same spacing is added as margins between flex items */
+  var flexGap=function(){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+    d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.body.appendChild(d);var ok=d.scrollHeight===1;d.parentNode.removeChild(d);return ok};
+  var fixGaps=function(root){var all=(root||document.body).querySelectorAll('*');
+    for(var i=0;i<all.length;i++){var c=all[i];if(c.closest&&c.closest('svg'))continue;var cs=getComputedStyle(c);if(cs.display.indexOf('flex')<0)continue;
+      var col=cs.flexDirection.indexOf('column')===0,g=parseFloat(col?cs.rowGap:cs.columnGap);if(!(g>0))continue;
+      var first=true,p=col?'marginTop':'marginLeft';
+      for(var j=0;j<c.children.length;j++){var k=c.children[j],ks=getComputedStyle(k);if(ks.display==='none'||ks.position==='absolute'||ks.position==='fixed')continue;
+        if(first){first=false;if(k.dataset.fg){k.style[p]='';delete k.dataset.fg}continue}
+        if(k.dataset.fg||parseFloat(ks[p])===0){k.style[p]=g+'px';k.dataset.fg='1'}}}};
+  /* aspect-ratio arrived in iOS 15: square and round boxes get their height from their width instead */
+  window.RW_COMPAT.aspect=!FORCE&&!!(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1'));
+  if(!window.RW_COMPAT.aspect)document.documentElement.classList.add('noar');
+  var squares=function(){var q=document.querySelectorAll('.slot,.cpdisc,.cp b');for(var i=0;i<q.length;i++){var w=q[i].offsetWidth;if(w)q[i].style.height=w+'px'}};
+  var startCompat=function(){var gaps=FORCE||!flexGap(),sq=!window.RW_COMPAT.aspect;window.RW_COMPAT.flexGap=!gaps;
+    if(gaps)document.documentElement.classList.add('nofg');if(!gaps&&!sq)return;
+    var run=function(){if(gaps)fixGaps();if(sq)squares()};run();
+    var tm=null;new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(!(t.closest&&t.closest('svg'))){clearTimeout(tm);tm=setTimeout(run,120);return}}})
+      .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+    window.addEventListener('resize',function(){setTimeout(run,150)})};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startCompat);else setTimeout(startCompat,0);
+  /* <dialog> pop-ups arrived in iOS 15.4 */
+  window.RW_COMPAT.dialog=!FORCE&&typeof document.createElement('dialog').showModal==='function';
+})();
+</script>
+<script>
 {
+/* small helpers in place of newer syntax (?? and ?.), so the app also runs on older Safari (iOS 12) */
+const nn=(v,d)=>v==null?d:v,qf=(el,o)=>{if(el)el.focus(o)};
 /* ---------- second wheel (Advanced) ----------
    Wheel 2 is a copy of wheel 1's markup (corners, wheel, track menu, instruments, slots, pattern panel, kit) without the
    shared controls (tempo, Tap, play/record, petals and notation switches, status line). Every per-wheel piece of state is
@@ -427,7 +514,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 let CUR=0;
 const W1R=document.querySelector('.layout');W1R.dataset.w='0';
 const W2R=(()=>{const c=W1R.cloneNode(true);c.dataset.w='1';c.classList.add('wheel2');c.hidden=true;
-  for(const id of ['tempoCol','tempoPop','notBtn','petalBtn','cplay','crec','status','barRow','addW','grvPanel'])c.querySelector('#'+id)?.remove();
+  for(const id of ['tempoCol','tempoPop','notBtn','petalBtn','cplay','crec','status','barRow','addW','grvPanel']){const e=c.querySelector('#'+id);if(e)e.remove()}
   c.querySelector('.wname').textContent='Wheel 2';
   {const j=c.querySelector('#jumpW');j.querySelector('text').textContent='1';j.setAttribute('aria-label','Jump to wheel 1');j.title='Jump to wheel 1 (keeps the wheel centre where it is)'}
   c.querySelector('.wbar').insertAdjacentHTML('beforeend','<button id="remW" class="btn small danger" title="Hide wheel 2 (its patterns stay saved)">Remove wheel</button>');
@@ -474,7 +561,7 @@ function cxSyms(cx){const key=cx.labels.join('|');if(symCache.has(key))return sy
   const rank=cx.labels.map((l,j)=>{l=String(l).toLowerCase();return want[j]===2?(/mute|mut$/.test(l)&&/slap/.test(l)?2:/open/.test(l)?1:0):0});
   const order=cx.labels.map((_,j)=>j).sort((a,b)=>rank[a]-rank[b]||a-b),out=Array(cx.labels.length).fill(-1),used=new Set();
   for(const j of order)if(!used.has(want[j])){out[j]=want[j];used.add(want[j])}
-  for(const j of order)if(out[j]<0){const fr=[1,0,3,2].find(x=>!used.has(x));out[j]=fr??want[j];used.add(out[j])}
+  for(const j of order)if(out[j]<0){const fr=[1,0,3,2].find(x=>!used.has(x));out[j]=fr!=null?fr:want[j];used.add(out[j])}
   symCache.set(key,out);return out}
 const subSym=(t,k)=>t.cx?cxSyms(t.cx)[Math.min(k||0,t.cx.labels.length-1)]:0;
 const subKey=(t,s)=>t.cx?t.cx.subs[Math.min((s&&s.sub)||0,t.cx.subs.length-1)]:t.sample;
@@ -551,7 +638,7 @@ function trigger(name,vel,when,trk=null,grp=false,self=false){ /* grp: no longer
   if(grp)for(const v of pending)if(v.grp&&v.trk!==trk&&v.when<w&&v.end>w){try{v.g.gain.setTargetAtTime(0,w,.006)}catch(_){}}
   /* a complex instrument's sub-sounds cut each other off (e.g. a slap stops the ringing tone) */
   if(self&&trk)for(const v of pending)if(v.trk===trk&&v.when<w&&v.end>w){try{v.g.gain.setTargetAtTime(0,w,.006)}catch(_){}}
-  const src=ctx.createBufferSource();src.buffer=(trk&&trk.semi&&shifted(name,trk.semi))||s.buffer;const g=ctx.createGain();g.gain.value=Math.pow(vel,1.6)*(trk?trk.vol??1:1);src.connect(g).connect(master);src.start(w);
+  const src=ctx.createBufferSource();src.buffer=(trk&&trk.semi&&shifted(name,trk.semi))||s.buffer;const g=ctx.createGain();g.gain.value=Math.pow(vel,1.6)*(trk?nn(trk.vol,1):1);src.connect(g).connect(master);src.start(w);
   const rec={src,g,when:w,end:w+s.buffer.duration,trk,grp};pending.add(rec);src.onended=()=>pending.delete(rec);
 }
 /* Transpose: each sound is pitch-shifted once per semitone value and cached; until a version is ready the original plays.
@@ -573,6 +660,8 @@ function resampled(buf,semi,len){const oc=new OfflineAudioContext(buf.numberOfCh
   src.buffer=buf;src.playbackRate.value=Math.pow(2,semi/12);src.connect(oc.destination);src.start(0);return oc.startRendering()}
 async function renderShift(buf,semi){
   const sr=buf.sampleRate,ch=buf.numberOfChannels,len=buf.length+Math.round(sr*.03);
+  /* browsers without AudioWorklet (iOS before 14.5) transpose by resampling: the sound also gets shorter or longer */
+  if(!window.RW_COMPAT.worklet)return resampled(buf,semi,len);
   const [body,att]=await Promise.all([stretched(buf,semi,len),resampled(buf,semi,len)]);
   const a=Math.round(sr*ATT_MS/1000),x=Math.round(sr*XF_MS/1000),w1=a+x+Math.round(sr*.03),w2=a+x+Math.round(sr*.04);
   const R0=att.getChannelData(0),T0=body.getChannelData(0),O0=buf.getChannelData(0);
@@ -620,7 +709,7 @@ const eff=(t,s)=>isQ(t)?snap(s.pos,t.grid):s.pos;
 const cyc=(t,s)=>mod(s.bar*BPB+eff(t,s),CYCLE);
 const trackAtRing=k=>S.tracks.find(t=>t.ring===k)||null;
 function mkTrack(sample,grid,c,ring,locked=true){return{sample,grid,locked,muted:false,group:false,semi:0,vol:1,c,ring,steps:[]}}
-function snapshot(){return{name:S.name,kit:S.kit,rings:S.rings,bpm:S.bpm,beats:S.beats,tracks:S.tracks.map(t=>({...(t.cx?{cx:{name:t.cx.name,subs:t.cx.subs.slice(),labels:t.cx.labels.slice()}}:{}),sample:t.sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:t.vol??1,color:t.c,ring:t.ring,steps:t.steps.map(s=>({bar:s.bar,pos:+s.pos.toFixed(5),vel:+s.vel.toFixed(3),...(t.cx&&s.sub?{sub:s.sub}:{})}))}))}}
+function snapshot(){return{name:S.name,kit:S.kit,rings:S.rings,bpm:S.bpm,beats:S.beats,tracks:S.tracks.map(t=>({...(t.cx?{cx:{name:t.cx.name,subs:t.cx.subs.slice(),labels:t.cx.labels.slice()}}:{}),sample:t.sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),color:t.c,ring:t.ring,steps:t.steps.map(s=>({bar:s.bar,pos:+s.pos.toFixed(5),vel:+s.vel.toFixed(3),...(t.cx&&s.sub?{sub:s.sub}:{})}))}))}}
 function sanitize(o){
   if(!o||!Array.isArray(o.tracks)||!o.tracks.length)throw new Error('no tracks in pattern');
   const rings=[],taken=new Set();
@@ -628,7 +717,7 @@ function sanitize(o){
   tr.forEach(t=>{if(Number.isInteger(t.ring)&&t.ring>=0&&t.ring<4&&!rings.includes(t.ring))rings.push(t.ring)});
   return{name:String(o.name||'Untitled').slice(0,40),kit:String(o.kit||BUILTIN).slice(0,60),rings:[1,2,3,4].includes(o.rings)?o.rings:4,beats:nb,bpm:clamp(Math.round((+o.bpm||96)*10)/10,40,220),
     tracks:tr.map(t=>{let ring=Number.isInteger(t.ring)&&t.ring>=0&&t.ring<4?t.ring:-1;
-      if(ring<0||taken.has(ring))ring=[0,1,2,3].find(x=>!taken.has(x)&&!rings.includes(x))??[0,1,2,3].find(x=>!taken.has(x));
+      if(ring<0||taken.has(ring))ring=nn([0,1,2,3].find(x=>!taken.has(x)&&!rings.includes(x)),[0,1,2,3].find(x=>!taken.has(x)));
       taken.add(ring);
       const color=isHex(t.color)?t.color.toLowerCase():Number.isInteger(t.color)&&COLORS[t.color]?COLORS[t.color]:COLORS[ring];
       const cx=t.cx&&Array.isArray(t.cx.subs)&&t.cx.subs.length>=2?{name:String(t.cx.name||'Instrument').slice(0,40),subs:t.cx.subs.slice(0,4).map(x=>String(x).slice(0,80)),labels:t.cx.subs.slice(0,4).map((x,j)=>String((t.cx.labels||[])[j]||dn(x)).slice(0,30))}:null;
@@ -643,7 +732,7 @@ function applyPattern(p){
     if(!lib[sample]&&kn&&KITS.has(kn)&&!KITS.get(kn).loaded)ensureKit(kn).then(()=>inW(me,renderTracks),()=>{});
     else if(!lib[sample]){missing.push(t.cx?t.cx.name:dn(sample));sample=DEFAULT_SAMPLES[t.ring];t={...t,cx:null}}
     const cx=t.cx?{name:t.cx.name,subs:t.cx.subs.slice(),labels:t.cx.labels.slice()}:null;
-    return{...(cx?{cx}:{}),sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:t.vol??1,c:t.color,ring:t.ring,steps:t.steps.map(s=>({...s}))}});
+    return{...(cx?{cx}:{}),sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),c:t.color,ring:t.ring,steps:t.steps.map(s=>({...s}))}});
   if(S.solo>=S.tracks.length)S.solo=-1;
   if(S.deep>=0&&!(S.tracks[S.deep]&&S.tracks[S.deep].cx&&shown(S.tracks[S.deep])))S.deep=-1;
   if(S.open>=0&&!trackAtRing(S.open))S.open=-1;
@@ -1069,7 +1158,7 @@ function renderCorners(){
 /* pads sit in the outer corners (easy to reach with thumbs), name and switches beside them, toward the middle.
    The wheel is moved down/up by a band just big enough that nothing touches the circle. */
 function layout(){
-  const cornerOf=el=>+(el.dataset.corner??el.dataset.ring);
+  const cornerOf=el=>+nn(el.dataset.corner,el.dataset.ring);
   const W=wb.clientWidth;if(!W||!corners.children.length)return;
   const R=W*99/224+10;let extra=0;
   /* if pad + switches don't fit in half the width: fold the switches 2×2, then (very narrow) shrink the pads */
@@ -1085,7 +1174,7 @@ function layout(){
       const x1=left?c.offsetLeft+c.offsetWidth:w-c.offsetLeft,y1=top?c.offsetTop+c.offsetHeight:h-c.offsetTop;
       const dx=W/2-x1;extra=Math.max(extra,y1+(dx<R?Math.sqrt(R*R-dx*dx):0)-W/2)}}
   extra=Math.max(0,Math.ceil(extra));
-  const H=W+2*extra;wb.style.aspectRatio='auto';wb.style.height=H+'px';stage.style.top=extra+'px';
+  const H=W+2*extra;wb.style.aspectRatio='auto';wb.style.height=H+'px';stage.style.top=extra+'px';stage.style.height=W+'px';
   for(const el of corners.children){const k=cornerOf(el);
     el.style.left=(k===0||k===3?0:W-el.offsetWidth)+'px';el.style.top=(k<2?0:H-el.offsetHeight)+'px'}
   placePop();placeTempo();
@@ -1134,7 +1223,7 @@ function renderPop(anim){
     <div class="trow head"><span class="sw"></span><strong>${esc(trackName(t))}</strong><span class="where">${RING_NAMES[t.ring]}</span><button class="btn small" data-act="close" aria-label="Close track menu">✕</button></div>
     <div class="trow"><button class="isel" data-act="inst" aria-haspopup="menu" aria-expanded="false" aria-label="Instrument: ${esc(trackName(t))}"><span>${esc(trackName(t))}</span>${CARET}</button><button class="btn small" data-act="file">Load sample…</button></div>
     ${S.adv?`<div class="trow rng"><label class="lbl" for="semiIn">Transpose</label><input id="semiIn" type="range" data-act="semi" min="-12" max="12" step="1" value="${t.semi||0}" title="Pitch in semitones (double-click: 0)"><output id="semiOut">${semiLabel(t.semi||0)}</output></div>
-    <div class="trow rng"><label class="lbl" for="volIn">Volume</label><input id="volIn" type="range" data-act="vol" min="0" max="100" step="1" value="${Math.round((t.vol??1)*100)}" title="Track volume (double-click: 100%)"><output id="volOut">${Math.round((t.vol??1)*100)}%</output></div>`:''}
+    <div class="trow rng"><label class="lbl" for="volIn">Volume</label><input id="volIn" type="range" data-act="vol" min="0" max="100" step="1" value="${Math.round(nn(t.vol,1)*100)}" title="Track volume (double-click: 100%)"><output id="volOut">${Math.round(nn(t.vol,1)*100)}%</output></div>`:''}
     <div class="trow"><span class="lbl">Colour</span><div class="swatches">${PALETTE.map(c=>`<button data-act="color" data-col="${c}" style="--c:${c}" aria-label="Colour ${c}" aria-pressed="${t.c===c}"></button>`).join('')}<input type="color" data-act="custom" value="${t.c}" aria-label="Custom colour"></div></div>
     <div class="trow"><button class="btn small" data-act="audition">Preview</button><button class="btn small danger" data-act="clear">Clear track</button><button class="btn small danger" data-act="remove" ${S.tracks.length<2?'disabled':''}>Remove track</button></div>`;
   pop.hidden=false;placePop();
@@ -1331,11 +1420,11 @@ function openInstMenu(btn,t){closeInstMenu();const m=instModel(t),root=document.
   const below=innerHeight-r.bottom-12,above=r.top-12;root.style.maxHeight=Math.max(160,Math.max(below,above))+'px';
   const h=root.offsetHeight;imPlace(root,r.left,below>=h||below>=above?r.bottom+4:r.top-4-h);
   im={t,btn,root,sub:null,model:m};btn.setAttribute('aria-expanded','true');
-  (root.querySelector('.mi.cur')||root.querySelector('.mi'))?.focus({preventScroll:true})}
+  qf(root.querySelector('.mi.cur')||root.querySelector('.mi'),{preventScroll:true})}
 function closeInstMenu(focusBtn){if(!im)return;const {btn,root,sub}=im;root.remove();if(sub)sub.remove();btn.setAttribute('aria-expanded','false');im=null;if(focusBtn&&btn.isConnected)btn.focus()}
 function closeSub(){if(!im||!im.sub)return;im.sub.remove();im.sub=null;im.root.querySelectorAll('.grp').forEach(g=>g.setAttribute('aria-expanded','false'))}
 function openSub(row,focusFirst){if(!im)return;const g=im.model.entries[+row.dataset.g];if(!g||!g.items)return;
-  if(im.sub&&im.sub.dataset.g===row.dataset.g){if(focusFirst)im.sub.querySelector('.mi')?.focus();return}
+  if(im.sub&&im.sub.dataset.g===row.dataset.g){if(focusFirst)qf(im.sub.querySelector('.mi'));return}
   closeSub();const sub=document.createElement('div');sub.className='imenu';sub.setAttribute('role','menu');sub.setAttribute('aria-label',g.name);sub.dataset.g=row.dataset.g;
   sub.style.setProperty('--tc',im.t.c);sub.innerHTML=g.items.map(x=>miHtml(x.v,x.label,im.model.cur)).join('');document.body.append(sub);
   const rr=im.root.getBoundingClientRect(),w=sub.offsetWidth,top=row.getBoundingClientRect().top-4;
@@ -1343,9 +1432,9 @@ function openSub(row,focusFirst){if(!im)return;const g=im.model.entries[+row.dat
   else if(rr.left-2-w>=8)imPlace(sub,rr.left-2,top,true);
   else{sub.remove();  /* no room beside it: open the family in place */
     im.root.innerHTML=`<button class="mi back" role="menuitem" data-back="1"><span class="ch" aria-hidden="true">‹</span><span class="l">${esc(g.name)}</span></button><div class="sep" role="presentation"></div>`+g.items.map(x=>miHtml(x.v,x.label,im.model.cur)).join('');
-    im.root.querySelector('.mi:not(.back)')?.focus();return}
-  im.sub=sub;row.setAttribute('aria-expanded','true');if(focusFirst)sub.querySelector('.mi')?.focus()}
-function imBack(){if(!im)return;im.root.innerHTML=imRootHtml(im.model);im.root.querySelector('.grp')?.focus()}
+    qf(im.root.querySelector('.mi:not(.back)'));return}
+  im.sub=sub;row.setAttribute('aria-expanded','true');if(focusFirst)qf(sub.querySelector('.mi'))}
+function imBack(){if(!im)return;im.root.innerHTML=imRootHtml(im.model);qf(im.root.querySelector('.grp'))}
 function imPick(v){const t=im&&im.t;closeInstMenu(true);if(t&&v&&v!==(t.cx?'cx:'+t.cx.name:t.sample))inW(wheelOf(t),()=>setSample(t,v))}
 document.addEventListener('click',e=>{if(!im)return;const row=e.target.closest('.imenu .mi');if(!row)return;
   if(row.dataset.back)imBack();else if(row.dataset.g!=null)openSub(row,true);else imPick(row.dataset.v)});
@@ -1353,11 +1442,11 @@ document.addEventListener('pointerover',e=>{if(!im||e.pointerType!=='mouse')retu
   if(row.dataset.g!=null)openSub(row,false);else if(!row.dataset.back)closeSub()});
 document.addEventListener('pointerdown',e=>{if(im&&!e.target.closest('.imenu')&&e.target.closest('.isel')!==im.btn)closeInstMenu()},true);
 document.addEventListener('keydown',e=>{if(!im)return;const row=e.target.closest&&e.target.closest('.imenu .mi');
-  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(im.sub&&row&&row.closest('.imenu')===im.sub){const g=im.root.querySelector(`.grp[data-g="${im.sub.dataset.g}"]`);closeSub();g?.focus()}else closeInstMenu(true);return}
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(im.sub&&row&&row.closest('.imenu')===im.sub){const g=im.root.querySelector(`.grp[data-g="${im.sub.dataset.g}"]`);closeSub();qf(g)}else closeInstMenu(true);return}
   if(!row)return;const menu=row.closest('.imenu'),rows=[...menu.querySelectorAll('.mi')],i=rows.indexOf(row);
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();rows[(i+(e.key==='ArrowDown'?1:rows.length-1))%rows.length].focus()}
   else if(e.key==='ArrowRight'&&row.dataset.g!=null){e.preventDefault();e.stopPropagation();openSub(row,true)}
-  else if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();if(menu===im.sub){const g=im.root.querySelector(`.grp[data-g="${im.sub.dataset.g}"]`);closeSub();g?.focus()}else if(im.root.querySelector('.back'))imBack()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();if(menu===im.sub){const g=im.root.querySelector(`.grp[data-g="${im.sub.dataset.g}"]`);closeSub();qf(g)}else if(im.root.querySelector('.back'))imBack()}
   else if(e.key==='Tab')closeInstMenu()},true);
 addEventListener('resize',()=>closeInstMenu());
 async function selectKit(name){const sel=$('kit'),me=CUR;sel.disabled=true;setStatus(`Loading kit <b>${esc(name)}</b>…`);
@@ -1429,8 +1518,15 @@ const HELP={"title": "How to play", "lead": "Each ring represents an instrument;
 {const dlg=$('help'),btn=$('infoBtn');$('helpT').textContent=HELP.title;$('helpL').textContent=HELP.lead;
   for(const sec of HELP.sections){const el=document.createElement('section');if(sec.adv)el.className='adv';const h=document.createElement('h3');h.textContent=sec.h;const ul=document.createElement('ul');
     for(const t of sec.items){const li=document.createElement('li');li.textContent=t;ul.append(li)}el.append(h,ul);$('helpS').append(el)}
-  const close=()=>{if(dlg.open)dlg.close()};
-  btn.onclick=()=>{if(dlg.open){close();return}if(S.open>=0){S.open=-1;renderCorners();renderPop()}dlg.showModal();dlg.scrollTop=0;btn.setAttribute('aria-expanded','true');$('helpX').focus()};
+  /* <dialog> needs iOS 15.4; older browsers get the same box over a dimmed page */
+  const native=window.RW_COMPAT.dialog;let bd=null;
+  const isOpen=()=>native?dlg.open:dlg.hasAttribute('open');
+  const close=()=>{if(!isOpen())return;if(native){dlg.close();return}
+    dlg.removeAttribute('open');dlg.classList.remove('dlgfb');if(bd){bd.remove();bd=null}dlg.dispatchEvent(new Event('close'))};
+  const show=()=>{if(native){dlg.showModal();return}dlg.setAttribute('open','');dlg.classList.add('dlgfb');
+    bd=document.createElement('div');bd.className='dlgbd';bd.onclick=close;document.body.append(bd)};
+  if(!native)dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}});
+  btn.onclick=()=>{if(isOpen()){close();return}if(S.open>=0){S.open=-1;renderCorners();renderPop()}show();dlg.scrollTop=0;btn.setAttribute('aria-expanded','true');$('helpX').focus()};
   dlg.addEventListener('close',()=>{btn.setAttribute('aria-expanded','false');btn.focus()});
   $('helpX').onclick=close;
   dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
@@ -1497,7 +1593,7 @@ function groovePattern(g,list,w){if(!Array.isArray(list))return sanitize({...lis
   return sanitize({name:g.name,kit,bpm:g.bpm||96,beats:g.beats||4,rings:list.length,tracks:list.map(([snd,grid,steps],r)=>{
     const cx=snd&&snd.cx?groups.find(x=>x.name===snd.cx):null;
     return{...(cx?{cx:{name:cx.name,subs:cx.subs,labels:cx.labels},sample:cx.subs[0]}:{sample:`${kit}/${snd}`}),grid,locked:true,color:cols[r],ring:r,
-      steps:steps.map(x=>Array.isArray(x)?{bar:0,pos:x[0],vel:x[1]??.8,...(x[2]?{sub:x[2]}:{})}:{bar:0,pos:x,vel:.8})}})})}
+      steps:steps.map(x=>Array.isArray(x)?{bar:0,pos:x[0],vel:nn(x[1],.8),...(x[2]?{sub:x[2]}:{})}:{bar:0,pos:x,vel:.8})}})})}
 const grooveAdv=g=>!!g.w2||(g.beats||(g.w1&&g.w1.beats)||4)!==4||[g.w1,g.w2].some(l=>l&&Array.isArray(l.tracks)&&l.tracks.some(t=>t.grid>4||t.cx))||[g.w1,g.w2].some(l=>Array.isArray(l)&&l.some(([snd,grid])=>grid>4||(snd&&snd.cx)));
 let grooveOn=-1;
 function renderGrooves(){const el=document.getElementById('grvList');if(!el)return;
@@ -1557,10 +1653,10 @@ $('pdup').onclick=()=>{const i=firstEmpty();if(i<0)return pmsg('All 8 slots are 
 $('pdel').onclick=e=>{if(S.active<0)return;confirmClick(e.target,'Remove? Click again',()=>{const i=S.active;clearTimeout(saveTimer);saveTimer=null;slots[i]=null;S.active=-1;if(queued===i)queued=null;persist();renderSlots();pmsg(`Slot ${i+1} emptied. The pattern stays on the wheel until you load another.`)})}});
 
 /* ---------- share link, export, import, drop ---------- */
-function encodeLink(p){const o={v:3,n:p.name,k:p.kit,r:p.rings,b:p.bpm,m:p.beats||4,t:p.tracks.map(t=>[t.sample,t.grid,t.locked?1:0,t.muted?1:0,t.color,t.steps.flatMap(s=>[+s.pos.toFixed(4),+s.vel.toFixed(2),s.sub||0]),t.ring,t.group?1:0,t.cx?[t.cx.name,t.cx.subs,t.cx.labels]:0,t.semi||0,+(t.vol??1).toFixed(2)])};
+function encodeLink(p){const o={v:3,n:p.name,k:p.kit,r:p.rings,b:p.bpm,m:p.beats||4,t:p.tracks.map(t=>[t.sample,t.grid,t.locked?1:0,t.muted?1:0,t.color,t.steps.flatMap(s=>[+s.pos.toFixed(4),+s.vel.toFixed(2),s.sub||0]),t.ring,t.group?1:0,t.cx?[t.cx.name,t.cx.subs,t.cx.labels]:0,t.semi||0,+nn(t.vol,1).toFixed(2)])};
   return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function decodeLink(code){const o=JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g,'+').replace(/_/g,'/')))));
-  return{name:o.n||'Shared pattern',kit:o.k,rings:o.r,bpm:o.b,beats:o.m||4,tracks:(o.t||[]).map(a=>{const st=[],n=o.v>=3?3:2;const fl=Array.isArray(a[5])?a[5]:[];for(let i=0;i+n-1<fl.length;i+=n)st.push({bar:0,pos:fl[i],vel:fl[i+1],...(n===3&&fl[i+2]?{sub:fl[i+2]}:{})});const c=Array.isArray(a[8])?{name:a[8][0],subs:a[8][1],labels:a[8][2]}:null;return{...(c?{cx:c}:{}),sample:a[0],grid:a[1],locked:!!a[2],muted:!!a[3],color:a[4],steps:st,ring:a[6],group:!!a[7],semi:a[9]||0,vol:a[10]??1}})}}
+  return{name:o.n||'Shared pattern',kit:o.k,rings:o.r,bpm:o.b,beats:o.m||4,tracks:(o.t||[]).map(a=>{const st=[],n=o.v>=3?3:2;const fl=Array.isArray(a[5])?a[5]:[];for(let i=0;i+n-1<fl.length;i+=n)st.push({bar:0,pos:fl[i],vel:fl[i+1],...(n===3&&fl[i+2]?{sub:fl[i+2]}:{})});const c=Array.isArray(a[8])?{name:a[8][0],subs:a[8][1],labels:a[8][2]}:null;return{...(c?{cx:c}:{}),sample:a[0],grid:a[1],locked:!!a[2],muted:!!a[3],color:a[4],steps:st,ring:a[6],group:!!a[7],semi:a[9]||0,vol:nn(a[10],1)}})}}
 async function importPattern(o,label){const me=CUR;
   for(const [n,b64] of Object.entries(o.samples||{})){if(lib[n]||typeof b64!=='string')continue;
     try{const raw=b642ab(b64),i=n.indexOf('/');

@@ -78,3 +78,14 @@ The Kit menu at the top switches the whole drum kit. Each track gets the new kit
 ## Code layout
 
 Everything is in `index.html` (plus `vendor/SignalsmithStretch.mjs`, loaded only when a track is transposed): CSS at the top, markup, then one script with sections for audio (synthesised drum kit, look-ahead scheduler), state, wheel rendering (SVG), pointer handling, transport, corner clusters, slots and import/export.
+
+## Older iPads and iPhones
+
+The app runs back to iOS 12 (Safari 12). A small compatibility script at the top of the page fills in what older Safari lacks, and only switches each part on when the browser is missing it, so current browsers are unaffected:
+
+- touch and mouse input for browsers without pointer events (before iOS 13), including dragging without scrolling the page;
+- layout refresh on rotation (no ResizeObserver before iOS 13.4), spacing for flex layouts (no flex gap before iOS 14.5), and square or round boxes sized by script (no `aspect-ratio` before iOS 15);
+- the How to play box without `<dialog>` (before iOS 15.4), and plain colours instead of `color-mix` tints (before iOS 16.2);
+- transposing by resampling where AudioWorklet is missing (before iOS 14.5): the sound also gets a little shorter or longer.
+
+Build `index.html` with `python3 tools/build-index.py`: it refuses to build when `app.html` uses JavaScript that Safari 12 cannot run (`?.`, `??`, `||=` and similar); use `nn(value, fallback)` and `qf(element)` instead. To try the fallbacks in a current browser, open the page with `?compat` added to the address.
