@@ -908,7 +908,7 @@ PWL(()=>svg,'pointerdown',e=>{
     let pos=(isQ(t)||t.grid)?snap(beat,t.grid):beat;
     if(pos>=BPB-1e-9)pos=0;
     hit=t.steps.find(s=>s.bar===S.viewBar&&inB(s)&&Math.abs(eff(t,s)-pos)<1e-6)||null;
-    if(!hit){const sb=t.cx?(S.deep===ti?S.deepSub:0):0;hit={bar:S.viewBar,pos,vel:.5,...(sb?{sub:sb}:{})};t.steps.push(hit);created=true;trigger(subKey(t,hit),.5,ctx.currentTime,t,false,!!t.cx)}
+    if(!hit){const sb=t.cx?(S.deep===ti?S.deepSub:0):0;hit={bar:S.viewBar,pos,vel:.5,...(sb?{sub:sb}:{})};t.steps.push(hit);created=true}
   }
   drag={t,s:hit,created,x0:e.clientX,y0:e.clientY,v0:hit.vel,p0:hit.pos,axis:null,moved:false,id:e.pointerId};
   try{svg.setPointerCapture(e.pointerId)}catch(_){}
