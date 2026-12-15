@@ -27,7 +27,7 @@ The round **i** button next to the switch opens a short how-to-play guide as an 
 - **Traditional grooves** (panel beside the wheel): built-in grooves anyone can load with one tap. A groove loads onto wheel 1 without touching the pattern slots (undo goes back); tap an empty slot to keep your own version. Grooves with two wheels, other beat counts, 6/8 grids or complex instruments are listed under *Advanced* and only in Advanced mode; loading one switches the second wheel on. The grooves live in the `GROOVES` list in `app.html`: each wheel is a list of `[sound, grid, steps]` (sounds from the percussion kit, steps as beat positions such as `0`, `0.5`, `2/3`, or `[position, velocity]`), or a pattern exported from the app. It currently holds five grooves: Ijexá (Brazil), Congo (Soukous), Bembé bell (African standard bell), Rumba clave 2-3 (ternary) and, in Advanced mode, Sató / Gnawa (complex Atabaque instruments).
 - **Clear** (left of the wheel) opens numbered circles 1–4 over the wheel, one per instrument: tap one to empty that instrument. The Clear button turns into **All** to empty every ring. The layer covers the wheel so no step is placed by accident; tap outside or press Esc to cancel. Undo brings the steps back.
 - **Play and Rec** float in a pill at the bottom of the screen and stay there while you scroll, so both wheels can be started, stopped and recorded from anywhere. If the browser pauses the sound (a call, another app, a locked screen), the app wakes it, or stops cleanly so the next tap on Play starts again.
-- **Beats (Advanced):** the **Beats** control at the top (after Instruments, next to undo) sets 3 to 9 beats per turn for both wheels, so odd meters work too. Up to 4 beats every grid is offered; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3 (a track on a grid no longer offered moves to the nearest one that fits). Beats is saved with wheel 1's pattern, like tempo, and travels in share links. Hits past the last beat are kept, hidden, and come back when the count grows. Beginner always uses 4 beats; new patterns start at 4.
+- **Beats (Advanced):** the **Beats** control under the first wheel (after Instruments) sets 3 to 9 beats per turn for both wheels, so odd meters work too. Up to 4 beats every grid is offered; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3 (a track on a grid no longer offered moves to the nearest one that fits). Beats is saved with wheel 1's pattern, like tempo, and travels in share links. Hits past the last beat are kept, hidden, and come back when the count grows. Beginner always uses 4 beats; new patterns start at 4.
   - **Grid per track**, including 6 and 8 per beat, and the **quantize lock** switch.
   - **Complex instruments** (see below).
   - **Played timing:** on a locked track, a dotted circle shows where a hit was actually played when it was off the grid.
@@ -62,7 +62,7 @@ Sounds in a kit whose names start the same form one complex instrument with 2–
 
 ## Kits
 
-The Kit menu at the top switches the whole drum kit. Each track gets the new kit's sound for its role (kick, snare, hat…).
+The Kit menu under the first wheel switches the whole drum kit. Each track gets the new kit's sound for its role (kick, snare, hat…).
 
 - **Built-in:** synthesised sounds, always available.
 - **Kits in `samples/`:** every folder in `samples/` is a kit. After adding one, run `python3 tools/make-kits.py` to update `samples/kits.json`. See `samples/README.md`. These only load when the app is served over http(s), not when `index.html` is opened directly from disk.
