@@ -249,6 +249,8 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 .trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mname{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:700 14px Comfortaa,system-ui,sans-serif}
+.mpseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.mpseg button{border:0;background:transparent;color:var(--mute);padding:5px 14px;font:700 13px Comfortaa,system-ui,sans-serif;cursor:pointer}.mpseg button[aria-pressed=true]{background:var(--tc);color:#111}
 .midirow{gap:6px 10px}.midirow .mk,.midirow .mn{font:600 12px "JetBrains Mono",monospace;color:var(--ink)}.midirow .mk{color:var(--mute)}.midirow .mpm{display:flex;gap:4px}.midirow .mpm .btn{min-width:28px;padding:2px 8px}
 .cl .nm small.mch{font-size:.72em;color:var(--mute);font-weight:500}.midirow .mf{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
 .midirow input{width:50px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--ink);font:600 13px "JetBrains Mono",monospace}
@@ -642,8 +644,8 @@ const RING_NAMES=['outer ring','ring 2','ring 3','inner ring'];
 /* complex instruments: 2-4 sub-sounds on one ring, symbols full circle, empty circle, X, square */
 const SUB_SYMS=['full circle','empty circle','X','square'];
 /* a complex instrument on a MIDI wheel shows its notes instead of the kit's preset names */
-const midiCx=t=>!!(t&&t.cx&&midiActive(CUR));
-const trackName=t=>midiCx(t)?'MIDI '+midiMap(t,CUR).n.slice(0,t.cx.subs.length).join('·'):t.cx?t.cx.name:dn(t.sample);
+const midiCx=t=>!!(t&&t._m&&t.cx&&midiActive(CUR));
+const trackName=t=>midiCx(t)?midiMap(t,CUR).name:t.cx?t.cx.name:dn(t.sample);
 const subText=(t,k)=>{if(!midiCx(t))return t.cx.labels[k];const m=midiMap(t,CUR),n=m.n[k];return`${n} ${noteName(n)} (${m.ch})`};
 const subHTML=(t,k)=>{if(!midiCx(t))return esc(t.cx.labels[k]);const m=midiMap(t,CUR),n=m.n[k];return`${n} ${noteName(n)} <small class="mch">(${m.ch})</small>`};
 /* which symbol a sub-sound gets, from its name (0 full circle, 1 empty circle, 2 X, 3 square):
@@ -728,7 +730,7 @@ async function synth(name){const [dur,fn]=RECIPES[name];const oc=new OfflineAudi
 const pending=new Set();
 /* grouped tracks choke each other: a new hit fades out whatever another grouped track is still ringing */
 function trigger(name,vel,when,trk=null,grp=false,self=false,sub){ /* grp: no longer used (cross-track mute groups were replaced by complex instruments) */
-  if(trk&&midiOn[0]+midiOn[1]){const w=wheelOf(trk);if(midiActive(w)){midiNote(trk,trk.cx?(Number.isInteger(sub)?sub:Math.max(0,trk.cx.subs.indexOf(name))):0,vel,Math.max(when,ctx.currentTime),w);return}}
+  if(trk&&(midiKit[0]||midiKit[1])){const w=wheelOf(trk);if(midiActive(w)){midiNote(trk,trk.cx?(Number.isInteger(sub)?sub:Math.max(0,trk.cx.subs.indexOf(name))):0,vel,Math.max(when,ctx.currentTime),w);return}}
   const s=lib[name];if(!s||!s.buffer)return;
   const w=Math.max(when,ctx.currentTime);
   if(grp)for(const v of pending)if(v.grp&&v.trk!==trk&&v.when<w&&v.end>w){try{v.g.gain.setTargetAtTime(0,w,.006)}catch(_){}}
@@ -739,35 +741,59 @@ function trigger(name,vel,when,trk=null,grp=false,self=false,sub){ /* grp: no lo
 }
 
 /* ---------- MIDI out (Advanced) ----------
-   Choosing MIDI in a wheel's Kit menu makes that wheel send notes to the chosen MIDI output instead of playing samples.
-   Each instrument has a channel and a note (a complex instrument one note per sound, up to four). A complex instrument is a
-   mute group: its sounding note gets its Note Off when the next one starts; other notes get a short gate.
-   Notes are timestamped from the audio clock, so they leave in step with the look-ahead scheduler. */
-const MIDI_OK=typeof navigator.requestMIDIAccess==='function',MIDI_BASE=[36,52],NOTE_NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+   Two MIDI kits in a wheel's Kit menu: MIDI Drums (every instrument on channel 10, each with its own General MIDI
+   notes) and MIDI Complex (Inst1 on channel 1 … Inst8 on channel 8, each with the notes 36, 38, 41, 43).
+   On a MIDI wheel every instrument is complex: an editable name (Inst1–Inst4 on wheel 1, Inst5–Inst8 on wheel 2), one
+   channel and one to four notes, drawn ■ ● ✕ ○ on the wheel. Its sample setup (sounds, transpose, volume) is kept
+   aside and comes back with a sample kit; the hits stay.
+   Every note gets its Note Off one beat later. Mono: a new note of the instrument cuts the one before (its Note Off is
+   sent as the new note starts). Poly: notes overlap until their own Note Off (only a repeat of the same note cuts it).
+   Notes are timestamped from the audio clock; Note Offs wait in a queue until shortly before they are due, so a cut
+   can still replace them. */
+const MIDI_OK=typeof navigator.requestMIDIAccess==='function',NOTE_NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const noteName=n=>NOTE_NAMES[n%12]+(Math.floor(n/12)-1);
-let midiAcc=null,midiOutId='',midiSent=[];const midiOn=[false,false],midiHeld=new Map();
-try{midiOutId=localStorage.getItem('rhythm-wheel.midiOut')||'';const v=JSON.parse(localStorage.getItem('rhythm-wheel.midiOn')||'[]');midiOn[0]=!!v[0];midiOn[1]=!!v[1]}catch(_){}
+const MIDI_KITS={drums:'MIDI Drums',complex:'MIDI Complex'},CX_NOTES=[36,38,41,43],VLABELS=['Bass','Open','Slap','Other'],NOTE_SYMS=['■','●','✕','○'];
+/* General MIDI percussion, four per instrument: kick/snare/toms, hi-hats/crash, toms, bongos/congas, congas/timbales/agogo, agogo/cabasa/maracas/claves, stick/clap/tambourine/cowbell, wood blocks/ride */
+const DRUM_SETS=[[36,38,41,43],[42,46,44,49],[45,47,48,50],[60,61,62,63],[64,65,66,67],[68,69,70,75],[37,39,54,56],[76,77,51,53]];
+let midiAcc=null,midiOutId='',midiSent=[],midiOffs=[],midiPumpT=null;const midiKit=['',''];
+try{midiOutId=localStorage.getItem('rhythm-wheel.midiOut')||'';const v=JSON.parse(localStorage.getItem('rhythm-wheel.midiKit')||'[]');[0,1].forEach(w=>{midiKit[w]=MIDI_KITS[v[w]]?v[w]:''})}catch(_){}
 const midiOuts=()=>midiAcc?[...midiAcc.outputs.values()]:[];
 const midiOut=()=>{const o=midiOuts();return o.find(x=>x.id===midiOutId)||o[0]||null};
-const midiActive=w=>MIDI_OK&&S.adv&&midiOn[w]&&!!midiAcc;
+const midiActive=w=>MIDI_OK&&S.adv&&!!midiKit[w]&&!!midiAcc;
 function midiReq(){if(midiAcc)return Promise.resolve(midiAcc);
   return navigator.requestMIDIAccess({sysex:false}).then(a=>{midiAcc=a;a.onstatechange=()=>{renderMidiOuts();clkAttach();renderClk()};renderMidiOuts();return a})}
-function midiMap(t,w){const m=t.midi||{};return{ch:Number.isInteger(m.ch)?m.ch:10,n:[0,1,2,3].map(k=>m.n&&Number.isInteger(m.n[k])?m.n[k]:Math.min(127,MIDI_BASE[w]+t.ring*4+k))}}
+/* an instrument's MIDI setup: what it stores (t.midi) over the kit's defaults */
+function midiMap(t,w){const m=t.midi||{},idx=w*4+t.ring,drums=midiKit[w]!=='complex';
+  return{name:typeof m.name==='string'&&m.name.trim()?m.name.trim():`Inst${idx+1}`,ch:Number.isInteger(m.ch)?m.ch:drums?10:idx+1,
+    n:[0,1,2,3].map(k=>Array.isArray(m.n)&&Number.isInteger(m.n[k])?m.n[k]:(drums?DRUM_SETS[idx]:CX_NOTES)[k]),cnt:Number.isInteger(m.cnt)?clamp(m.cnt,1,4):4,poly:!!m.poly}}
+function cleanMidi(m){const o={};if(typeof m.name==='string')o.name=m.name.slice(0,20);if(Number.isInteger(+m.ch)&&+m.ch>=1&&+m.ch<=16)o.ch=+m.ch;
+  if(Array.isArray(m.n))o.n=m.n.slice(0,4).map(x=>Number.isInteger(x)&&x>=0&&x<=127?x:null);if(Number.isInteger(m.cnt)&&m.cnt>=1&&m.cnt<=4)o.cnt=m.cnt;if(m.poly)o.poly=true;return o}
+/* on a MIDI wheel each track wears a complex instrument made from its MIDI setup; its own (sample) one waits in _scx */
+function midiSync(){const on=midiActive(CUR);
+  S.tracks.forEach(t=>{if(on){if(!t._m){t._m=1;t._scx=t.cx||null;if(!t.midi)t.midi={}}const m=midiMap(t,CUR);t.cx={name:m.name,subs:Array(m.cnt).fill(t._scx?t._scx.subs[0]:t.sample),labels:VLABELS.slice(0,m.cnt)}}
+    else if(t._m){if(t._scx)t.cx=t._scx;else delete t.cx;delete t._m;delete t._scx}});
+  if(S.deep>=0){const d=S.tracks[S.deep];if(!d||!d.cx)S.deep=-1;else if(S.deepSub>=d.cx.subs.length)S.deepSub=0}}
+const sCx=t=>t._m?t._scx:t.cx;
 function midiTs(when){try{const o=ctx.getOutputTimestamp&&ctx.getOutputTimestamp();if(o&&o.performanceTime>0)return o.performanceTime+(when-o.contextTime)*1000}catch(_){}
   return performance.now()+(when-ctx.currentTime)*1000}
+function midiPump(){const lim=performance.now()+25;
+  midiOffs=midiOffs.filter(o=>{if(o.at>lim)return true;try{o.out.send([0x80|o.ch,o.note,0],o.at)}catch(_){}return false});
+  if(midiOffs.length&&!midiPumpT)midiPumpT=setInterval(midiPump,10);else if(!midiOffs.length&&midiPumpT){clearInterval(midiPumpT);midiPumpT=null}}
 function midiNote(trk,k,vel,when,w){const out=midiOut();if(!out)return;
-  const m=midiMap(trk,w),ch=(m.ch-1)&15,note=m.n[k],now=performance.now(),ts=Math.max(midiTs(when),now),v=Math.max(1,Math.min(127,Math.round(vel*nn(trk.vol,1)*126)+1));
-  try{const h=midiHeld.get(trk);if(h){h.out.send([0x80|h.ch,h.note,0],ts);midiHeld.delete(trk)}
-    out.send([0x90|ch,note,v],ts);
-    if(trk.cx)midiHeld.set(trk,{out,ch,note});else out.send([0x80|ch,note,0],ts+Math.min(90,60000/S.bpm/(trk.grid||4)*.5));
-    midiSent=midiSent.filter(x=>x.ts>now-200);midiSent.push({out,ch,note,ts})}catch(_){}}
-/* stop: release held notes now, and notes already queued for the next moments right after they start */
+  const m=midiMap(trk,w),ch=(m.ch-1)&15,note=m.n[Math.min(k,m.cnt-1)],now=performance.now(),ts=Math.max(midiTs(when),now),v=Math.max(1,Math.min(127,Math.round(vel*126)+1));
+  try{midiOffs=midiOffs.filter(o=>{const cut=o.out===out&&o.at>ts&&(m.poly?o.ch===ch&&o.note===note:o.trk===trk||o.ch===ch&&o.note===note);
+      if(cut)o.out.send([0x80|o.ch,o.note,0],ts);return!cut});
+    out.send([0x90|ch,note,v],ts);midiOffs.push({out,ch,note,trk,at:ts+60000/S.bpm});
+    midiSent=midiSent.filter(x=>x.ts>now-200);midiSent.push({out,ch,note,ts})}catch(_){}
+  midiPump()}
+/* stop: every waiting Note Off goes out now, and notes already queued for the next moments get one right after they start */
 function midiStop(){const now=performance.now();
-  midiHeld.forEach(h=>{try{h.out.send([0x80|h.ch,h.note,0])}catch(_){}});midiHeld.clear();
+  midiOffs.forEach(o=>{try{o.out.send([0x80|o.ch,o.note,0])}catch(_){}});midiOffs=[];midiPump();
   midiSent.forEach(x=>{if(x.ts>=now-5)try{x.out.send([0x80|x.ch,x.note,0],x.ts+1)}catch(_){}});midiSent=[]}
+function midiRefresh(w){inW(w,()=>{midiSync();renderKits();renderCorners();renderPop();renderWheel()})}
 /* on reload, MIDI comes back on only if the browser already allows it; it never asks before a tap */
-if(MIDI_OK&&(midiOn[0]||midiOn[1])){const off=()=>{midiOn[0]=midiOn[1]=false};
-  const go=()=>midiReq().then(()=>{eachW(renderKits,true);renderMidiOuts();eachW(renderPop,true)},off);
+if(MIDI_OK&&(midiKit[0]||midiKit[1])){const off=()=>{midiKit[0]=midiKit[1]=''};
+  const go=()=>midiReq().then(()=>{midiRefresh(0);midiRefresh(1);renderMidiOuts()},off);
   try{navigator.permissions.query({name:'midi'}).then(r=>{if(r.state==='granted')go();else off()},off)}catch(_){off()}}
 
 /* ---------- MIDI clock follower (Advanced) ----------
@@ -817,14 +843,14 @@ function clkTick(ts){const a=mclk.ticks;if(a.length&&ts-a[a.length-1]>500)a.leng
   if(now-mclk.uiT>250){mclk.uiT=now;if(mclk.bpm)S.bpm=mclk.bpm;tempoUI();if(mclk.disp)$('bpmOut').textContent=mclk.disp.toFixed(1);renderClk()}}
 if(MIDI_OK&&mclk.on){const off=()=>{mclk.on=false};
   try{navigator.permissions.query({name:'midi'}).then(r=>{if(r.state==='granted')midiReq().then(()=>{clkAttach();renderClk()},off);else off()},off)}catch(_){off()}}
-function saveMidi(){try{localStorage.setItem('rhythm-wheel.midiOn',JSON.stringify(midiOn));localStorage.setItem('rhythm-wheel.midiOut',midiOutId)}catch(_){}}
+function saveMidi(){try{localStorage.setItem('rhythm-wheel.midiKit',JSON.stringify(midiKit));localStorage.setItem('rhythm-wheel.midiOut',midiOutId)}catch(_){}}
 function renderMidiOuts(){eachW(()=>{const sel=$('midiOut'),on=midiActive(CUR);if(!sel)return;sel.hidden=!on;$('kitOpen').hidden=on;if(!on)return;
   const o=midiOuts();sel.innerHTML=o.length?o.map(x=>`<option value="${esc(x.id)}"${x===midiOut()?' selected':''}>${esc(x.name||'MIDI output')}</option>`).join(''):'<option value="">No MIDI outputs found</option>'},true)}
-function setMidi(w,on){
-  if(!on){midiOn[w]=false;midiStop();saveMidi();inW(w,()=>{renderKits();renderPop()});renderMidiOuts();return Promise.resolve(false)}
-  return midiReq().then(()=>{midiOn[w]=true;saveMidi();inW(w,()=>{renderKits();renderPop()});renderMidiOuts();
-    const o=midiOut();setStatus(o?`Wheel ${w+1} sends MIDI to <b>${esc(o.name||'MIDI output')}</b>. Set each instrument's channel and notes in its menu.`:'<span class="w">MIDI is on, but no MIDI outputs were found. Connect a device; it appears in the list next to the Kit menu.</span>');return true},
-    ()=>{midiOn[w]=false;saveMidi();inW(w,renderKits);renderMidiOuts();setStatus('<span class="w">MIDI is not available: access was refused, or this browser has no MIDI support.</span>');return false})}
+function setMidi(w,kit){midiStop();
+  if(!kit){midiKit[w]='';saveMidi();midiRefresh(w);renderMidiOuts();return Promise.resolve(false)}
+  return midiReq().then(()=>{midiKit[w]=kit;saveMidi();midiRefresh(w);renderMidiOuts();
+    const o=midiOut();setStatus(o?`Wheel ${w+1} plays <b>${MIDI_KITS[kit]}</b> on <b>${esc(o.name||'MIDI output')}</b>: name each instrument and set its channel, notes and Mono or Poly in its menu.`:'<span class="w">MIDI is on, but no MIDI outputs were found. Connect a device; it appears in the list next to the Kit menu.</span>');return true},
+    ()=>{midiKit[w]='';saveMidi();inW(w,renderKits);renderMidiOuts();setStatus('<span class="w">MIDI is not available: access was refused, or this browser has no MIDI support.</span>');return false})}
 /* Transpose: each sound is pitch-shifted once per semitone value and cached; until a version is ready the original plays.
    The body uses Signalsmith Stretch (WASM, MIT licence, loaded on first use) so the sound keeps its length. A phase
    vocoder smears the strike of a drum over its analysis block, so the first 25 ms come from plain resampling
@@ -893,7 +919,7 @@ const eff=(t,s)=>isQ(t)?snap(s.pos,t.grid):s.pos;
 const cyc=(t,s)=>mod(s.bar*BPB+eff(t,s),CYCLE);
 const trackAtRing=k=>S.tracks.find(t=>t.ring===k)||null;
 function mkTrack(sample,grid,c,ring,locked=true){return{sample,grid,locked,muted:false,group:false,semi:0,vol:1,c,ring,steps:[]}}
-function snapshot(){return{name:S.name,kit:S.kit,rings:S.rings,bpm:S.bpm,beats:S.beats,tracks:S.tracks.map(t=>({...(t.cx?{cx:{name:t.cx.name,subs:t.cx.subs.slice(),labels:t.cx.labels.slice()}}:{}),sample:t.sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),...(t.midi?{midi:{ch:t.midi.ch,n:t.midi.n.slice()}}:{}),color:t.c,ring:t.ring,steps:t.steps.map(s=>({bar:s.bar,pos:+s.pos.toFixed(5),vel:+s.vel.toFixed(3),...(t.cx&&s.sub?{sub:s.sub}:{})}))}))}}
+function snapshot(){return{name:S.name,kit:S.kit,rings:S.rings,bpm:S.bpm,beats:S.beats,tracks:S.tracks.map(t=>({...(sCx(t)?{cx:{name:sCx(t).name,subs:sCx(t).subs.slice(),labels:sCx(t).labels.slice()}}:{}),sample:t.sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),...(t.midi?{midi:cleanMidi(t.midi)}:{}),color:t.c,ring:t.ring,steps:t.steps.map(s=>({bar:s.bar,pos:+s.pos.toFixed(5),vel:+s.vel.toFixed(3),...((t.cx||t.midi)&&s.sub?{sub:s.sub}:{})}))}))}}
 function sanitize(o){
   if(!o||!Array.isArray(o.tracks)||!o.tracks.length)throw new Error('no tracks in pattern');
   const rings=[],taken=new Set();
@@ -905,9 +931,9 @@ function sanitize(o){
       taken.add(ring);
       const color=isHex(t.color)?t.color.toLowerCase():Number.isInteger(t.color)&&COLORS[t.color]?COLORS[t.color]:COLORS[ring];
       const cx=t.cx&&Array.isArray(t.cx.subs)&&t.cx.subs.length>=2?{name:String(t.cx.name||'Instrument').slice(0,40),subs:t.cx.subs.slice(0,4).map(x=>String(x).slice(0,80)),labels:t.cx.subs.slice(0,4).map((x,j)=>String((t.cx.labels||[])[j]||dn(x)).slice(0,30))}:null;
-      return{...(cx?{cx}:{}),sample:String(cx?cx.subs[0]:(t.sample||DEFAULT_SAMPLES[ring])).slice(0,80),grid:GRIDS.includes(t.grid)?t.grid:4,locked:t.locked!==false,muted:!!t.muted,group:false,semi:clamp(Math.round(+t.semi||0),-12,12),vol:t.vol==null||!isFinite(+t.vol)?1:clamp(+t.vol,0,1),...(t.midi&&typeof t.midi==='object'?{midi:{ch:clamp(Math.round(+t.midi.ch)||10,1,16),n:(Array.isArray(t.midi.n)?t.midi.n:[]).slice(0,4).map(n=>Number.isInteger(n)&&n>=0&&n<=127?n:null)}}:{}),color,ring,
+      return{...(cx?{cx}:{}),sample:String(cx?cx.subs[0]:(t.sample||DEFAULT_SAMPLES[ring])).slice(0,80),grid:GRIDS.includes(t.grid)?t.grid:4,locked:t.locked!==false,muted:!!t.muted,group:false,semi:clamp(Math.round(+t.semi||0),-12,12),vol:t.vol==null||!isFinite(+t.vol)?1:clamp(+t.vol,0,1),...(t.midi&&typeof t.midi==='object'?{midi:cleanMidi(t.midi)}:{}),color,ring,
         steps:(Array.isArray(t.steps)?t.steps:[]).filter(s=>s&&isFinite(s.pos)&&(s.bar==null||(Number.isInteger(s.bar)&&s.bar>=0&&s.bar<BARS))).slice(0,256)
-          .map(s=>({bar:s.bar||0,pos:clamp(+s.pos,-.5,nb+.5-1e-6),vel:clamp(+s.vel||.5,.05,1),...(cx&&Number.isInteger(s.sub)&&s.sub>0&&s.sub<cx.subs.length?{sub:s.sub}:{})}))}})}}
+          .map(s=>({bar:s.bar||0,pos:clamp(+s.pos,-.5,nb+.5-1e-6),vel:clamp(+s.vel||.5,.05,1),...(Number.isInteger(s.sub)&&s.sub>0&&s.sub<Math.max(cx?cx.subs.length:1,t.midi?4:1)?{sub:s.sub}:{})}))}})}}
 function applyPattern(p){
   const missing=[],me=CUR;
   S.name=p.name;if(!CUR){S.bpm=p.bpm;S.beats=p.beats||4;setBPB()}S.sel=0;S.rings=p.rings||4;
@@ -916,7 +942,7 @@ function applyPattern(p){
     if(!lib[sample]&&kn&&KITS.has(kn)&&!KITS.get(kn).loaded)ensureKit(kn).then(()=>inW(me,renderTracks),()=>{});
     else if(!lib[sample]){missing.push(t.cx?t.cx.name:dn(sample));sample=DEFAULT_SAMPLES[t.ring];t={...t,cx:null}}
     const cx=t.cx?{name:t.cx.name,subs:t.cx.subs.slice(),labels:t.cx.labels.slice()}:null;
-    return{...(cx?{cx}:{}),sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),...(t.midi?{midi:{ch:t.midi.ch,n:t.midi.n.slice()}}:{}),c:t.color,ring:t.ring,steps:t.steps.map(s=>({...s}))}});
+    return{...(cx?{cx}:{}),sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),...(t.midi?{midi:cleanMidi(t.midi)}:{}),c:t.color,ring:t.ring,steps:t.steps.map(s=>({...s}))}});
   if(S.solo>=S.tracks.length)S.solo=-1;
   if(S.deep>=0&&!(S.tracks[S.deep]&&S.tracks[S.deep].cx&&shown(S.tracks[S.deep])))S.deep=-1;
   if(S.open>=0&&!trackAtRing(S.open))S.open=-1;
@@ -1325,7 +1351,7 @@ document.addEventListener('click',e=>{const tg=e.target&&e.target.nodeType===1?e
   for(const w of ws)inW(w,()=>{if(S.deep<0)return;
     const sv=tg.closest('svg');if(sv){if(sv!==svg)return;const r=svg.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<r.width*99/224+14)return}
     exitDeep()})});
-function renderCorners(){
+function renderCorners(){midiSync();
   if(S.adv&&S.deep>=0&&S.tracks[S.deep]&&S.tracks[S.deep].cx){renderDeepCorners();return}
   S.deep=-1;
   corners.innerHTML=[0,1,2,3].slice(0,S.rings).map(k=>{const t=trackAtRing(k),i=S.tracks.indexOf(t);
@@ -1402,21 +1428,21 @@ function renderPop(anim){
   closeInstMenu();
   const t=S.open>=0?trackAtRing(S.open):null;
   if(!t){pop.hidden=true;return}
-  const names=Object.keys(lib);
+  const names=Object.keys(lib),mi=midiCx(t);
   pop.className=`pop p${POS[S.open]}${anim?' anim':''}`;pop.style.setProperty('--tc',t.c);
   pop.innerHTML=`
     <div class="trow head"><span class="sw"></span><strong>${esc(trackName(t))}</strong><span class="where">${RING_NAMES[t.ring]}</span><button class="btn small" data-act="close" aria-label="Close track menu">✕</button></div>
-    <div class="trow"><button class="isel" data-act="inst" aria-haspopup="menu" aria-expanded="false" aria-label="Instrument: ${esc(trackName(t))}"><span>${esc(trackName(t))}</span>${CARET}</button><button class="btn small" data-act="file">Load sample…</button></div>
-    ${S.adv?`<div class="trow rng"><label class="lbl" for="semiIn">Transpose</label><input id="semiIn" type="range" data-act="semi" min="-12" max="12" step="1" value="${t.semi||0}" title="Pitch in semitones (double-click: 0)"><output id="semiOut">${semiLabel(t.semi||0)}</output></div>
+    ${mi?`<div class="trow"><label class="lbl" for="mName">Name</label><input id="mName" class="mname" type="text" data-act="mname" maxlength="20" value="${esc(trackName(t))}" aria-label="Instrument name"></div>`:`<div class="trow"><button class="isel" data-act="inst" aria-haspopup="menu" aria-expanded="false" aria-label="Instrument: ${esc(trackName(t))}"><span>${esc(trackName(t))}</span>${CARET}</button><button class="btn small" data-act="file">Load sample…</button></div>`}
+    ${mi?`<div class="trow"><span class="lbl">Mode</span><div class="mpseg" role="group" aria-label="Mono or Poly"><button data-act="mpoly" data-v="0" aria-pressed="${!midiMap(t,CUR).poly}" title="Mono: a new note cuts off the one before">Mono</button><button data-act="mpoly" data-v="1" aria-pressed="${midiMap(t,CUR).poly}" title="Poly: notes overlap until their own Note Off">Poly</button></div></div>`:S.adv?`<div class="trow rng"><label class="lbl" for="semiIn">Transpose</label><input id="semiIn" type="range" data-act="semi" min="-12" max="12" step="1" value="${t.semi||0}" title="Pitch in semitones (double-click: 0)"><output id="semiOut">${semiLabel(t.semi||0)}</output></div>
     <div class="trow rng"><label class="lbl" for="volIn">Volume</label><input id="volIn" type="range" data-act="vol" min="0" max="100" step="1" value="${Math.round(nn(t.vol,1)*100)}" title="Track volume (double-click: 100%)"><output id="volOut">${Math.round(nn(t.vol,1)*100)}%</output></div>`:''}
-    ${midiActive(CUR)?midiRow(t):''}
+    ${mi?midiRow(t):''}
     <div class="trow"><span class="lbl">Colour</span><div class="swatches">${PALETTE.map(c=>`<button data-act="color" data-col="${c}" style="--c:${c}" aria-label="Colour ${c}" aria-pressed="${t.c===c}"></button>`).join('')}<input type="color" data-act="custom" value="${t.c}" aria-label="Custom colour"></div></div>
     <div class="trow"><button class="btn small" data-act="audition">Preview</button><button class="btn small danger" data-act="clear">Clear track</button><button class="btn small danger" data-act="remove" ${S.tracks.length<2?'disabled':''}>Remove track</button></div>`;
   pop.hidden=false;placePop();
 }
-function midiRow(t){const m=midiMap(t,CUR),cnt=t.cx?t.cx.subs.length:1;
-  const notes=[...Array(cnt).keys()].map(k=>`<label class="mf" title="${t.cx?'Note '+(k+1):'Note'}">${t.cx?`<span class="mk">${k+1}</span>`:''}<input type="number" inputmode="numeric" data-act="mnote" data-k="${k}" min="0" max="127" value="${m.n[k]}" aria-label="MIDI note ${k+1}"><span class="mn">${noteName(m.n[k])}</span></label>`).join('');
-  return`<div class="trow midirow"><span class="lbl">MIDI</span><label class="mf">Ch<input type="number" inputmode="numeric" data-act="mch" min="1" max="16" value="${m.ch}" aria-label="MIDI channel"></label>${notes}${t.cx?`<span class="mpm"><button class="btn small" data-act="mless" ${cnt<=2?'disabled':''} aria-label="One note less" title="One note less">−</button><button class="btn small" data-act="mmore" ${cnt>=4?'disabled':''} aria-label="One note more" title="One more note (up to 4)">+</button></span>`:''}</div>`}
+function midiRow(t){const m=midiMap(t,CUR);
+  const notes=[...Array(m.cnt).keys()].map(k=>`<label class="mf" title="Note ${k+1} (${SUB_SYMS[subSym(t,k)]})"><span class="mk">${NOTE_SYMS[k]}</span><input type="number" inputmode="numeric" data-act="mnote" data-k="${k}" min="0" max="127" value="${m.n[k]}" aria-label="MIDI note ${k+1}"><span class="mn">${noteName(m.n[k])}</span></label>`).join('');
+  return`<div class="trow midirow"><span class="lbl">MIDI</span><label class="mf">Ch<input type="number" inputmode="numeric" data-act="mch" min="1" max="16" value="${m.ch}" aria-label="MIDI channel"></label><span class="mpm"><button class="btn small" data-act="mless" ${m.cnt<=1?'disabled':''} aria-label="One note less" title="One note less">−</button><button class="btn small" data-act="mmore" ${m.cnt>=4?'disabled':''} aria-label="One note more" title="One more note (up to 4)">+</button></span>${notes}</div>`}
 function renderTracks(){renderCorners();renderPop();prepAll()}
 const semiLabel=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v)+' st';
 function cornerAt(x,y){const r=stage.getBoundingClientRect(),L=x<r.left+r.width/2,T=y<r.top+r.height/2;return POS[T?(L?0:1):(L?3:2)]}
@@ -1504,10 +1530,9 @@ PWL(()=>pop,'click',e=>{
   if(act==='close'){S.open=-1;renderCorners();renderPop();return}
   if(act==='file'){fileTrack=t;$('sampleIn').click();return}
   if(act==='inst'){if(im&&im.btn===b)closeInstMenu();else openInstMenu(b,t);return}
-  if((act==='mmore'||act==='mless')&&t.cx){const n=t.cx.subs.length;if(act==='mmore'?n>=4:n<=2)return;pushUndo();midiStop();const m=midiMap(t,CUR);
-    if(act==='mmore'){t.cx.subs.push(t.cx.subs[n-1]);t.cx.labels.push('Note '+(n+1))}
-    else{t.cx.subs.pop();t.cx.labels.pop();t.steps.forEach(s=>{if(s.sub>=n-1)delete s.sub});if(S.deepSub>=n-1)S.deepSub=0}
-    t.midi={ch:m.ch,n:m.n.slice(0,t.cx.subs.length)};renderCorners();renderPop();changed();return}
+  if(act==='mmore'||act==='mless'){const n=midiMap(t,CUR).cnt,nc=n+(act==='mmore'?1:-1);if(nc<1||nc>4)return;pushUndo();midiStop();
+    if(nc<n)t.steps.forEach(s=>{if(s.sub>=nc)delete s.sub});t.midi={...(t.midi||{}),cnt:nc};renderCorners();renderPop();changed();return}
+  if(act==='mpoly'){pushUndo();midiStop();t.midi={...(t.midi||{}),poly:b.dataset.v==='1'};renderPop();changed();return}
   if(act==='audition'){ctx.resume();if(t.cx)t.cx.subs.forEach((k,j)=>trigger(k,.8,ctx.currentTime+j*.28,t,false,true,j));else trigger(t.sample,.8,ctx.currentTime,t);return}
   if(act==='clear'){confirmClick(b,'Sure? Click again',()=>{pushUndo();t.steps=[];changed()});return}
   pushUndo();
@@ -1529,9 +1554,11 @@ PWL(()=>pop,'input',e=>{const act=e.target.dataset.act;if(act==='semi'||act==='v
   pop.querySelectorAll('[data-act=color]').forEach(s=>s.setAttribute('aria-pressed',s.dataset.col===t.c));renderCorners();changed()});
 PWL(()=>pop,'change',e=>{const t=trackAtRing(S.open);if(!t)return;const act=e.target.dataset.act;
   if(act==='semi'||act==='vol'){rngDone(t,act);return}
-  if(act==='mch'||act==='mnote'){pushUndo();const m=midiMap(t,CUR),v=Math.round(+e.target.value);
-    if(act==='mch')m.ch=clamp(isFinite(v)?v:m.ch,1,16);else m.n[+e.target.dataset.k]=clamp(isFinite(v)?v:0,0,127);
-    t.midi={ch:m.ch,n:m.n.slice(0,t.cx?t.cx.subs.length:1)};midiStop();renderPop();changed()}
+  if(act==='mch'||act==='mnote'){pushUndo();const v=Math.round(+e.target.value),mm=t.midi||{};
+    if(act==='mch')t.midi={...mm,ch:clamp(isFinite(v)?v:1,1,16)};
+    else{const n=(Array.isArray(mm.n)?mm.n:[]).slice(0,4);while(n.length<4)n.push(null);n[+e.target.dataset.k]=clamp(isFinite(v)?v:0,0,127);t.midi={...mm,n}}
+    midiStop();renderCorners();renderPop();changed();return}
+  if(act==='mname'){pushUndo();t.midi={...(t.midi||{}),name:e.target.value.trim().slice(0,20)};renderCorners();renderPop();changed()}
 });
 function setSample(t,v){pushUndo();
     if(v.startsWith('cx:')){const g=cxGroups(S.kit).find(x=>x.name===v.slice(3));if(g){t.cx={name:g.name,subs:g.subs.slice(),labels:g.labels.slice()};t.sample=g.subs[0];t.steps.forEach(s=>{if(s.sub>=g.subs.length)delete s.sub})}}
@@ -1564,7 +1591,7 @@ const AUDIO_RE=/\.(wav|mp3|ogg|oga|m4a|aac|flac|aif|aiff|webm)$/i;
 const ROLES=[['kick',/kick|\bbd\b|bass.?drum/i],['snare',/snare|\bsd\b|\bsn\b/i],['clap',/clap|\bcp\b/i],['rim',/rim|stick|\brs\b/i],['ohat',/open.?h|\boh\b/i],['hat',/hat|\bhh\b|\bch\b/i],['tom',/tom/i],['cow',/cow|bell/i],['shaker',/shak|maraca|tamb/i],['cym',/crash|ride|cym/i]];
 const roleOf=n=>{for(const [r,re] of ROLES)if(re.test(n))return r;return null};
 const natural=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
-function renderKits(){const mo=midiActive(CUR);$('kit').innerHTML=[...KITS.keys()].map(n=>`<option value="${esc(n)}"${n===S.kit&&!mo?' selected':''}>${esc(n)}${KITS.get(n).source==='local'?' (this browser)':''}</option>`).join('')+(MIDI_OK&&S.adv?`<option value="@@midi"${mo?' selected':''}>MIDI</option>`:'')}
+function renderKits(){const mo=MIDI_OK&&S.adv&&midiKit[CUR]&&midiAcc?midiKit[CUR]:'';$('kit').innerHTML=[...KITS.keys()].map(n=>`<option value="${esc(n)}"${n===S.kit&&!mo?' selected':''}>${esc(n)}${KITS.get(n).source==='local'?' (this browser)':''}</option>`).join('')+(MIDI_OK&&S.adv?Object.keys(MIDI_KITS).map(k=>`<option value="@@${k}"${mo===k?' selected':''}>${MIDI_KITS[k]}</option>`).join(''):'')}
 function ensureKit(name){
   const k=KITS.get(name);if(!k)return Promise.reject(new Error('unknown kit'));if(k.loaded)return Promise.resolve(k);if(k.loading)return k.loading;
   k.loading=(async()=>{
@@ -1649,8 +1676,8 @@ async function selectKit(name){const sel=$('kit'),me=CUR;sel.disabled=true;setSt
   try{const k=await ensureKit(name);use(me);pushUndo();S.kit=name;S.deep=-1;remapToKit(k,name);renderTracks();changed();setStatus(`Kit <b>${esc(name)}</b> · ${k.samples.length} samples. Each track got the closest matching sound; change any of them from its menu.`)}
   catch(err){setStatus(`<span class="w">Could not load the kit “${esc(name)}”.</span>`)}
   use(me);sel.disabled=false;renderKits()}
-PW(()=>{$('kit').onchange=e=>{const v=e.target.value,me=CUR;if(v==='@@midi'){setMidi(me,true);return}
-  if(midiOn[me]){setMidi(me,false);if(v===S.kit){setStatus(`Wheel ${me+1} plays the kit <b>${esc(v)}</b> again.`);return}}selectKit(v)};
+PW(()=>{$('kit').onchange=e=>{const v=e.target.value,me=CUR;if(v.startsWith('@@')){setMidi(me,v.slice(2));return}
+  if(midiKit[me]){setMidi(me,'');if(v===S.kit){setStatus(`Wheel ${me+1} plays the kit <b>${esc(v)}</b> again.`);return}}selectKit(v)};
 $('clkOn').onchange=e=>setClock(e.target.checked);
 $('clkIn').onchange=e=>{mclk.inId=e.target.value;mclk.ticks=[];clkAttach();clkSave();renderClk()};
 $('midiOut').onchange=e=>{midiOutId=e.target.value;midiStop();saveMidi();renderMidiOuts()};
@@ -1714,7 +1741,7 @@ function renderSlots(){
   if(document.activeElement!==$('pname'))$('pname').value=S.name;
   $('pdel').disabled=S.active<0;
 }
-const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear opens numbered circles over the wheel: tap one to empty that instrument, or tap Clear again (now All) to empty every ring; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "Instruments, under the wheel, sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Tap the round BPM button left of the wheel: in the pop-up, drag the slider, type a tempo, or tap Tap four times in time (key T works anytime).", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["Traditional grooves, beside the wheel, load a ready-made groove with one tap; tap an empty slot to keep your own version.", "The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it.","Beats (under the wheel, after Instruments) sets 3 to 9 beats per turn for both wheels, for odd meters; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3.","MIDI (in Chrome, Edge or Firefox on a computer, or Chrome on Android): choose MIDI in the Kit menu and pick an output next to it; that wheel then sends notes instead of playing sounds. Set the channel and note of each instrument in its menu; a complex instrument has one note per sound (2 to 4, with − and + in its menu), shows its notes instead of sound names, and works as a mute group, each new note ending the previous one.","MIDI clock (in the tempo pop-up): follow the tempo, Start, Stop and Continue of a device such as a drum machine or a MIDI clock; pick its input under the switch. The tempo slider, number and Tap rest while it is on.","+ Second wheel (next to the Kit menu) adds a wheel below for 4 more instruments, with its own kit and pattern slots; it plays in time with the first, and keys U, I, J, K play its pads."]}]};
+const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear opens numbered circles over the wheel: tap one to empty that instrument, or tap Clear again (now All) to empty every ring; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "Instruments, under the wheel, sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Tap the round BPM button left of the wheel: in the pop-up, drag the slider, type a tempo, or tap Tap four times in time (key T works anytime).", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["Traditional grooves, beside the wheel, load a ready-made groove with one tap; tap an empty slot to keep your own version.", "The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it.","Beats (under the wheel, after Instruments) sets 3 to 9 beats per turn for both wheels, for odd meters; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3.","MIDI (in Chrome, Edge or Firefox on a computer, or Chrome on Android): choose MIDI Drums (all instruments on channel 10) or MIDI Complex (Inst1 on channel 1, Inst2 on channel 2, …) in the Kit menu and pick an output next to it; that wheel then sends notes instead of playing sounds. The instruments become Inst1–Inst4 (Inst5–Inst8 on the second wheel), each with up to four notes. In an instrument's menu you can rename it, set its channel and notes (− and + for 1 to 4), and choose Mono (a new note cuts the one before) or Poly (notes may overlap). Choosing a sample kit again brings back your sounds; the hits stay.","MIDI clock (in the tempo pop-up): follow the tempo, Start, Stop and Continue of a device such as a drum machine or a MIDI clock; pick its input under the switch. The tempo slider, number and Tap rest while it is on.","+ Second wheel (next to the Kit menu) adds a wheel below for 4 more instruments, with its own kit and pattern slots; it plays in time with the first, and keys U, I, J, K play its pads."]}]};
 {const dlg=$('help'),btn=$('infoBtn');$('helpT').textContent=HELP.title;$('helpL').textContent=HELP.lead;
   for(const sec of HELP.sections){const el=document.createElement('section');if(sec.adv)el.className='adv';const h=document.createElement('h3');h.textContent=sec.h;const ul=document.createElement('ul');
     for(const t of sec.items){const li=document.createElement('li');li.textContent=t;ul.append(li)}el.append(h,ul);$('helpS').append(el)}
