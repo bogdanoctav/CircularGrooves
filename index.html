@@ -336,6 +336,21 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 body.w2 .wbar .wname{display:inline}
 .layout.wheel2{margin-top:30px;padding-top:24px;border-top:1px dashed var(--line)}
 .layout.wheel2 .left{position:static}
+/* desktop with two wheels: the wheels side by side, each wheel's panels under it, the joint notation across */
+@media(min-width:1100px){
+body.w2 .wrap{max-width:1640px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(24px,3vw,48px);align-items:start}
+body.w2 .wrap>*{grid-column:1/-1}
+body.w2 .wrap>.layout[data-w]{display:contents}
+body.w2 .layout[data-w="0"]>.left{grid-column:1;grid-row:2;position:static}
+body.w2 .layout[data-w="1"]>.left{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-self:stretch}
+body.w2 .layout[data-w="1"] #slots{margin-top:auto}
+body.w2 .layout[data-w="0"]>.right{grid-column:1;grid-row:3;margin-top:18px}
+body.w2 .layout[data-w="1"]>.right{grid-column:2;grid-row:3;margin-top:18px}
+body.w2 .layout[data-w="1"]>.left>.wbar{order:1;margin:14px 0 4px}
+body.w2 .layout[data-w="1"]>.left>:not(.wbar):not(.stagerow){order:2}
+body.w2 #notesBox{grid-row:4}
+body.w2 #jumpW{display:none!important}
+}
 #notesBox{margin-top:18px}
 #notesBox .left{position:static;border-top:1px solid var(--line);padding-top:12px}
 #notesBox .nhead{color:var(--mute);font-size:12px;margin:0 0 6px}
@@ -357,6 +372,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 .sfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .sf .sfchk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:13px;line-height:1.45}.sf .sfchk input{width:auto;margin-top:2px;flex:none}
 .sfhp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sfhead{display:flex;align-items:center;gap:12px}.sfhead img{height:64px;width:auto;border-radius:10px;flex:none}.revicon{display:block;height:80px;width:auto;border-radius:12px;margin:0 0 8px}.giicon{display:block;height:auto;max-width:100%;border-radius:14px;margin:0 0 12px}
 .sfwhat{margin:0;font-size:13px;color:var(--mute)}.sfwhat b{color:var(--ink)}
 .btn.hot{background:var(--hot);border-color:var(--hot);color:#111;font-weight:700}
 .grvrow{display:flex;gap:6px;align-items:stretch}.grvrow .grv{flex:1;min-width:0}
@@ -459,7 +475,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 <dialog id="shareDlg" class="cgdlg" aria-labelledby="shareT"><form class="hin sf" id="shareForm" novalidate>
   <div class="hhead"><h2 id="shareT">Share a groove</h2><button type="button" class="hx" data-x aria-label="Close">✕</button></div>
   <p class="hlead">Send the groove that is on the wheel now to the Circular Grooves library, with what you know about it. Every groove is reviewed before it appears in the app.</p>
-  <p class="sfwhat" id="sfWhat"></p>
+  <div class="sfhead"><img id="sfIcon" alt="Picture of the groove" width="64" height="64"><p class="sfwhat" id="sfWhat"></p></div>
   <div class="sfg">
     <label>Name of the groove *<input id="sfName" maxlength="60" required></label>
     <label>A version of which rhythm? <input id="sfRhythm" maxlength="60" placeholder="e.g. Kuku, Bembé, Rumba"></label>
@@ -1774,7 +1790,7 @@ function jumpTo(from,to){const want=wheelMid(from),pad=$('w2pad'),se=document.sc
 W1R.querySelector('#jumpW').onclick=()=>jumpTo(W1R,W2R);
 W2R.querySelector('#jumpW').onclick=()=>jumpTo(W2R,W1R);
 W1R.querySelector('#addW').onclick=()=>{w2on=true;try{localStorage.setItem(W2KEY,'1')}catch(_){}syncW2();
-  setStatus('Wheel 2 added below: 4 more instruments with their own kit and pattern slots. Its pads play with keys U, I, J, K.');
+  setStatus((matchMedia('(min-width:1100px)').matches?'Wheel 2 added beside the first':'Wheel 2 added below')+': 4 more instruments with their own kit and pattern slots. Its pads play with keys U, I, J, K.');
   W2R.scrollIntoView({behavior:'smooth',block:'start'})};
 W2R.querySelector('#remW').onclick=e=>confirmClick(e.currentTarget,'Sure? Click again',()=>{w2on=false;try{localStorage.setItem(W2KEY,'0')}catch(_){}
   inW(1,()=>{flushSave();S.open=-1;S.deep=-1});syncW2();setStatus('Wheel 2 removed. Its patterns stay saved: add the second wheel again to bring them back.')});
@@ -1913,7 +1929,7 @@ function cleanInfo(o){o=o&&typeof o==='object'?o:{};const r={};for(const k in IN
 const validEntry=e=>!!(e&&typeof e==='object'&&typeof e.name==='string'&&e.w1&&Array.isArray(e.w1.tracks)&&e.w1.tracks.length);
 function builtinSound(x){x=String(x);const i=x.indexOf('/');if(i<0)return Object.prototype.hasOwnProperty.call(RECIPES,x);const K=KITS.get(x.slice(0,i));return!!K&&K.source==='server'}
 const shareSnap=w=>{const p=inW(w,()=>{flushSave();return snapshot()});p.tracks=p.tracks.filter(t=>t.ring<p.rings).map(t=>{const o={...t};delete o.midi;return o});return p};
-function grooveNow(){const g={w1:shareSnap(0)};if(w2on)g.w2=shareSnap(1);return g}
+function grooveNow(){const g={w1:shareSnap(0)};if(w2on){const p=shareSnap(1);if(p.tracks.some(t=>t.steps.length))g.w2=p}return g}
 const ownSounds=g=>[g.w1,g.w2].filter(Boolean).reduce((a,p)=>a.concat(...p.tracks.map(t=>t.cx?t.cx.subs:[t.sample])),[]).filter(x=>!builtinSound(x));
 function dlgCtl(dlg){const native=window.RW_COMPAT.dialog;let bd=null;
   const isOpen=()=>native?dlg.open:dlg.hasAttribute('open');
@@ -1927,6 +1943,24 @@ const slug=s=>String(s||'groove').normalize('NFD').replace(/[\u0300-\u036f]/g,''
 function saveFile(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();return true}catch(_){return false}}
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 
+/* a small picture of the groove: each wheel as rings with its hits, drawn from the pattern (PNG, 192 px per wheel when sent) */
+function wheelIcon(g,S0,k){S0=S0||128;k=k||1.5;const ws=[g.w1,g.w2].filter(p=>p&&Array.isArray(p.tracks)),pad=Math.round(S0*.06);
+  const cv=document.createElement('canvas');cv.width=Math.round((ws.length*S0+(ws.length-1)*pad)*k);cv.height=Math.round(S0*k);const c=cv.getContext('2d');if(!c)return'';c.scale(k,k);
+  ws.forEach((p,wi)=>{const ox=wi*(S0+pad),cx=ox+S0/2,cy=S0/2,n=clamp(p.rings||p.tracks.length,1,4),beats=p.beats||4;
+    c.fillStyle='#111214';c.beginPath();if(c.roundRect)c.roundRect(ox,0,S0,S0,S0*.16);else c.rect(ox,0,S0,S0);c.fill();
+    const rad=r=>S0*(n>1?.42-r*(.27/(n-1)):.36);
+    c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;
+    for(let b=0;b<beats;b++){const a=b/beats*Math.PI*2-Math.PI/2;c.beginPath();c.moveTo(cx+Math.cos(a)*S0*.08,cy+Math.sin(a)*S0*.08);c.lineTo(cx+Math.cos(a)*S0*.47,cy+Math.sin(a)*S0*.47);c.stroke()}
+    p.tracks.filter(t=>t.ring<n).forEach(t=>{const R=rad(t.ring),col=isHex(t.color)?t.color:COLORS[t.ring]||'#ffffff';
+      c.globalAlpha=.55;c.strokeStyle=col;c.lineWidth=S0*.008;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.stroke();c.globalAlpha=1;c.fillStyle=col;
+      (t.steps||[]).forEach(st=>{const a=st.pos/beats*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R,d=S0*(.024+.028*clamp(+st.vel||.5,0,1));
+        const sy=t.cx&&t.cx.labels?subSym(t,st.sub||0):0;c.beginPath();
+        if(sy===2){c.lineWidth=S0*.016;c.strokeStyle=col;c.moveTo(x-d,y-d);c.lineTo(x+d,y+d);c.moveTo(x+d,y-d);c.lineTo(x-d,y+d);c.stroke()}
+        else if(sy===1){c.lineWidth=S0*.012;c.strokeStyle=col;c.arc(x,y,d*.85,0,Math.PI*2);c.stroke()}
+        else if(sy===3){c.rect(x-d*.85,y-d*.85,d*1.7,d*1.7);c.fill()}else{c.arc(x,y,d,0,Math.PI*2);c.fill()}})});
+    c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(cx,cy-S0*.47,S0*.012,0,Math.PI*2);c.fill()});
+  try{return cv.toDataURL('image/png')}catch(_){return''}}
+const isIcon=u=>typeof u==='string'&&u.length<200000&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(u);
 /* the info box of a groove */
 function infoHTML(g){const i=cleanInfo(g.info),p=[];
   const sub=[i.rhythm?`A version of ${esc(i.rhythm)}`:'',[i.region,i.people].filter(Boolean).map(esc).join(' · ')].filter(Boolean).join(' — ');
@@ -1940,7 +1974,7 @@ function infoHTML(g){const i=cleanInfo(g.info),p=[];
   p.push(`<p class="gicred">${i.credit?`Shared by ${esc(i.credit)}`:''}${g.added?` · ${esc(String(g.added).slice(0,10))}`:''}${i.credit?' · text under CC BY-SA 4.0':''}</p>`);
   return p.join('')}
 const infoBox=dlgCtl(gid('infoDlg'));let infoIdx=-1;
-function openInfo(i){const g=allGrooves()[i];if(!g||!g.info)return;infoIdx=i;gid('infoT').textContent=g.name;gid('infoB').innerHTML=infoHTML(g);gid('infoLoad').hidden=grooveAdv(g)&&!S.adv;infoBox.show();qf(gid('infoDlg').querySelector('.hx'))}
+function openInfo(i){const g=allGrooves()[i];if(!g||!g.info)return;infoIdx=i;gid('infoT').textContent=g.name;gid('infoB').innerHTML=infoHTML(g);{const ic=wheelIcon(g,120,2);if(ic){const im=new Image();im.src=ic;im.className='giicon';im.alt='';im.style.width=(g.w2?252:120)+'px';gid('infoB').prepend(im)}}gid('infoLoad').hidden=grooveAdv(g)&&!S.adv;infoBox.show();qf(gid('infoDlg').querySelector('.hx'))}
 gid('infoLoad').onclick=()=>{ctx.resume();loadGroove(infoIdx);infoBox.close()};
 
 /* the library: grooves/library.json next to the app */
@@ -1955,6 +1989,7 @@ function openShare(){let d={};try{d=JSON.parse(localStorage.getItem(DRAFT)||'{}'
   SF.forEach(k=>{if(typeof d[k]==='string')gid('sf'+k).value=d[k]});
   const g=grooveNow(),n=g.w1.tracks.length+(g.w2?g.w2.tracks.length:0);
   if(!gid('sfName').value.trim())gid('sfName').value=(S.name||'').trim();
+  {const ic=wheelIcon(g),im=gid('sfIcon');im.hidden=!ic;if(ic){im.src=ic;im.width=g.w2?134:64}}
   gid('sfWhat').innerHTML=`Sending: <b>${n} instrument${n>1?'s':''}</b>${g.w2?' on two wheels':''} · ${g.w1.beats} beats · ${S.bpm} BPM`;
   const own=ownSounds(g);gid('sfSend').hidden=!SUBMIT_URL;
   sfMsg(own.length?`This groove uses your own sounds (${esc([...new Set(own.map(dn))].slice(0,4).join(', '))}). The library only holds the built-in sounds: choose one of them for each instrument first.`:SUBMIT_URL?'':'Sending is not set up yet: save the file and email it instead.',own.length>0);
@@ -1969,7 +2004,8 @@ function collectShare(){const v=k=>gid('sf'+k).value.trim();
   const g=grooveNow();if(ownSounds(g).length)return{err:'Choose built-in sounds for every instrument first (the library cannot hold your own samples).'};
   const info=cleanInfo({name:v('Name'),rhythm:v('Rhythm'),region:v('Region'),people:v('People'),instruments:v('Inst'),description:v('Desc'),learned:v('Learned'),source:v('Source'),sure:v('Sure'),credit:v('Credit'),links:lines});
   g.w1.name=info.name;if(g.w2)g.w2.name=info.name;
-  return{cg:{format:'cgroove',version:1,app:'Circular Grooves',created:new Date().toISOString(),name:info.name,info,groove:g,...(em?{contact:{email:em}}:{})}}}
+  const icon=wheelIcon(g);
+  return{cg:{format:'cgroove',version:1,app:'Circular Grooves',created:new Date().toISOString(),name:info.name,info,groove:g,...(icon?{icon}:{}),...(em?{contact:{email:em}}:{})}}}
 gid('shareForm').addEventListener('input',sfDraft);
 gid('shareForm').addEventListener('submit',async e=>{e.preventDefault();if(!SUBMIT_URL)return;const r=collectShare();if(r.err){sfMsg(esc(r.err),true);return}
   const b=gid('sfSend');b.disabled=true;sfMsg('Sending…');
@@ -2008,7 +2044,7 @@ function revOpen(f){if(f.size>300000){revMsg('<span class="w">That file is too b
     rev={cg,info:cleanInfo(cg.info),file:f.name};revShowForm();revPlay()};rd.readAsText(f)}
 const REVF=[['name','Name'],['rhythm','Version of'],['region','Country or region'],['people','People or community'],['instruments','Instruments'],['description','About','ta'],['learned','Learned','sel',LEARNED],['source','Source'],['sure','Certainty','sel',SURE],['credit','Credit'],['links','Links (one per line)','ta']];
 function revShowForm(){const i=rev.info,c=rev.cg.contact&&typeof rev.cg.contact.email==='string'?rev.cg.contact.email.slice(0,120):'';
-  gid('revForm').innerHTML=`<p class="hint">${esc(rev.file)} · sent ${esc(String(rev.cg.created||'').slice(0,10))}${c?` · contact: ${esc(c)}`:''}</p><div class="sf">${REVF.map(([k,l,t,o])=>{const v=k==='links'?i.links.join('\n'):i[k];
+  gid('revForm').innerHTML=`${isIcon(rev.cg.icon)?`<img class="revicon" src="${rev.cg.icon}" alt="Picture sent with the groove">`:''}<p class="hint">${esc(rev.file)} · sent ${esc(String(rev.cg.created||'').slice(0,10))}${c?` · contact: ${esc(c)}`:''}</p><div class="sf">${REVF.map(([k,l,t,o])=>{const v=k==='links'?i.links.join('\n'):i[k];
     return`<label>${l}${t==='ta'?`<textarea data-k="${k}" rows="${k==='links'?3:5}">${esc(v)}</textarea>`:t==='sel'?`<select data-k="${k}"><option value=""></option>${Object.keys(o).map(x=>`<option value="${x}"${x===v?' selected':''}>${esc(o[x])}</option>`).join('')}</select>`:`<input data-k="${k}" value="${esc(v)}">`}</label>`}).join('')}</div>
     <p class="hint">Approve keeps the groove as it is on the wheel now, so you can correct the pattern before approving.</p>
     <div class="trow mt"><button class="btn" id="revPlay">Load on the wheel again</button><button class="btn hot" id="revOk">Approve</button><button class="btn danger" id="revNo">Reject</button></div>`;

@@ -1,6 +1,6 @@
 # Groove submissions to Google Drive
 
-The app's **Share a groove…** form sends `.cgroove` files to a small Google Apps Script. The script saves each file in a Drive folder called **Circular Grooves submissions** and emails you a note. It runs under your Google account, so contributors need no account. It is free, within Google's daily limits, which are far beyond what a groove library needs.
+The app's **Share a groove…** form sends `.cgroove` files to a small Google Apps Script. The script saves each file in a Drive folder called **Circular Grooves submissions**, together with a small PNG picture of the wheel(s) that the app draws from the groove. It also emails you a note with the picture attached. It runs under your Google account, so contributors need no account. It is free, within Google's daily limits, which are far beyond what a groove library needs.
 
 ## Set it up (about 10 minutes, once)
 
@@ -34,7 +34,7 @@ Edit `Code.gs`, then use **Deploy → Manage deployments → ✎ → Version: Ne
 
 ## Limits and safety
 
-- Only files in the `.cgroove` format, under 200 KB, are accepted, and at most 30 per hour.
+- Only files in the `.cgroove` format, under 300 KB, are accepted, and at most 30 per hour.
 - A hidden form field catches simple bots.
 - Nothing reaches the app without your approval.
 - Contributors' email addresses stay in the Drive file and are never copied into `library.json`.

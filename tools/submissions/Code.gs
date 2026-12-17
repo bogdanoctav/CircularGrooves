@@ -7,7 +7,7 @@
  */
 const FOLDER_NAME = 'Circular Grooves submissions';
 const NOTIFY_BY_EMAIL = true;   // send yourself an email for every new groove
-const MAX_BYTES = 200000;       // a groove is a few KB; anything bigger is refused
+const MAX_BYTES = 300000;       // a groove with its picture is well under 100 KB; anything bigger is refused
 const MAX_PER_HOUR = 30;        // simple guard against floods
 
 function doPost(e) {
@@ -25,15 +25,27 @@ function doPost(e) {
     if (n >= MAX_PER_HOUR) return reply({ ok: false, error: 'busy' });
     cache.put(key, String(n + 1), 3700);
 
-    const name = Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd HHmm') + ' ' + clean(g.info.name || 'groove') + '.cgroove';
-    const file = folder().createFile(name, JSON.stringify(g, null, 1), 'application/json');
+    const base = Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd HHmm') + ' ' + clean(g.info.name || 'groove');
+    const dir = folder();
+    const file = dir.createFile(base + '.cgroove', JSON.stringify(g, null, 1), 'application/json');
+
+    // the picture of the wheel(s) the app attaches: saved next to the file and attached to the email
+    let icon = null;
+    if (typeof g.icon === 'string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(g.icon)) {
+      icon = Utilities.newBlob(Utilities.base64Decode(g.icon.split(',')[1]), 'image/png', base + '.png');
+      dir.createFile(icon);
+    }
 
     if (NOTIFY_BY_EMAIL) {
-      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'New groove: ' + clean(g.info.name),
-        'A new groove arrived for Circular Grooves.\n\n' +
-        'Name: ' + clean(g.info.name) + '\nRegion: ' + clean(g.info.region) + '\nFrom: ' + clean(g.info.credit) +
-        '\n\nFile in Drive: ' + file.getUrl() +
-        '\n\nTo review it, download the file and drop it into the app opened with #review at the end of its address.');
+      MailApp.sendEmail({
+        to: Session.getEffectiveUser().getEmail(),
+        subject: 'New groove: ' + clean(g.info.name),
+        body: 'A new groove arrived for Circular Grooves.\n\n' +
+          'Name: ' + clean(g.info.name) + '\nRegion: ' + clean(g.info.region) + '\nFrom: ' + clean(g.info.credit) +
+          '\n\nFile in Drive: ' + file.getUrl() +
+          '\n\nTo review it, download the file and drop it into the app opened with #review at the end of its address.',
+        attachments: icon ? [icon] : []
+      });
     }
     return reply({ ok: true });
   } catch (err) {
