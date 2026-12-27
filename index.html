@@ -1076,7 +1076,7 @@ function renderWheel(){
       const e=eff(t,s),[x,y]=pt(r,e),rad=dotR(s.vel);
       if(S.adv&&isQ(t)&&Math.abs(s.pos-e)>1e-6){const [gx,gy]=pt(r,s.pos);steps+=`<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(rad)}" fill="none" stroke="${col}" stroke-width=".6" stroke-dasharray="1.2 1.2" opacity=".75"/>`}
       const act=drag&&drag.s===s,sk=t.cx?(s.sub||0):0,sc=subColor(t,sk),pk=S.deep>=0?(i===S.deep?sk:-1):t.ring;
-      steps+=`<g class="st" data-t="${cyc(t,s)}" data-r="${rad}" data-v="${s.vel}" data-l="${live(t,i)?1:0}" data-k="${pk}" transform="translate(${f(x)} ${f(y)})"><circle r="${f(rad)}" fill="none" stroke="${sc}" stroke-width=".7" stroke-opacity="0"/><g opacity="${(t.muted&&S.solo!==i?.3:1)*(s.p<1?.45+.55*s.p:1)}">${symSvg(subSym(t,sk),rad,sc)}${s.p<1?probArc(rad,sc,s.p):''}${act?`<circle r="${f(rad+1.2)}" fill="none" stroke="#fff" stroke-width=".8"/>`:''}</g></g>`;
+      steps+=`<g class="st" data-t="${cyc(t,s)}" data-ri="${t.ring}" data-r="${rad}" data-v="${s.vel}" data-l="${live(t,i)?1:0}" data-k="${pk}" transform="translate(${f(x)} ${f(y)})"><circle r="${f(rad)}" fill="none" stroke="${sc}" stroke-width=".7" stroke-opacity="0"/><g opacity="${(t.muted&&S.solo!==i?.3:1)*(s.p<1?.45+.55*s.p:1)}">${symSvg(subSym(t,sk),rad,sc)}${s.p<1?probArc(rad,sc,s.p):''}${act?`<circle r="${f(rad+1.2)}" fill="none" stroke="#fff" stroke-width=".8"/>`:''}</g></g>`;
     });
     steps+='</g>';
   }
@@ -1086,7 +1086,7 @@ function renderWheel(){
     for(let j=0;j<BPB*g;j++){const [x,y]=pt(R,j/g);petals+=`<path d="${petal(x,y,d.r)}" fill="none" stroke="${col}" stroke-opacity=".16" stroke-width=".4"/>`}
     petals+=`<circle r="${f(R/2)}" fill="none" stroke="${col}" stroke-opacity=".12" stroke-width=".4"/>`;
     t.steps.forEach(s=>{if(s.bar!==S.viewBar||!inB(s))return;const [x,y]=pt(R,eff(t,s)),o=.14+.3*s.vel;
-      const pc=subColor(t,t.cx?(s.sub||0):0);petals+=`<path class="pt" data-t="${cyc(t,s)}" data-o="${o}" d="${petal(x,y,d.r/(.55+.45*s.vel))}" fill="${pc}" fill-opacity="${f(o)}" stroke="${pc}" stroke-opacity=".85" stroke-width=".5"/>`});
+      const pc=subColor(t,t.cx?(s.sub||0):0);petals+=`<path class="pt" data-t="${cyc(t,s)}" data-ri="${t.ring}" data-o="${o}" d="${petal(x,y,d.r/(.55+.45*s.vel))}" fill="${pc}" fill-opacity="${f(o)}" stroke="${pc}" stroke-opacity=".85" stroke-width=".5"/>`});
     petals+='</g>';
   }
   /* combined view: a translucent petal per step for every instrument; where 2+ instruments strike together,
@@ -1110,8 +1110,8 @@ function renderWheel(){
     steps+=`<g opacity="${op}">${top}</g>`;
   }
   $('gBase').innerHTML=under+base;$('gPetals').innerHTML=petals;$('gSteps').innerHTML=steps;
-  stepEls=[...$('gSteps').querySelectorAll('.st')].filter(g=>g.dataset.l==='1').map(g=>({t:+g.dataset.t,rad:+g.dataset.r,v:+g.dataset.v,rip:g.firstChild,dot:g.lastChild,k:+g.dataset.k,hot:false}));
-  petalEls=[...svg.querySelectorAll('.pt')].map(p=>({t:+p.dataset.t,o:+p.dataset.o,el:p,hot:false}));
+  stepEls=[...$('gSteps').querySelectorAll('.st')].filter(g=>g.dataset.l==='1').map(g=>({t:+g.dataset.t,ri:+g.dataset.ri,rad:+g.dataset.r,v:+g.dataset.v,rip:g.firstChild,dot:g.lastChild,k:+g.dataset.k,hot:false}));
+  petalEls=[...svg.querySelectorAll('.pt')].map(p=>({t:+p.dataset.t,ri:+p.dataset.ri,o:+p.dataset.o,el:p,hot:false}));
   renderNotation();
 }
 /* Linear notation, djembe style. Each beat is a group: a beam with one stem per grid subdivision of that
@@ -1274,13 +1274,16 @@ const timeAt=b=>anchorT+(b-anchorB)*60/S.bpm;
 function events(){
   const out=[];
   eachW(()=>S.tracks.forEach((t,i)=>{if(!live(t,i))return;const m=new Map();
-    t.steps.forEach(s=>{if(!inB(s))return;const c=cyc(t,s),k=Math.round(c*1e4),ex=m.get(k);if(!ex||ex.vel<s.vel)m.set(k,{t:c,k,vel:s.vel,sample:subKey(t,s),trk:t,grp:false,sc:!!t.cx,s})});
+    t.steps.forEach(s=>{if(!inB(s))return;const c=cyc(t,s),k=Math.round(c*1e4),ex=m.get(k);if(!ex||ex.vel<s.vel)m.set(k,{t:c,k,vel:s.vel,sample:subKey(t,s),trk:t,grp:false,sc:!!t.cx,s,w:CUR})});
     out.push(...m.values())}));
   return out;
 }
 /* a live-recorded hit that was snapped forward is not played again by the scheduler in that same pass (skipAt) */
-function scheduleRange(a,b){const q=[];for(const ev of events()){let x=ev.t+CYCLE*Math.ceil((a-ev.t)/CYCLE);while(x<b){const sk=ev.s.skipAt;
-  if(sk!=null&&Math.abs(x-sk)<1e-6)delete ev.s.skipAt;else{if(!(ev.s.p<1)||Math.random()<ev.s.p)q.push([timeAt(x),ev]);if(sk!=null&&x>sk)delete ev.s.skipAt}x+=CYCLE}}
+/* passes a hit skipped because of its probability: the wheel then shows no flash, pad pulse or playhead ring for them */
+const probSkip=new Map(),skipKey=(w,ring,x)=>w+'|'+ring+'|'+Math.round(x*1000);
+const skipped=(ring,t,vb)=>probSkip.size>0&&probSkip.has(skipKey(CUR,ring,vb-mod(vb-t,CYCLE)));
+function scheduleRange(a,b){const q=[];if(probSkip.size>200)probSkip.forEach((x,k)=>{if(x<a-2*CYCLE)probSkip.delete(k)});for(const ev of events()){let x=ev.t+CYCLE*Math.ceil((a-ev.t)/CYCLE);while(x<b){const sk=ev.s.skipAt;
+  if(sk!=null&&Math.abs(x-sk)<1e-6)delete ev.s.skipAt;else{if(!(ev.s.p<1)||Math.random()<ev.s.p)q.push([timeAt(x),ev]);else probSkip.set(skipKey(ev.w,ev.trk.ring,x),x);if(sk!=null&&x>sk)delete ev.s.skipAt}x+=CYCLE}}
   q.sort((p,r)=>p[0]-r[0]).forEach(([w,ev])=>trigger(ev.sample,ev.vel,w,ev.trk,ev.grp,ev.sc,ev.s.sub||0))}
 function tick(){
   let hi=beatAt(ctx.currentTime+.12);if(hi<=lo)return;
@@ -1295,7 +1298,7 @@ function setBPB(){const nb=S.adv?S.beats:4;if(nb===BPB)return;
   if(S.playing){const now=ctx.currentTime,b=beatAt(now),ahead=Math.max(0,lo-b),np=mod(mod(b,CYCLE),nb);anchorB=np;anchorT=now;lo=np+ahead;playStartB=np-nb}
   BPB=nb;CYCLE=BARS*BPB;if(mclk.run&&S.playing)mclk.cb=beatAt(ctx.currentTime)}
 function start(at,b,from){if(ctx.state!=='running')wakeAudio();clk.t=-1;anchorT=at!=null?at:ctx.currentTime+.06;anchorB=b!=null?b:S.viewBar*BPB;playStartB=from!=null?from:anchorB;lo=playStartB;S.playing=true;recUndo=false;tick();timer=setInterval(tick,25);syncPlay()}
-function stop(){clearInterval(timer);S.playing=false;midiStop();const now=ctx.currentTime;pending.forEach(r=>{if(r.when>now)try{r.src.stop()}catch(_){}});
+function stop(){clearInterval(timer);S.playing=false;probSkip.clear();midiStop();const now=ctx.currentTime;pending.forEach(r=>{if(r.when>now)try{r.src.stop()}catch(_){}});
   lastPlayBar=-1;eachW(()=>{phg.setAttribute('opacity',0);sweep.style.opacity=0;notationPlayhead(0,0);trigEls.forEach(el=>el&&el.style.setProperty('--hit',0));
   if(queued!==null){const q=queued;queued=null;loadSlot(q)}else if(applyVq())varsChanged();else renderWheel()},true);
   renderBars();syncPlay()}
@@ -1397,11 +1400,11 @@ function frameW(k){
     $('trail').setAttribute('opacity',f(tf));sweep.style.transform=`rotate(${f(ang)}deg)`;sweep.style.opacity=f(tf*vis);
     const spb=60/S.bpm,W=.32;let near=null;
     const hitK=[0,0,0,0];
-    for(const s of stepEls){const d=mod(cb-s.t,CYCLE)*spb;
+    for(const s of stepEls){const d=skipped(s.ri,s.t,vb)?1e9:mod(cb-s.t,CYCLE)*spb;
       if(!near||d<near.d)near={d,v:s.v};if(d<W&&s.k>=0)hitK[s.k]=Math.max(hitK[s.k],1-d/W);
       if(d<W){const q=d/W;s.dot.setAttribute('transform',`scale(${f(1+.28*(1-q)*(1-q))})`);s.rip.setAttribute('r',f(s.rad*(1+1.4*q)));s.rip.setAttribute('stroke-opacity',f(.8*(1-q)));s.hot=true}
       else if(s.hot){s.dot.removeAttribute('transform');s.rip.setAttribute('r',f(s.rad));s.rip.setAttribute('stroke-opacity',0);s.hot=false}}
-    for(const p of petalEls){const d=mod(cb-p.t,CYCLE)*spb;
+    for(const p of petalEls){const d=skipped(p.ri,p.t,vb)?1e9:mod(cb-p.t,CYCLE)*spb;
       if(d<W){p.el.setAttribute('fill-opacity',f(p.o+.45*(1-d/W)));p.hot=true}else if(p.hot){p.el.setAttribute('fill-opacity',f(p.o));p.hot=false}}
     /* the big trigger dots pulse when their track plays */
     for(let k=0;k<4;k++){const el=trigEls[k];if(el&&(hitK[k]||el._h)){el.style.setProperty('--hit',f(hitK[k]*hitK[k]));el._h=hitK[k]>0}}
