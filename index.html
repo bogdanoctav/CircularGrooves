@@ -250,6 +250,15 @@ h2 span{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 .trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mname{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:700 14px Comfortaa,system-ui,sans-serif}
+.vseg{display:flex;gap:6px}.vseg button{width:30px;height:30px;border-radius:6px;border:1.5px solid var(--line);background:transparent;color:var(--mute);font:700 13px Comfortaa,system-ui,sans-serif;cursor:pointer;padding:0}
+.vseg button.has{border-color:var(--tc);color:var(--ink)}.vseg button[aria-pressed=true]{background:var(--tc);border-color:var(--tc);color:#111}
+.vseg button.next{border-style:dashed;border-color:var(--tc);color:var(--ink);animation:vblink 1s steps(2) infinite}@keyframes vblink{50%{opacity:.45}}
+.vnext{font-size:12px;color:var(--mute)}
+.vb{display:inline-block;margin-left:5px;padding:0 4px;border-radius:4px;border:1px solid var(--tc);font:700 10px/14px Comfortaa,system-ui,sans-serif;color:var(--tc);vertical-align:1px}
+.probbar{position:fixed;z-index:70;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border:1px solid var(--tc,var(--line));border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.55);width:min(280px,calc(100vw - 16px));box-sizing:border-box}
+.probbar .pbl{font-size:12px;color:var(--mute)}.probbar input{flex:1;min-width:0;accent-color:var(--tc)}.probbar output{font:700 13px JetBrains Mono,monospace;min-width:3.2em;text-align:right;color:var(--ink)}
+.probbar .pbx{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;flex:none;font-size:12px;padding:0}
+@media(prefers-reduced-motion:reduce){.vseg button.next{animation:none}}
 .mlen{font:600 13px Comfortaa,system-ui,sans-serif;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink)}.mpseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.mpseg button{border:0;background:transparent;color:var(--mute);padding:5px 14px;font:700 13px Comfortaa,system-ui,sans-serif;cursor:pointer}.mpseg button[aria-pressed=true]{background:var(--tc);color:#111}
 .midirow{gap:6px 10px}.midirow .mk,.midirow .mn{font:600 12px "JetBrains Mono",monospace;color:var(--ink)}.midirow .mk{color:var(--mute)}.midirow .mpm{display:flex;gap:4px}.midirow .mpm .btn{min-width:28px;padding:2px 8px}
 .cl .nm small.mch{font-size:.72em;color:var(--mute);font-weight:500}.midirow .mf{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
@@ -983,7 +992,8 @@ const eff=(t,s)=>isQ(t)?snap(s.pos,t.grid):s.pos;
 const cyc=(t,s)=>mod(s.bar*BPB+eff(t,s),CYCLE);
 const trackAtRing=k=>S.tracks.find(t=>t.ring===k)||null;
 function mkTrack(sample,grid,c,ring,locked=true){return{sample,grid,locked,muted:false,group:false,semi:0,vol:1,c,ring,steps:[]}}
-function snapshot(){return{name:S.name,kit:S.kit,rings:S.rings,bpm:S.bpm,beats:S.beats,tracks:S.tracks.map(t=>({...(sCx(t)?{cx:{name:sCx(t).name,subs:sCx(t).subs.slice(),labels:sCx(t).labels.slice()}}:{}),sample:t.sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),...(t.midi?{midi:cleanMidi(t.midi)}:{}),color:t.c,ring:t.ring,steps:t.steps.map(s=>({bar:s.bar,pos:+s.pos.toFixed(5),vel:+s.vel.toFixed(3),...((t.cx||t.midi)&&s.sub?{sub:s.sub}:{})}))}))}}
+function snapshot(){return{name:S.name,kit:S.kit,rings:S.rings,bpm:S.bpm,beats:S.beats,tracks:S.tracks.map(t=>({...(sCx(t)?{cx:{name:sCx(t).name,subs:sCx(t).subs.slice(),labels:sCx(t).labels.slice()}}:{}),sample:t.sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),...(t.midi?{midi:cleanMidi(t.midi)}:{}),color:t.c,ring:t.ring,steps:t.steps.map(s=>stepOut(t,s)),...(t.vars?{vars:t.vars.map((v,k)=>k===t.vi||!v?null:v.map(s=>stepOut(t,s))),vi:t.vi}:{})}))}}
+function stepOut(t,s){return{bar:s.bar,pos:+s.pos.toFixed(5),vel:+s.vel.toFixed(3),...((t.cx||t.midi)&&s.sub?{sub:s.sub}:{}),...(s.p<1?{p:+s.p.toFixed(2)}:{})}}
 function sanitize(o){
   if(!o||!Array.isArray(o.tracks)||!o.tracks.length)throw new Error('no tracks in pattern');
   const rings=[],taken=new Set();
@@ -996,8 +1006,9 @@ function sanitize(o){
       const color=isHex(t.color)?t.color.toLowerCase():Number.isInteger(t.color)&&COLORS[t.color]?COLORS[t.color]:COLORS[ring];
       const cx=t.cx&&Array.isArray(t.cx.subs)&&t.cx.subs.length>=2?{name:String(t.cx.name||'Instrument').slice(0,40),subs:t.cx.subs.slice(0,4).map(x=>String(x).slice(0,80)),labels:t.cx.subs.slice(0,4).map((x,j)=>String((t.cx.labels||[])[j]||dn(x)).slice(0,30))}:null;
       return{...(cx?{cx}:{}),sample:String(cx?cx.subs[0]:(t.sample||DEFAULT_SAMPLES[ring])).slice(0,80),grid:GRIDS.includes(t.grid)?t.grid:4,locked:t.locked!==false,muted:!!t.muted,group:false,semi:clamp(Math.round(+t.semi||0),-12,12),vol:t.vol==null||!isFinite(+t.vol)?1:clamp(+t.vol,0,1),...(t.midi&&typeof t.midi==='object'?{midi:cleanMidi(t.midi)}:{}),color,ring,
-        steps:(Array.isArray(t.steps)?t.steps:[]).filter(s=>s&&isFinite(s.pos)&&(s.bar==null||(Number.isInteger(s.bar)&&s.bar>=0&&s.bar<BARS))).slice(0,256)
-          .map(s=>({bar:s.bar||0,pos:clamp(+s.pos,-.5,nb+.5-1e-6),vel:clamp(+s.vel||.5,.05,1),...(Number.isInteger(s.sub)&&s.sub>0&&s.sub<Math.max(cx?cx.subs.length:1,t.midi?4:1)?{sub:s.sub}:{})}))}})}}
+        steps:cs(t.steps),...(Array.isArray(t.vars)&&t.vars.length===4?{vars:t.vars.map(v=>Array.isArray(v)?cs(v):null),vi:Number.isInteger(t.vi)&&t.vi>=0&&t.vi<4?t.vi:0}:{})};
+      function cs(a){return(Array.isArray(a)?a:[]).filter(s=>s&&isFinite(s.pos)&&(s.bar==null||(Number.isInteger(s.bar)&&s.bar>=0&&s.bar<BARS))).slice(0,256)
+          .map(s=>({bar:s.bar||0,pos:clamp(+s.pos,-.5,nb+.5-1e-6),vel:clamp(+s.vel||.5,.05,1),...(Number.isInteger(s.sub)&&s.sub>0&&s.sub<Math.max(cx?cx.subs.length:1,t.midi?4:1)?{sub:s.sub}:{}),...(isFinite(s.p)&&+s.p<1?{p:clamp(Math.round(+s.p*100)/100,.1,.99)}:{})}))}})}}
 function applyPattern(p){
   const missing=[],me=CUR;
   S.name=p.name;if(!CUR){S.bpm=p.bpm;S.beats=p.beats||4;setBPB()}S.sel=0;S.rings=p.rings||4;
@@ -1006,7 +1017,7 @@ function applyPattern(p){
     if(!lib[sample]&&kn&&KITS.has(kn)&&!KITS.get(kn).loaded)ensureKit(kn).then(()=>inW(me,renderTracks),()=>{});
     else if(!lib[sample]){missing.push(t.cx?t.cx.name:dn(sample));sample=DEFAULT_SAMPLES[t.ring];t={...t,cx:null}}
     const cx=t.cx?{name:t.cx.name,subs:t.cx.subs.slice(),labels:t.cx.labels.slice()}:null;
-    return{...(cx?{cx}:{}),sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),...(t.midi?{midi:cleanMidi(t.midi)}:{}),c:t.color,ring:t.ring,steps:t.steps.map(s=>({...s}))}});
+    return{...(cx?{cx}:{}),sample,grid:t.grid,locked:t.locked,muted:t.muted,group:t.group,semi:t.semi||0,vol:nn(t.vol,1),...(t.midi?{midi:cleanMidi(t.midi)}:{}),c:t.color,ring:t.ring,steps:t.steps.map(s=>({...s})),...(t.vars?{vars:t.vars.map(v=>v&&v.map(s=>({...s}))),vi:t.vi}:{})}});
   if(S.solo>=S.tracks.length)S.solo=-1;
   if(S.deep>=0&&!(S.tracks[S.deep]&&S.tracks[S.deep].cx&&shown(S.tracks[S.deep])))S.deep=-1;
   if(S.open>=0&&!trackAtRing(S.open))S.open=-1;
@@ -1038,6 +1049,7 @@ let svg=$('wheel'),sweep=$('sweep'),phg=$('phg'),pstr=$('pstr'),phead=$('phead')
 let stepEls=[],petalEls=[],drag=null;
 const pt=(r,beat)=>{const a=beat/BPB*Math.PI*2;return[r*Math.sin(a),-r*Math.cos(a)]};
 const dotR=v=>1.8+v*6.2;
+const probArc=(rad,c,p)=>{const R=rad+1.7,L=2*Math.PI*R;return`<circle r="${f(R)}" fill="none" stroke="${c}" stroke-width=".75" stroke-dasharray="${f(L*p)} ${f(L)}" transform="rotate(-90)" opacity=".9"/><circle r="${f(R)}" fill="none" stroke="${c}" stroke-width=".4" stroke-dasharray=".6 1" opacity=".45"/>`};
 const petal=(px,py,rho)=>`M0 0A${f(rho)} ${f(rho)} 0 0 1 ${f(px)} ${f(py)}A${f(rho)} ${f(rho)} 0 0 1 0 0Z`;
 const live=(t,i)=>shown(t)&&(S.solo>=0?i===S.solo:!t.muted);
 /* playhead trail: a third of a circle behind the head, fading out; drawn once, then just rotated */
@@ -1063,7 +1075,7 @@ function renderWheel(){
       const e=eff(t,s),[x,y]=pt(r,e),rad=dotR(s.vel);
       if(S.adv&&isQ(t)&&Math.abs(s.pos-e)>1e-6){const [gx,gy]=pt(r,s.pos);steps+=`<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(rad)}" fill="none" stroke="${col}" stroke-width=".6" stroke-dasharray="1.2 1.2" opacity=".75"/>`}
       const act=drag&&drag.s===s,sk=t.cx?(s.sub||0):0,sc=subColor(t,sk),pk=S.deep>=0?(i===S.deep?sk:-1):t.ring;
-      steps+=`<g class="st" data-t="${cyc(t,s)}" data-r="${rad}" data-v="${s.vel}" data-l="${live(t,i)?1:0}" data-k="${pk}" transform="translate(${f(x)} ${f(y)})"><circle r="${f(rad)}" fill="none" stroke="${sc}" stroke-width=".7" stroke-opacity="0"/><g opacity="${t.muted&&S.solo!==i?.3:1}">${symSvg(subSym(t,sk),rad,sc)}${act?`<circle r="${f(rad+1.2)}" fill="none" stroke="#fff" stroke-width=".8"/>`:''}</g></g>`;
+      steps+=`<g class="st" data-t="${cyc(t,s)}" data-r="${rad}" data-v="${s.vel}" data-l="${live(t,i)?1:0}" data-k="${pk}" transform="translate(${f(x)} ${f(y)})"><circle r="${f(rad)}" fill="none" stroke="${sc}" stroke-width=".7" stroke-opacity="0"/><g opacity="${(t.muted&&S.solo!==i?.3:1)*(s.p<1?.45+.55*s.p:1)}">${symSvg(subSym(t,sk),rad,sc)}${s.p<1?probArc(rad,sc,s.p):''}${act?`<circle r="${f(rad+1.2)}" fill="none" stroke="#fff" stroke-width=".8"/>`:''}</g></g>`;
     });
     steps+='</g>';
   }
@@ -1145,6 +1157,17 @@ function saveNow(){saveTimer=null;if(S.active>=0){slots[S.active]=snapshot();per
 function scheduleSave(){clearTimeout(saveTimer);const me=CUR;saveTimer=setTimeout(()=>inW(me,saveNow),350)}
 function flushSave(){if(saveTimer){clearTimeout(saveTimer);saveNow()}}
 function changed(){renderWheel();scheduleSave()}
+/* variants (Advanced): every instrument has A–D; t.steps is the one playing, t.vars keeps the others (t.vars[t.vi] is unused).
+   An empty variant starts as a copy of the current one. While playing, a switch waits in t.vq for the end of the cycle. */
+const VL='ABCD';
+function setVar(t,k){if(!t.vars){t.vars=[null,null,null,null];t.vi=0}delete t.vq;if(k===t.vi)return false;
+  const cur=t.steps.map(s=>({...s})),nx=t.vars[k];t.vars[t.vi]=cur;t.steps=nx?nx.map(s=>({...s})):cur.map(s=>({...s}));t.vars[k]=null;t.vi=k;return true}
+const varHas=(t,k)=>k===nn(t.vi,0)||!!(t.vars&&t.vars[k]);
+function applyVq(){let n=0;S.tracks.forEach(t=>{if(t.vq!=null){if(setVar(t,t.vq))n++}});return n>0}
+function varsChanged(){renderWheel();renderCorners();renderPop();renderNotation();scheduleSave()}
+function pickVar(t,k){const nm=esc(trackName(t)),was=VL[nn(t.vi,0)];
+  if(S.playing){if(k===nn(t.vi,0)||t.vq===k){delete t.vq;setStatus(`<b>${nm}</b> stays on variant ${was}.`)}else{pushUndo();t.vq=k;setStatus(`<b>${nm}</b> switches to variant ${VL[k]} at the end of the cycle.`)}renderCorners();renderPop();return}
+  if(k===nn(t.vi,0))return;pushUndo();const fresh=!varHas(t,k);setVar(t,k);varsChanged();setStatus(`<b>${nm}</b>: variant ${VL[k]}${fresh?` (a copy of ${was}, ready to change)`:''}.`)}
 function syncHist(){$('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length}
 /* one undo history for both wheels; each entry remembers its wheel */
 function resetHist(){undoStack=undoStack.filter(x=>x.w!==CUR);redoStack=redoStack.filter(x=>x.w!==CUR);syncHist()}
@@ -1154,13 +1177,13 @@ function redo(){if(grooveOn>=0){grooveOn=-1;renderGrooves()}if(!redoStack.length
 function undo(){if(grooveOn>=0){grooveOn=-1;renderGrooves()}if(!undoStack.length)return;const e=undoStack.pop();inW(e.w,()=>{redoStack.push({w:e.w,j:JSON.stringify(snapshot())});if(redoStack.length>60)redoStack.shift();restore(e.j)});syncHist();setStatus('Undone.')}
 
 /* ---------- status ---------- */
-const HINT='Tap a grid point to add a step · hold and drag up/down for velocity · drag sideways to nudge (unlocked tracks) · tap a step to remove it';
+const HINT='Tap a grid point to add a step · hold and drag up/down for velocity · drag sideways to nudge (unlocked tracks) · tap a step to remove it · Advanced: hold a step still for its probability';
 function setStatus(html){$('status').innerHTML=html}
 function showStep(d,warn){
   const t=d.t,s=d.s,e=eff(t,s);
   const g=t.grid||1,off=(s.pos-snap(s.pos,g))*60000/S.bpm;
   const offTxt=isQ(t)?(Math.abs(off)>.5?`locked (free: ${off>0?'+':''}${off.toFixed(0)} ms)`:'on grid'):`${off>=0?'+':''}${off.toFixed(0)} ms from grid`;
-  setStatus(`<b>${esc(trackName(t))}${t.cx?' · '+esc(subText(t,s.sub||0)):''}</b> · ${BARS>1?`bar ${s.bar+1}, `:''}beat ${(e+1).toFixed(2)} · velocity <b>${Math.round(s.vel*127)}</b> · ${offTxt}`+(warn?`<br><span class="w">${S.adv?'Track is locked. Unlock it to nudge.':''}</span>`:''));
+  setStatus(`<b>${esc(trackName(t))}${t.cx?' · '+esc(subText(t,s.sub||0)):''}</b> · ${BARS>1?`bar ${s.bar+1}, `:''}beat ${(e+1).toFixed(2)} · velocity <b>${Math.round(s.vel*127)}</b>${S.adv?` · plays <b>${Math.round(nn(s.p,1)*100)}%</b>`:''} · ${offTxt}`+(warn?`<br><span class="w">${S.adv?'Track is locked. Unlock it to nudge.':''}</span>`:''));
 }
 
 /* ---------- pointer on the wheel ---------- */
@@ -1185,13 +1208,19 @@ PWL(()=>svg,'pointerdown',e=>{
     if(!hit){const sb=t.cx?(S.deep===ti?S.deepSub:0):0;hit={bar:S.viewBar,pos,vel:.5,...(sb?{sub:sb}:{})};t.steps.push(hit);created=true}
   }
   drag={t,s:hit,created,x0:e.clientX,y0:e.clientY,v0:hit.vel,p0:hit.pos,axis:null,moved:false,id:e.pointerId};
+  if(S.adv){const d=drag,me=CUR;d.hold=setTimeout(()=>inW(me,()=>{if(drag!==d||d.moved)return;d.prob=true;d.q0=nn(d.s.p,1);d.x0=d.x1=d.lastX;d.y0=d.lastY;
+    try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}openProb(d.t,d.s)}),500)}
+  drag.lastX=e.clientX;drag.lastY=e.clientY;
   try{svg.setPointerCapture(e.pointerId)}catch(_){}
   renderWheel();if(selChanged)renderTracks();showStep(drag);
 });
 PWL(()=>svg,'pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
+  drag.lastX=e.clientX;drag.lastY=e.clientY;
   const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
-  if(!drag.axis){if(Math.hypot(dx,dy)<6)return;drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';drag.moved=true}
+  /* after a hold: sliding sideways (or up/down) sets the probability */
+  if(drag.prob){setProb(drag.s,drag.q0+(dx-dy)/160);return}
+  if(!drag.axis){if(Math.hypot(dx,dy)<6)return;drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';drag.moved=true;clearTimeout(drag.hold)}
   let warn=false;
   if(drag.axis==='y')drag.s.vel=clamp(drag.v0-dy/S.velPx,.05,1);
   /* Beginner: a sideways drag moves the hit to the next / previous grid step (every 22 px), around the circle */
@@ -1202,7 +1231,9 @@ PWL(()=>svg,'pointermove',e=>{
 });
 function endDrag(e){
   if(!drag||e.pointerId!==drag.id)return;
+  clearTimeout(drag.hold);
   const {t,s}=drag;
+  if(drag.prob){const d=drag;drag=null;renderWheel();showStep(d);changed();return}
   if(!drag.moved&&!drag.created){t.steps.splice(t.steps.indexOf(s),1);drag=null;setStatus(HINT)}
   else{const d=drag;drag=null;
     if(!S.adv&&isQ(t)&&d.axis==='x'){const k=cyc(t,s);t.steps=t.steps.filter(o=>o===s||o.bar!==s.bar||!inB(o)||Math.abs(cyc(t,o)-k)>1e-6)}
@@ -1210,7 +1241,29 @@ function endDrag(e){
   changed();
 }
 PWL(()=>svg,'pointerup',endDrag);
+PWL(()=>svg,'contextmenu',e=>{if(S.adv)e.preventDefault()});
 PWL(()=>svg,'pointercancel',endDrag);
+
+/* ---------- step probability (Advanced): hold a hit still, then slide, or use the bar that opens ---------- */
+const PB=(()=>{const d=document.createElement('div');d.id='probBar';d.className='probbar';d.hidden=true;d.setAttribute('role','group');d.setAttribute('aria-label','Step probability');
+  d.innerHTML='<span class="pbl">Plays</span><input type="range" min="10" max="100" step="5" aria-label="Probability that this step plays"><output>100%</output><button type="button" class="pbx" aria-label="Close">✕</button>';
+  document.body.append(d);return d})();
+let probT=null;
+function setProb(s,v){const p=clamp(Math.round(v*20)/20,.1,1);if(p>=1)delete s.p;else s.p=p;
+  if(probT&&probT.s===s){PB.querySelector('input').value=Math.round(p*100);PB.querySelector('output').textContent=Math.round(p*100)+'%'}
+  renderWheel();if(drag&&drag.s===s)showStep(drag)}
+function openProb(t,s){const i=S.tracks.indexOf(t);if(i<0)return;probT={w:CUR,t,s};
+  const [x,y]=pt(dispOf(t,i).r,eff(t,s)),q=svg.createSVGPoint();q.x=x;q.y=y;const c=q.matrixTransform(svg.getScreenCTM());
+  PB.style.setProperty('--tc',t.c);setProb(s,nn(s.p,1));PB.hidden=false;
+  const w=PB.offsetWidth,h=PB.offsetHeight;let L=c.x-w/2,T=c.y-h-28;if(T<8)T=c.y+28;
+  PB.style.left=clamp(L,8,innerWidth-w-8)+'px';PB.style.top=clamp(T,8,innerHeight-h-8)+'px'}
+function closeProb(){if(PB.hidden)return;PB.hidden=true;probT=null}
+PB.querySelector('input').addEventListener('input',e=>{if(probT)inW(probT.w,()=>setProb(probT.s,+e.target.value/100))});
+PB.querySelector('input').addEventListener('change',()=>{if(probT)inW(probT.w,()=>{changed();renderNotation()})});
+PB.querySelector('.pbx').onclick=closeProb;
+PB.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closeProb()});
+document.addEventListener('pointerdown',e=>{if(!PB.hidden&&!PB.contains(e.target))closeProb()},true);
+addEventListener('scroll',closeProb,{passive:true});addEventListener('resize',closeProb);
 
 /* ---------- transport ---------- */
 let anchorT=0,anchorB=0,lo=0,timer=null,lastPlayBar=-1,playStartB=0,straight=true;
@@ -1226,13 +1279,13 @@ function events(){
 }
 /* a live-recorded hit that was snapped forward is not played again by the scheduler in that same pass (skipAt) */
 function scheduleRange(a,b){const q=[];for(const ev of events()){let x=ev.t+CYCLE*Math.ceil((a-ev.t)/CYCLE);while(x<b){const sk=ev.s.skipAt;
-  if(sk!=null&&Math.abs(x-sk)<1e-6)delete ev.s.skipAt;else{q.push([timeAt(x),ev]);if(sk!=null&&x>sk)delete ev.s.skipAt}x+=CYCLE}}
+  if(sk!=null&&Math.abs(x-sk)<1e-6)delete ev.s.skipAt;else{if(!(ev.s.p<1)||Math.random()<ev.s.p)q.push([timeAt(x),ev]);if(sk!=null&&x>sk)delete ev.s.skipAt}x+=CYCLE}}
   q.sort((p,r)=>p[0]-r[0]).forEach(([w,ev])=>trigger(ev.sample,ev.vel,w,ev.trk,ev.grp,ev.sc,ev.s.sub||0))}
 function tick(){
   let hi=beatAt(ctx.currentTime+.12);if(hi<=lo)return;
-  let anyQ=false;eachW(()=>{if(queued!==null)anyQ=true});
+  let anyQ=false;eachW(()=>{if(queued!==null||S.tracks.some(t=>t.vq!=null))anyQ=true});
   if(anyQ){const B=Math.ceil(lo/CYCLE-1e-9)*CYCLE;
-    if(B<hi){scheduleRange(lo,B);const tB=timeAt(B);eachW(()=>{if(queued!==null)switchTo(queued,true)});const B2=Math.ceil(B/CYCLE-1e-9)*CYCLE;anchorB=B2;anchorT=tB;lo=B2;hi=beatAt(ctx.currentTime+.12)}}
+    if(B<hi){scheduleRange(lo,B);const tB=timeAt(B);eachW(()=>{if(queued!==null)switchTo(queued,true);else if(applyVq())varsChanged()});const B2=Math.ceil(B/CYCLE-1e-9)*CYCLE;anchorB=B2;anchorT=tB;lo=B2;hi=beatAt(ctx.currentTime+.12)}}
   scheduleRange(lo,hi);lo=hi;
 }
 const PLAY_ICON='<svg width="20" height="20" viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z" fill="currentColor"/></svg>',STOP_ICON='<svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="2" fill="currentColor"/></svg>';
@@ -1243,7 +1296,7 @@ function setBPB(){const nb=S.adv?S.beats:4;if(nb===BPB)return;
 function start(at,b,from){if(ctx.state!=='running')wakeAudio();clk.t=-1;anchorT=at!=null?at:ctx.currentTime+.06;anchorB=b!=null?b:S.viewBar*BPB;playStartB=from!=null?from:anchorB;lo=playStartB;S.playing=true;recUndo=false;tick();timer=setInterval(tick,25);syncPlay()}
 function stop(){clearInterval(timer);S.playing=false;midiStop();const now=ctx.currentTime;pending.forEach(r=>{if(r.when>now)try{r.src.stop()}catch(_){}});
   lastPlayBar=-1;eachW(()=>{phg.setAttribute('opacity',0);sweep.style.opacity=0;notationPlayhead(0,0);trigEls.forEach(el=>el&&el.style.setProperty('--hit',0));
-  if(queued!==null){const q=queued;queued=null;loadSlot(q)}else renderWheel()},true);
+  if(queued!==null){const q=queued;queued=null;loadSlot(q)}else if(applyVq())varsChanged();else renderWheel()},true);
   renderBars();syncPlay()}
 function syncPlay(){for(const b of [$('cplay')]){b.setAttribute('aria-pressed',S.playing);b.setAttribute('aria-label',S.playing?'Stop':'Play');b.innerHTML=S.playing?STOP_ICON:PLAY_ICON}
   const r=$('crec');r.setAttribute('aria-pressed',S.rec);r.classList.toggle('live',S.rec&&S.playing);document.querySelectorAll('#phead').forEach(p=>p.setAttribute('fill',S.rec?'#ff5147':'#eeede8'))}
@@ -1423,7 +1476,7 @@ function renderCorners(){midiSync();
     const nm=esc(trackName(t));
     return`<div class="cl c${POS[k]}${S.open===k?' open':''}${t.muted?' muted':''}${S.solo===i?' solo':''}" data-ring="${k}" data-corner="${POS[k]}" style="--tc:${t.c}">
       <button class="trig" data-ring="${k}" aria-label="Play ${nm} (key ${PK()[k]})" title="Play ${nm} (key ${PK()[k]})"></button>
-      <div class="info"><button class="nmb" data-ring="${k}" aria-expanded="${S.open===k}" aria-label="${nm} options, ${RING_NAMES[k]}" title="Options · drag to another corner to swap rings"><span class="nm">${nm}</span>${CARET}</button>
+      <div class="info"><button class="nmb" data-ring="${k}" aria-expanded="${S.open===k}" aria-label="${nm} options, ${RING_NAMES[k]}" title="Options · drag to another corner to swap rings"><span class="nm">${nm}</span>${S.adv&&t.vars?`<span class="vb" title="Variant ${VL[nn(t.vi,0)]}">${VL[nn(t.vi,0)]}${t.vq!=null?'→'+VL[t.vq]:''}</span>`:''}${CARET}</button>
       ${ctlRow(t,i,nm)}
       </div>
     </div>`}).join('');
@@ -1497,6 +1550,7 @@ function renderPop(anim){
   pop.innerHTML=`
     <div class="trow head"><span class="sw"></span><strong>${esc(trackName(t))}</strong><span class="where">${RING_NAMES[t.ring]}</span><button class="btn small" data-act="close" aria-label="Close track menu">✕</button></div>
     ${mi?`<div class="trow"><label class="lbl" for="mName">Name</label><input id="mName" class="mname" type="text" data-act="mname" maxlength="20" value="${esc(trackName(t))}" aria-label="Instrument name"></div>`:`<div class="trow"><button class="isel" data-act="inst" aria-haspopup="menu" aria-expanded="false" aria-label="Instrument: ${esc(trackName(t))}"><span>${esc(trackName(t))}</span>${CARET}</button><button class="btn small" data-act="file">Load sample…</button></div>`}
+    ${S.adv?`<div class="trow"><span class="lbl">Variant</span><div class="vseg" role="group" aria-label="Variant of this instrument">${[0,1,2,3].map(k=>`<button data-act="var" data-v="${k}" aria-pressed="${k===nn(t.vi,0)}" class="${varHas(t,k)?'has':''}${t.vq===k?' next':''}" title="Variant ${VL[k]}${varHas(t,k)?'':' (empty: starts as a copy)'}${S.playing?' · switches at the end of the cycle':''}">${VL[k]}</button>`).join('')}</div>${t.vq!=null?`<span class="vnext">→ ${VL[t.vq]} at the end of the cycle</span>`:''}</div>`:''}
     ${mi?`<div class="trow"><span class="lbl">Mode</span><div class="mpseg" role="group" aria-label="Mono or Poly"><button data-act="mpoly" data-v="0" aria-pressed="${!midiMap(t,CUR).poly}" title="Mono: a new note cuts off the one before">Mono</button><button data-act="mpoly" data-v="1" aria-pressed="${midiMap(t,CUR).poly}" title="Poly: notes overlap until their own Note Off">Poly</button></div></div><div class="trow"><label class="lbl" for="mLen">Length</label><select id="mLen" class="mlen" data-act="mlen" title="How long each note sounds before its Note Off">${NOTE_LENS.map(([v,l])=>`<option value="${v}"${midiMap(t,CUR).len===v?' selected':''}>${l}</option>`).join('')}</select></div>`:S.adv?`<div class="trow rng"><label class="lbl" for="semiIn">Transpose</label><input id="semiIn" type="range" data-act="semi" min="-12" max="12" step="1" value="${t.semi||0}" title="Pitch in semitones (double-click: 0)"><output id="semiOut">${semiLabel(t.semi||0)}</output></div>
     <div class="trow rng"><label class="lbl" for="volIn">Volume</label><input id="volIn" type="range" data-act="vol" min="0" max="100" step="1" value="${Math.round(nn(t.vol,1)*100)}" title="Track volume (double-click: 100%)"><output id="volOut">${Math.round(nn(t.vol,1)*100)}%</output></div>`:''}
     ${mi?midiRow(t):''}
@@ -1596,6 +1650,7 @@ PWL(()=>pop,'click',e=>{
   if(act==='inst'){if(im&&im.btn===b)closeInstMenu();else openInstMenu(b,t);return}
   if(act==='mmore'||act==='mless'){const n=midiMap(t,CUR).cnt,nc=n+(act==='mmore'?1:-1);if(nc<1||nc>4)return;pushUndo();midiStop();
     if(nc<n)t.steps.forEach(s=>{if(s.sub>=nc)delete s.sub});t.midi={...(t.midi||{}),cnt:nc};renderCorners();renderPop();changed();return}
+  if(act==='var'){pickVar(t,+b.dataset.v);return}
   if(act==='mpoly'){pushUndo();midiStop();t.midi={...(t.midi||{}),poly:b.dataset.v==='1'};renderPop();changed();return}
   if(act==='audition'){ctx.resume();if(t.cx)t.cx.subs.forEach((k,j)=>trigger(k,.8,ctx.currentTime+j*.28,t,false,true,j));else trigger(t.sample,.8,ctx.currentTime,t);return}
   if(act==='clear'){confirmClick(b,'Sure? Click again',()=>{pushUndo();t.steps=[];changed()});return}
@@ -1806,7 +1861,7 @@ function renderSlots(){
   if(document.activeElement!==$('pname'))$('pname').value=S.name;
   $('pdel').disabled=S.active<0;
 }
-const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear opens numbered circles over the wheel: tap one to empty that instrument, or tap Clear again (now All) to empty every ring; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "Instruments, under the wheel, sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Tap the round BPM button left of the wheel: in the pop-up, drag the slider, type a tempo, or tap Tap four times in time (key T works anytime).", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["Traditional grooves, beside the wheel, load a ready-made groove with one tap; tap an empty slot to keep your own version.", "The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples.","Share a groove… (under the grooves) sends the groove on the wheel to the community library, with where it comes from, how you learned it and links to videos; it appears under From the community once reviewed. The i button next to a groove shows its story."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it.","Beats (under the wheel, after Instruments) sets 3 to 9 beats per turn for both wheels, for odd meters; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3.","MIDI (in Chrome, Edge or Firefox on a computer, or Chrome on Android): choose MIDI Drums (all instruments on channel 10) or MIDI Complex (Inst1 on channel 1, Inst2 on channel 2, …) in the Kit menu and pick an output next to it; that wheel then sends notes instead of playing sounds. The instruments become Inst1–Inst4 (Inst5–Inst8 on the second wheel), each with up to four notes. In an instrument's menu you can rename it, set its channel and notes (− and + for 1 to 4), the note length (1/16, 1/8, dotted 1/8 or 1 beat), and choose Mono (a new note cuts the one before) or Poly (notes may overlap). Choosing a sample kit again brings back your sounds; the hits stay.","MIDI clock (in the tempo pop-up): follow the tempo, Start, Stop and Continue of a device such as a drum machine or a MIDI clock; pick its input under the switch. The tempo slider, number and Tap rest while it is on.","+ Second wheel (next to the Kit menu) adds a wheel below for 4 more instruments, with its own kit and pattern slots; it plays in time with the first, and keys U, I, J, K play its pads."]}]};
+const HELP={"title": "How to play", "lead": "Each ring represents an instrument; when playing, one full turn of the wheel is one bar of four beats.", "sections": [{"h": "Make a rhythm", "items": ["Press ▶ (or the space bar) to start and stop the loop.", "Tap a point on a ring to add a hit; tap a hit again to remove it.", "Hold a hit and drag up or down to make it louder or softer; bigger dots are louder.", "Drag a hit sideways to move it to the next or previous step.", "Clear opens numbered circles over the wheel: tap one to empty that instrument, or tap Clear again (now All) to empty every ring; undo and redo are at the top."]}, {"h": "Play live", "items": ["Tap a big coloured dot to hear its instrument; keys Q, W, A, S play the four corners.", "Press ● (or R) while the loop plays, then play the big dots: every hit is written into its ring.", "With a grid set, your hits snap to it; set the grid to Off to keep your exact timing."]}, {"h": "Instruments", "items": ["Tap an instrument's name to open its menu: change the sound, colour, preview, clear or remove it.", "Sounds of one drum are grouped, e.g. Djembe → Basstone, Open, Slap.", "The grid button (↕ 4) sets the steps per beat: Off, 2, 3 or 4. Drag it up or down.", "The speaker mutes an instrument; the flower plays it alone and shows a petal representation of the groove.", "Drag a name to another corner to swap two rings. Outer ring top left, innermost bottom right.", "Instruments, under the wheel, sets how many instruments are on the wheel."]}, {"h": "Tempo and views", "items": ["Tap the round BPM button left of the wheel: in the pop-up, drag the slider, type a tempo, or tap Tap four times in time (key T works anytime).", "The petal switch shows the interrelations for all instruments; light marks show where several strike together.", "The notes switch shows the rhythm in djembe notation under the wheel."]}, {"h": "Kits and patterns", "items": ["Traditional grooves, beside the wheel, load a ready-made groove with one tap; tap an empty slot to keep your own version.", "The Kit menu changes all sounds at once; Open folder… uses a folder of your own samples.", "Patterns are saved automatically in this browser, in 8 slots in the Pattern panel.", "Copy link shares a pattern; Export file saves it together with your own samples.","Share a groove… (under the grooves) sends the groove on the wheel to the community library, with where it comes from, how you learned it and links to videos; it appears under From the community once reviewed. The i button next to a groove shows its story."]}, {"h": "Advanced mode", "adv": true, "items": ["Complex instruments: one drum with up to four sounds on one ring: bass ■, open ●, slap ✕, other ○. In this way you can have the notation of several drums together.", "Its sounds button opens the sounds in the four corners: pick one, then tap the ring, or play them live.", "Each instrument has its own grid, up to 6 or 8 per beat, and a lock: when unlocked, it keeps the notes unquantized, dotted circles show where you played live when recording.", "In Advanced mode when unquantized you can nudge each step by sliding it left or right for adjusting microtiming and human feel.", "Transpose (±12 semitones) and Volume are in each instrument's menu; double-click a slider to reset it.","Probability: hold a hit still for half a second; a bar opens and you can slide to set how often it plays, from 10% to 100% (each pass decides anew). A ring around the hit shows its probability.","Variants: each instrument's menu has A, B, C and D, four versions of its hits. An empty one starts as a copy of the current one. When stopped it switches at once; while playing at the end of the cycle (the button blinks until then).","Beats (under the wheel, after Instruments) sets 3 to 9 beats per turn for both wheels, for odd meters; 5–8 beats offer the grids 2, 3 and 4, and 9 beats 2 and 3.","MIDI (in Chrome, Edge or Firefox on a computer, or Chrome on Android): choose MIDI Drums (all instruments on channel 10) or MIDI Complex (Inst1 on channel 1, Inst2 on channel 2, …) in the Kit menu and pick an output next to it; that wheel then sends notes instead of playing sounds. The instruments become Inst1–Inst4 (Inst5–Inst8 on the second wheel), each with up to four notes. In an instrument's menu you can rename it, set its channel and notes (− and + for 1 to 4), the note length (1/16, 1/8, dotted 1/8 or 1 beat), and choose Mono (a new note cuts the one before) or Poly (notes may overlap). Choosing a sample kit again brings back your sounds; the hits stay.","MIDI clock (in the tempo pop-up): follow the tempo, Start, Stop and Continue of a device such as a drum machine or a MIDI clock; pick its input under the switch. The tempo slider, number and Tap rest while it is on.","+ Second wheel (next to the Kit menu) adds a wheel below for 4 more instruments, with its own kit and pattern slots; it plays in time with the first, and keys U, I, J, K play its pads."]}]};
 {const dlg=$('help'),btn=$('infoBtn');$('helpT').textContent=HELP.title;$('helpL').textContent=HELP.lead;
   for(const sec of HELP.sections){const el=document.createElement('section');if(sec.adv)el.className='adv';const h=document.createElement('h3');h.textContent=sec.h;const ul=document.createElement('ul');
     for(const t of sec.items){const li=document.createElement('li');li.textContent=t;ul.append(li)}el.append(h,ul);$('helpS').append(el)}
