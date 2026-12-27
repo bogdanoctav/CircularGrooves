@@ -1074,7 +1074,8 @@ function renderWheel(){
     t.steps.forEach(s=>{
       if(s.bar!==S.viewBar||!inB(s))return;
       const e=eff(t,s),[x,y]=pt(r,e),rad=dotR(s.vel);
-      if(S.adv&&isQ(t)&&Math.abs(s.pos-e)>1e-6){const [gx,gy]=pt(r,s.pos);steps+=`<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(rad)}" fill="none" stroke="${col}" stroke-width=".6" stroke-dasharray="1.2 1.2" opacity=".75"/>`}
+      /* where the hit was placed, if it is 3° or more from the grid point it snaps to */
+      if(S.adv&&isQ(t)&&Math.abs(s.pos-e)/BPB*360>=3){const [gx,gy]=pt(r,s.pos);steps+=`<circle cx="${f(gx)}" cy="${f(gy)}" r="${f(rad)}" fill="none" stroke="${col}" stroke-width=".6" stroke-dasharray="1.2 1.2" opacity=".75"/>`}
       const act=drag&&drag.s===s,sk=t.cx?(s.sub||0):0,sc=subColor(t,sk),pk=S.deep>=0?(i===S.deep?sk:-1):t.ring;
       steps+=`<g class="st" data-t="${cyc(t,s)}" data-ri="${t.ring}" data-r="${rad}" data-v="${s.vel}" data-l="${live(t,i)?1:0}" data-k="${pk}" transform="translate(${f(x)} ${f(y)})"><circle r="${f(rad)}" fill="none" stroke="${sc}" stroke-width=".7" stroke-opacity="0"/><g opacity="${(t.muted&&S.solo!==i?.3:1)*(s.p<1?.45+.55*s.p:1)}">${symSvg(subSym(t,sk),rad,sc)}${s.p<1?probArc(rad,sc,s.p):''}${act?`<circle r="${f(rad+1.2)}" fill="none" stroke="#fff" stroke-width=".8"/>`:''}</g></g>`;
     });
